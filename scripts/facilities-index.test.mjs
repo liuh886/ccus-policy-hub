@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import {
   buildFacilityListUrl,
   hasActiveFacilityQuery,
+  readExtendedWorkspaceState,
   readFacilityFilterState,
   renderFacilityPaginationHtml,
 } from '../src/scripts/facilitiesIndex.ts';
@@ -151,6 +152,34 @@ describe('buildFacilityListUrl', () => {
 
     assert.strictEqual(url, '/hub/facilities/?country=%E4%B8%AD%E5%9B%BD');
     assert.ok(!url.includes('sort='));
+  });
+
+  it('round-trips extended workspace params (hub, evidence, exact, view, story, step, focus)', () => {
+    const parsed = readExtendedWorkspaceState(
+      '?hub=Northern+Lights&evidence=1&exact=1&view=split&story=verified-evidence&step=2&focus=295',
+      1
+    );
+    assert.strictEqual(parsed.hub, 'Northern Lights');
+    assert.strictEqual(parsed.evidenceOnly, true);
+    assert.strictEqual(parsed.exactOnly, true);
+    assert.strictEqual(parsed.view, 'split');
+    assert.strictEqual(parsed.storyId, 'verified-evidence');
+    assert.strictEqual(parsed.storyStep, 2);
+    assert.strictEqual(parsed.selectedFacilityId, '295');
+
+    const built = buildFacilityListUrl({
+      siteBase: '/hub',
+      listPath: '/facilities',
+      state: parsed,
+      page: 1,
+    });
+    assert.ok(built.includes('hub=Northern+Lights'));
+    assert.ok(built.includes('evidence=1'));
+    assert.ok(built.includes('exact=1'));
+    assert.ok(built.includes('view=split'));
+    assert.ok(built.includes('story=verified-evidence'));
+    assert.ok(built.includes('step=2'));
+    assert.ok(built.includes('focus=295'));
   });
 });
 

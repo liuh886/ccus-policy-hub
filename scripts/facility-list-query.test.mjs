@@ -100,6 +100,73 @@ describe('filterFacilities', () => {
     assert.deepEqual(ids('japan'), ['5']);
     assert.deepEqual(ids('rotter'), ['6']);
   });
+
+  it('supports hub, hubOnly, evidenceOnly, exactOnly, statusGroup, statusCategories and bounds filters', () => {
+    const items = [
+      item({
+        id: '1',
+        hub: 'Northern Lights',
+        precision: 'exact',
+        status: 'Operational',
+      }),
+      item({
+        id: '2',
+        hub: 'Northern Lights',
+        precision: 'state',
+        status: 'Under construction',
+      }),
+      item({ id: '3', hub: '', precision: 'country', status: 'Planned' }),
+      item({
+        id: '4',
+        hub: 'Porthos',
+        precision: 'exact',
+        status: 'Cancelled',
+      }),
+    ];
+    const coordsById = new Map([
+      ['1', [60.5, 4.9]],
+      ['2', [59.8, 10.8]],
+      ['3', [40.0, -100.0]],
+      ['4', [51.9, 4.1]],
+    ]);
+
+    assert.deepEqual(
+      filterFacilities(items, { hub: 'northern lights' }).map((r) => r.id),
+      ['1', '2']
+    );
+    assert.deepEqual(
+      filterFacilities(items, { hubOnly: true }).map((r) => r.id),
+      ['1', '2', '4']
+    );
+    assert.deepEqual(
+      filterFacilities(items, {
+        evidenceOnly: true,
+        evidenceFacilityIds: new Set(['2']),
+      }).map((r) => r.id),
+      ['2']
+    );
+    assert.deepEqual(
+      filterFacilities(items, { exactOnly: true }).map((r) => r.id),
+      ['1', '4']
+    );
+    assert.deepEqual(
+      filterFacilities(items, { statusGroup: 'committed' }).map((r) => r.id),
+      ['1', '2']
+    );
+    assert.deepEqual(
+      filterFacilities(items, {
+        statusCategories: ['operational', 'inactive'],
+      }).map((r) => r.id),
+      ['1', '4']
+    );
+    assert.deepEqual(
+      filterFacilities(items, {
+        bounds: [0, 50, 15, 65],
+        coordsById,
+      }).map((r) => r.id),
+      ['1', '2', '4']
+    );
+  });
 });
 
 describe('sortFacilityItems', () => {

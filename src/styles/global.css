@@ -393,27 +393,13 @@ textarea:hover {
   gap: 1.25rem;
 }
 
-/* Keep the facilities filter toolbar below the map while refining its surface. */
-body:has(#facility-grid) .sticky.top-20 {
-  top: 5.25rem;
-}
-
-body:has(#facility-grid) .sticky.top-20 > div,
+/* Facilities workspace toolbar surface */
 body:has(#policy-grid) .site-main > div:first-child > div:has(#search-input) {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-panel);
   background: color-mix(in srgb, var(--surface-panel) 92%, transparent);
   box-shadow: var(--shadow-panel);
   backdrop-filter: blur(16px);
-}
-
-body:has(#facility-grid) .group\/map-container > div:first-child,
-body:has(#facility-grid) .leaflet-container {
-  border-radius: var(--radius-panel);
-}
-
-body:has(#facility-grid) .group\/map-container {
-  overflow: visible;
 }
 
 /* Homepage hierarchy: preserve all data and interactions, reduce decorative excess. */

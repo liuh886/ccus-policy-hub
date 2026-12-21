@@ -8,6 +8,7 @@ import DatasetVersion from './DatasetVersion.astro';
 import { FACILITIES_PAGE_SIZE } from '../lib/facilityPagination.mjs';
 import { getLocaleDataIndex } from '../lib/dataIndex';
 import { SITE_BASE } from '../lib/siteBase';
+import '../styles/facilities-workspace.css';
 
 type FacilityEntry =
   | CollectionEntry<'facilities_en'>
@@ -29,12 +30,10 @@ const { lang = 'zh', items, pagination } = Astro.props;
 const isEn = lang === 'en';
 
 const { sortedFacilities, directoryMeta } = await getLocaleDataIndex(lang);
-// Paginated slice for the card grid. Filter dropdowns, the map and the
-// client-side filter all use the full collection; only the server-rendered
-// cards are sliced (progressive enhancement / SEO fallback).
 const pageItems = items ?? sortedFacilities;
 const { countries, sectors, types, statuses, initialStats } = directoryMeta;
 const listUrl = `${SITE_BASE}/api/facilities-list.${lang}.json`;
+const evidenceUrl = `${SITE_BASE}/api/facilities-evidence.${lang}.json`;
 
 const listPath = isEn ? '/en/facilities' : '/facilities';
 const currentPage = pagination?.current ?? 1;
@@ -42,32 +41,42 @@ const pageSize = FACILITIES_PAGE_SIZE;
 
 const copy = isEn
   ? {
-      title: 'Facility Directory',
+      title: 'Global CCUS Facilities',
       description:
-        'Global CCUS intelligence hub with multi-dimensional filtering by country, industry, status, and facility type.',
-      searchPlaceholder: 'Search...',
-      allCountries: 'Countries',
-      allStatuses: 'Status',
-      allSectors: 'Sectors',
-      allTypes: 'Types',
+        'Explore 1,110 recorded CCUS facilities across synchronized vector mapping, evidence-grounded story tours, and multi-dimensional directory filtering.',
+      searchPlaceholder: 'Search facility, hub, operator...',
+      allCountries: 'All Countries',
+      allStatuses: 'All Statuses',
+      allSectors: 'All Sectors',
+      allTypes: 'All Types',
       defaultSort: 'Default Sort',
       capacitySort: 'Capacity (High to Low)',
       yearSort: 'Year (Oldest to Newest)',
-      noResults: 'No facilities found.',
+      noResults: 'No facilities match the current filter combination.',
       statMatching: 'Matching',
       statTotal: 'MTPA Total',
       statOperational: 'Operational',
-      statOperationalCap: 'Operational MTPA',
-      statConstructionCap: 'Under construction MTPA',
-      active: 'Active',
-      mtpa: 'MTPA',
+      statOperationalCap: 'Operational',
+      statConstructionCap: 'Construction',
+      mtpa: 'Mtpa',
+      chipEvidence: 'Verified Policy Evidence',
+      chipHubs: 'Named Hubs',
+      chipExact: 'Exact Coords',
+      resetFilters: 'Reset',
+      viewCombined: 'Map + List',
+      viewSplit: 'Split View',
+      viewList: 'List Only',
+      mobileList: 'List',
+      mobileMap: 'Map',
+      storyCta: 'Guided Stories',
     }
   : {
-      title: '全球设施目录',
+      title: '全球 CCUS 设施地图与目录',
       description:
-        '探索全球在运及计划中的 CCUS 设施，提供详细的产能数据、行业分类及地理空间位置。',
-      keywords: 'CCUS 设施, 碳捕集项目地图, 全球封存点, 工业脱碳项目',
-      searchPlaceholder: '项目搜索...',
+        '联动探索全球 1,110 座 CCUS 设施，融合矢量地图筛选、循证专题导览与多维设施目录。',
+      keywords:
+        'CCUS 设施, 碳捕集项目地图, 全球封存点, 工业脱碳项目, Storymapping',
+      searchPlaceholder: '搜索项目、Hub、运营商...',
       allCountries: '所有国家和地区',
       allStatuses: '所有状态',
       allSectors: '所有行业',
@@ -75,14 +84,23 @@ const copy = isEn
       defaultSort: '默认排序',
       capacitySort: '按规模（大到小）',
       yearSort: '按年份（先到后）',
-      noResults: '未找到符合条件的设施。',
+      noResults: '当前筛选条件下未找到匹配的设施。',
       statMatching: '匹配项目',
-      statTotal: '总规模 (MTPA)',
-      statOperational: '当前在运',
-      statOperationalCap: '在运产能',
-      statConstructionCap: '在建产能',
-      active: 'Active',
-      mtpa: 'MTPA',
+      statTotal: '记录总规模',
+      statOperational: '在运项目',
+      statOperationalCap: '在运规模',
+      statConstructionCap: '在建规模',
+      mtpa: 'Mtpa',
+      chipEvidence: '已核验政策证据',
+      chipHubs: '具名 Hub 集群',
+      chipExact: '精确坐标',
+      resetFilters: '重置筛选',
+      viewCombined: '图 + 表',
+      viewSplit: '左右分屏',
+      viewList: '纯列表',
+      mobileList: '列表视图',
+      mobileMap: '地图视图',
+      storyCta: '专题导览',
     };
 ---
 
@@ -92,208 +110,363 @@ const copy = isEn
   keywords={copy.keywords}
 >
   <div class="mb-12">
-    <div class="max-w-3xl mb-10">
+    <!-- Compact Editorial Header (aligned with Policy & Compare workspaces) -->
+    <div class="mb-6 max-w-4xl">
       <h1
-        class="text-5xl font-black mb-4 tracking-tight text-slate-900 dark:text-white"
+        class="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white"
       >
         {copy.title}
       </h1>
-      <p class="text-slate-500 text-lg leading-relaxed font-medium">
+      <p
+        class="mt-2.5 text-sm sm:text-base text-slate-500 dark:text-slate-400 leading-relaxed font-medium"
+      >
         {copy.description}
       </p>
     </div>
 
-    <div class="relative mb-12 group/map-container">
-      <FacilityMap lang={lang} />
-
-      <div
-        class="absolute bottom-6 left-6 z-[400] pointer-events-none flex flex-col gap-2"
-      >
-        <div
-          class="bg-slate-900/90 dark:bg-slate-800/90 backdrop-blur-xl p-4 rounded-3xl border border-white/10 shadow-2xl transition-all duration-500 group-hover/map-container:translate-x-1"
-        >
-          <div class="flex items-center gap-6">
-            <div class="flex flex-col">
-              <span
-                class="text-[9px] font-black text-blue-400 uppercase tracking-widest mb-0.5"
-                >{copy.statMatching}</span
-              >
-              <div
-                id="stat-count"
-                class="text-xl font-black text-white leading-none"
-              >
-                {initialStats.count}
-              </div>
-            </div>
-            <div class="w-px h-8 bg-white/10"></div>
-            <div class="flex flex-col">
-              <span
-                class="text-[9px] font-black text-blue-400 uppercase tracking-widest mb-0.5"
-                >{copy.statTotal}</span
-              >
-              <div
-                id="stat-capacity"
-                class="text-xl font-black text-white leading-none"
-              >
-                {initialStats.capacity.toFixed(1)}
-              </div>
-            </div>
-            <div class="w-px h-8 bg-white/10"></div>
-            <div class="flex flex-col">
-              <span
-                class="text-[9px] font-black text-emerald-400 uppercase tracking-widest mb-0.5"
-                >{copy.statOperational}</span
-              >
-              <div class="flex items-baseline gap-1">
-                <span
-                  id="stat-operational"
-                  class="text-xl font-black text-white leading-none"
-                  >{initialStats.operational}</span
-                >
-                <span class="text-[9px] font-bold text-slate-500 uppercase"
-                  >{copy.active}</span
-                >
-              </div>
-            </div>
-            <div class="w-px h-8 bg-white/10"></div>
-            <div class="flex flex-col">
-              <span
-                class="text-[9px] font-black text-blue-400 uppercase tracking-widest mb-0.5"
-                >{copy.statOperationalCap}</span
-              >
-              <div class="flex items-baseline gap-1">
-                <span
-                  id="stat-operational-cap"
-                  class="text-xl font-black text-white leading-none"
-                  >{initialStats.operationalCap.toFixed(1)}</span
-                >
-                <span class="text-[9px] font-bold text-slate-500 uppercase"
-                  >{copy.mtpa}</span
-                >
-              </div>
-            </div>
-            <div class="w-px h-8 bg-white/10"></div>
-            <div class="flex flex-col">
-              <span
-                class="text-[9px] font-black text-amber-400 uppercase tracking-widest mb-0.5"
-                >{copy.statConstructionCap}</span
-              >
-              <div class="flex items-baseline gap-1">
-                <span
-                  id="stat-construction-cap"
-                  class="text-xl font-black text-white leading-none"
-                  >{initialStats.constructionCap.toFixed(1)}</span
-                >
-                <span class="text-[9px] font-bold text-slate-500 uppercase"
-                  >{copy.mtpa}</span
-                >
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="sticky top-20 z-40 mb-12">
-      <div
-        class="grid grid-cols-1 md:grid-cols-6 gap-3 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-4 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl"
-      >
-        <div class="md:col-span-1 relative">
+    <!-- Unified Sticky Control Hub (Controls KPI + Map + List simultaneously) -->
+    <section
+      class="fm-control-hub mb-6 p-3.5 sm:p-4"
+      aria-label={isEn
+        ? 'Facility filter and view controls'
+        : '设施筛选与视图控制栏'}
+    >
+      <!-- Row 1: Primary 6-column directory filters (compact 2-col grid on mobile) -->
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-2.5">
+        <div class="col-span-2 lg:col-span-1 relative">
           <input
             type="text"
             id="search-input"
             placeholder={copy.searchPlaceholder}
-            class="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border-none rounded-2xl text-xs outline-none focus:ring-2 focus:ring-blue-500 transition-all dark:text-white"
+            class="fm-control-field w-full pl-9 pr-3 py-2 text-xs font-medium outline-none focus:ring-2 focus:ring-teal-500 transition-all dark:text-white"
           />
           <svg
-            class="absolute left-3 top-3 text-slate-400"
+            class="absolute left-3 top-2.5 text-slate-400"
             width="14"
             height="14"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="3"
+            stroke-width="2.75"
+            aria-hidden="true"
             ><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"
             ></path></svg
           >
         </div>
         <select
           id="country-filter"
-          class="px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border-none rounded-2xl text-xs outline-none focus:ring-2 focus:ring-blue-500 dark:text-white cursor-pointer font-bold"
+          class="fm-control-field px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-500 dark:text-white cursor-pointer font-semibold"
         >
           <option value="">{copy.allCountries}</option>
           {countries.map((c) => <option value={c.canon}>{c.display}</option>)}
         </select>
         <select
           id="status-filter"
-          class="px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border-none rounded-2xl text-xs outline-none focus:ring-2 focus:ring-blue-500 dark:text-white cursor-pointer font-bold text-emerald-600"
+          class="fm-control-field px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-500 dark:text-white cursor-pointer font-semibold text-emerald-700 dark:text-emerald-300"
         >
           <option value="">{copy.allStatuses}</option>
           {statuses.map((s) => <option value={s}>{s}</option>)}
         </select>
         <select
           id="sector-filter"
-          class="px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border-none rounded-2xl text-xs outline-none focus:ring-2 focus:ring-blue-500 dark:text-white cursor-pointer font-bold"
+          class="fm-control-field px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-500 dark:text-white cursor-pointer font-semibold"
         >
           <option value="">{copy.allSectors}</option>
           {sectors.map((s) => <option value={s}>{s}</option>)}
         </select>
         <select
           id="type-filter"
-          class="px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border-none rounded-2xl text-xs outline-none focus:ring-2 focus:ring-blue-500 dark:text-white cursor-pointer font-bold"
+          class="fm-control-field px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-500 dark:text-white cursor-pointer font-semibold"
         >
           <option value="">{copy.allTypes}</option>
           {types.map((t) => <option value={t}>{t}</option>)}
         </select>
         <select
           id="sort-select"
-          class="px-3 py-2.5 bg-blue-50 dark:bg-blue-900/30 border-none rounded-2xl text-xs outline-none focus:ring-2 focus:ring-blue-500 dark:text-white cursor-pointer font-bold text-blue-600"
+          class="fm-control-field fm-control-sort col-span-2 lg:col-span-1 px-3 py-2 text-xs outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer font-bold"
         >
           <option value="default">{copy.defaultSort}</option>
           <option value="capacity-desc">{copy.capacitySort}</option>
           <option value="year-asc">{copy.yearSort}</option>
         </select>
       </div>
-    </div>
 
-    <div
-      id="facility-grid"
-      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-      data-page-size={pageSize}
-      data-current-page={currentPage}
-      data-list-path={listPath}
-      data-list-url={listUrl}
-      data-site-base={SITE_BASE}
-      data-lang={lang}
-    >
-      {
-        pageItems.map((f) => (
-          <div class="facility-item">
-            <FacilityCard facility={f} />
+      <!-- Row 2: Live KPI Strip + Quick Intelligence Chips + View Switcher & Story CTA -->
+      <div
+        class="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3"
+      >
+        <!-- Compact Live KPIs -->
+        <div
+          class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs"
+          aria-live="polite"
+        >
+          <div class="flex items-baseline gap-1.5">
+            <span
+              class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
+            >
+              {copy.statMatching}
+            </span>
+            <span
+              id="stat-count"
+              class="text-sm font-black tabular-nums text-slate-900 dark:text-white"
+            >
+              {initialStats.count}
+            </span>
           </div>
-        ))
-      }
-    </div>
+          <span class="hidden sm:inline text-slate-300 dark:text-slate-700"
+            >|</span
+          >
+          <div class="flex items-baseline gap-1.5">
+            <span
+              class="text-[10px] font-bold uppercase tracking-wider text-slate-400"
+            >
+              {copy.statTotal}
+            </span>
+            <span
+              id="stat-capacity"
+              class="text-sm font-black tabular-nums text-slate-900 dark:text-white"
+            >
+              {initialStats.capacity.toFixed(1)}
+            </span>
+            <span class="text-[10px] font-semibold text-slate-400"
+              >{copy.mtpa}</span
+            >
+          </div>
+          <span class="hidden sm:inline text-slate-300 dark:text-slate-700"
+            >|</span
+          >
+          <div class="flex items-baseline gap-1.5">
+            <span
+              class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400"
+            >
+              {copy.statOperational}
+            </span>
+            <span
+              id="stat-operational"
+              class="text-sm font-black tabular-nums text-emerald-700 dark:text-emerald-300"
+            >
+              {initialStats.operational}
+            </span>
+            <span class="text-[10px] text-slate-400">
+              (<span id="stat-operational-cap" class="tabular-nums font-bold"
+                >{initialStats.operationalCap.toFixed(1)}</span
+              >
+              {copy.mtpa})
+            </span>
+          </div>
+          <span class="hidden md:inline text-slate-300 dark:text-slate-700"
+            >|</span
+          >
+          <div class="hidden md:flex items-baseline gap-1.5">
+            <span
+              class="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400"
+            >
+              {copy.statConstructionCap}
+            </span>
+            <span
+              id="stat-construction-cap"
+              class="text-sm font-black tabular-nums text-amber-700 dark:text-amber-300"
+            >
+              {initialStats.constructionCap.toFixed(1)}
+            </span>
+            <span class="text-[10px] font-semibold text-slate-400"
+              >{copy.mtpa}</span
+            >
+          </div>
+        </div>
 
+        <!-- Right side: Quick Chips + View Modes + Story Launch -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="chip-evidence-only"
+            aria-pressed="false"
+            class="fm-chip"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5"></path>
+            </svg>
+            <span>{copy.chipEvidence}</span>
+          </button>
+          <button
+            type="button"
+            id="chip-hubs-only"
+            aria-pressed="false"
+            class="fm-chip"
+          >
+            <span>{copy.chipHubs}</span>
+          </button>
+          <button
+            type="button"
+            id="chip-exact-only"
+            aria-pressed="false"
+            class="fm-chip"
+          >
+            <span>{copy.chipExact}</span>
+          </button>
+
+          <button
+            type="button"
+            id="reset-filters-btn"
+            class="hidden text-xs font-bold text-slate-500 hover:text-teal-700 dark:text-slate-400 dark:hover:text-teal-300 px-1.5 cursor-pointer"
+          >
+            {copy.resetFilters}
+          </button>
+
+          <!-- Desktop view switcher -->
+          <div
+            class="fm-segmented fm-switcher-desktop"
+            role="group"
+            aria-label={isEn ? 'Layout view mode' : '布局视图模式'}
+          >
+            <button
+              type="button"
+              data-view-mode="combined"
+              aria-pressed="true"
+              class="fm-seg-btn is-active"
+            >
+              {copy.viewCombined}
+            </button>
+            <button
+              type="button"
+              data-view-mode="split"
+              aria-pressed="false"
+              class="fm-seg-btn fm-split-btn"
+            >
+              {copy.viewSplit}
+            </button>
+            <button
+              type="button"
+              data-view-mode="list"
+              aria-pressed="false"
+              class="fm-seg-btn"
+            >
+              {copy.viewList}
+            </button>
+          </div>
+
+          <!-- Mobile List/Map segmented switcher -->
+          <div
+            class="fm-segmented fm-switcher-mobile"
+            role="group"
+            aria-label={isEn ? 'Mobile view switcher' : '移动端视图切换'}
+          >
+            <button
+              type="button"
+              data-mobile-surface="list"
+              aria-pressed="true"
+              class="fm-seg-btn is-active"
+            >
+              {copy.mobileList}
+            </button>
+            <button
+              type="button"
+              data-mobile-surface="map"
+              aria-pressed="false"
+              class="fm-seg-btn"
+            >
+              {copy.mobileMap}
+            </button>
+          </div>
+
+          <!-- Guided Storymapping CTA -->
+          <button
+            type="button"
+            id="launch-story-btn"
+            aria-pressed="false"
+            class="fm-story-cta"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              aria-hidden="true"
+            >
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <span>{copy.storyCta}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic active chips (Hub, Map Bounds, Legend Status) -->
+      <div
+        id="active-filter-chips"
+        class="hidden mt-2.5 flex flex-wrap items-center gap-2"
+      >
+      </div>
+    </section>
+
+    <!-- Synchronized Map + List Workspace -->
     <div
-      id="no-results"
-      class="hidden py-32 text-center bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] border-2 border-dashed border-slate-200 dark:border-slate-800"
+      id="facilities-workspace"
+      data-view="combined"
+      data-mobile-surface="list"
+      data-story-active="0"
     >
-      <p class="text-slate-500 font-bold">{copy.noResults}</p>
-    </div>
+      <div class="fm-map-pane">
+        <FacilityMap lang={lang} />
+      </div>
 
-    <div id="facility-pagination">
-      {
-        pagination && pagination.total > 1 && (
-          <Pagination
-            current={pagination.current}
-            total={pagination.total}
-            prevUrl={pagination.prevUrl}
-            nextUrl={pagination.nextUrl}
-            lang={lang}
-          />
-        )
-      }
+      <div class="fm-list-pane">
+        <!-- Story-to-list synchronization banner -->
+        <div id="story-list-sync-banner" class="hidden mb-4"></div>
+
+        <div
+          id="facility-grid"
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+          data-page-size={pageSize}
+          data-current-page={currentPage}
+          data-list-path={listPath}
+          data-list-url={listUrl}
+          data-evidence-url={evidenceUrl}
+          data-site-base={SITE_BASE}
+          data-lang={lang}
+        >
+          {
+            pageItems.map((f) => (
+              <div class="facility-item">
+                <FacilityCard facility={f} />
+              </div>
+            ))
+          }
+        </div>
+
+        <div
+          id="no-results"
+          class="hidden py-24 text-center bg-slate-50 dark:bg-slate-900/50 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800"
+        >
+          <p class="text-slate-500 font-bold">{copy.noResults}</p>
+        </div>
+
+        <div id="facility-pagination">
+          {
+            pagination && pagination.total > 1 && (
+              <Pagination
+                current={pagination.current}
+                total={pagination.total}
+                prevUrl={pagination.prevUrl}
+                nextUrl={pagination.nextUrl}
+                lang={lang}
+              />
+            )
+          }
+        </div>
+      </div>
     </div>
 
     <!-- Dataset Version Metadata -->

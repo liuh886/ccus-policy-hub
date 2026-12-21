@@ -1,4 +1,5 @@
 ---
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { t as translateUi, type UiKey } from '../i18n/ui';
 import { getLocaleDataIndex } from '../lib/dataIndex';
 import { SITE_BASE } from '../lib/siteBase';
@@ -8,152 +9,129 @@ interface Props {
 }
 
 const { lang = 'zh' } = Astro.props;
+const isEn = lang === 'en';
 const t = (key: UiKey) => translateUi(lang, key);
 const { directoryMeta } = await getLocaleDataIndex(lang);
 const mapUrl = `${SITE_BASE}/api/facilities-map.${lang}.json`;
+const listUrl = `${SITE_BASE}/api/facilities-list.${lang}.json`;
+const evidenceUrl = `${SITE_BASE}/api/facilities-evidence.${lang}.json`;
 ---
 
 <div
-  class="facility-map-container h-[600px] w-full rounded-[2.5rem] overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl relative bg-slate-100 dark:bg-slate-950"
+  class="facility-map-container"
   data-map-url={mapUrl}
+  data-list-url={listUrl}
+  data-evidence-url={evidenceUrl}
+  data-worker-url={maplibreWorkerUrl}
   data-lang={lang}
   data-site-base={SITE_BASE}
   data-map-count={directoryMeta.mapData.length}
+  data-panel-open="0"
 >
-  <div id="map" class="h-full w-full z-0"></div>
+  <div
+    id="map"
+    class="h-full w-full z-0"
+    role="region"
+    aria-label={t('map.title')}
+  >
+  </div>
+
+  <!-- Screen reader live updates for story steps and inspector focus -->
+  <div id="map-live-region" class="sr-only" aria-live="polite"></div>
 
   <!-- Map Loader -->
   <div
     id="map-loader"
-    class="absolute inset-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md z-[1000] flex flex-col items-center justify-center transition-opacity duration-700"
+    class="absolute inset-0 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md z-30 flex flex-col items-center justify-center gap-3 transition-opacity duration-500"
   >
     <div
-      class="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"
+      class="w-10 h-10 border-[3px] border-teal-600 border-t-transparent rounded-full animate-spin"
     >
     </div>
+    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+      {isEn ? 'Loading vector facility map...' : '正在加载矢量设施地图...'}
+    </span>
   </div>
 
-  <!-- Legend -->
-  <div
-    class="absolute bottom-6 right-6 z-[500] bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl p-5 rounded-3xl border border-slate-200/50 dark:border-slate-800/50 shadow-2xl"
+  <!-- Floating "Filter by current map view" button (only appears after manual pan/zoom) -->
+  <button
+    id="map-search-area-btn"
+    type="button"
+    class="fm-search-area-btn hidden absolute top-3 left-1/2 -translate-x-1/2 z-20 rounded-full border border-slate-200 bg-white/95 px-3.5 py-1.5 text-xs font-bold text-[#07324f] shadow-lg backdrop-blur-md transition-all hover:border-teal-600 hover:text-teal-700 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-100 dark:hover:border-teal-400 cursor-pointer"
   >
-    <div class="space-y-3">
-      <div
-        class="flex items-center gap-3 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2"
-      >
-        {t('map.filter.status')}
-      </div>
-      <button
-        data-filter="operational"
-        class="legend-item flex items-center gap-3 w-full group cursor-pointer transition-opacity"
-      >
-        <div
-          class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]"
-        >
-        </div>
-        <span
-          class="text-[11px] font-bold text-slate-600 dark:text-slate-300 group-hover:text-emerald-600 transition-colors"
-          >{t('map.filter.operational')}</span
-        >
-      </button>
-      <button
-        data-filter="construction"
-        class="legend-item flex items-center gap-3 w-full group cursor-pointer transition-opacity"
-      >
-        <div
-          class="w-2.5 h-2.5 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.4)]"
-        >
-        </div>
-        <span
-          class="text-[11px] font-bold text-slate-600 dark:text-slate-300 group-hover:text-orange-600 transition-colors"
-          >{t('map.filter.construction')}</span
-        >
-      </button>
-      <button
-        data-filter="planned"
-        class="legend-item flex items-center gap-3 w-full group cursor-pointer transition-opacity"
-      >
-        <div
-          class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.4)]"
-        >
-        </div>
-        <span
-          class="text-[11px] font-bold text-slate-600 dark:text-slate-300 group-hover:text-blue-600 transition-colors"
-          >{t('map.filter.planned')}</span
-        >
-      </button>
-      <button
-        data-filter="inactive"
-        class="legend-item flex items-center gap-3 w-full group cursor-pointer transition-opacity"
-      >
-        <div class="w-2.5 h-2.5 rounded-full bg-slate-400"></div>
-        <span
-          class="text-[11px] font-bold text-slate-600 dark:text-slate-300 group-hover:text-slate-500 transition-colors"
-          >{t('map.filter.inactive')}</span
-        >
-      </button>
-      <div class="pt-1 mt-1 border-t border-slate-100 dark:border-slate-800">
-        <p class="text-[8px] text-slate-400 italic">
-          {t('map.filter.hint')}
-        </p>
-      </div>
-    </div>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="13"
+      height="13"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.4"
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <span>{isEn ? 'Filter to this map view' : '按当前地图视野筛选'}</span>
+  </button>
+
+  <!-- Compact interactive legend (bottom-left so it never clashes with the right panel) -->
+  <div class="fm-legend" role="group" aria-label={t('map.filter.status')}>
+    <button
+      type="button"
+      data-filter="operational"
+      aria-pressed="true"
+      class="legend-item"
+    >
+      <span
+        class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.45)]"
+      ></span>
+      <span>{t('map.filter.operational')}</span>
+    </button>
+    <button
+      type="button"
+      data-filter="construction"
+      aria-pressed="true"
+      class="legend-item"
+    >
+      <span
+        class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.45)]"
+      ></span>
+      <span>{t('map.filter.construction')}</span>
+    </button>
+    <button
+      type="button"
+      data-filter="planned"
+      aria-pressed="true"
+      class="legend-item"
+    >
+      <span
+        class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_6px_rgba(59,130,246,0.45)]"
+      ></span>
+      <span>{t('map.filter.planned')}</span>
+    </button>
+    <button
+      type="button"
+      data-filter="inactive"
+      aria-pressed="true"
+      class="legend-item"
+    >
+      <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+      <span>{t('map.filter.inactive')}</span>
+    </button>
   </div>
+
+  <!-- Unified Right Inspector / Storymapping Drawer (Desktop right panel, Mobile bottom sheet) -->
+  <aside
+    id="map-side-panel"
+    class="fm-side-panel hidden"
+    aria-label={isEn
+      ? 'Facility inspector and story guide'
+      : '设施详情与专题导览面板'}
+  >
+    <div id="map-side-panel-content"></div>
+  </aside>
 </div>
-
-<style is:global>
-  .legend-item.disabled {
-    opacity: 0.3;
-  }
-  /* ... existing styles ... */
-  .facility-map-marker {
-    width: 14px;
-    height: 14px;
-    border: 2px solid #fff;
-    border-radius: 9999px;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
-  }
-
-  .facility-map-cluster {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 9999px;
-    background: #0f172a;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 900;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
-  }
-
-  .leaflet-div-icon.custom-marker,
-  .leaflet-div-icon.custom-cluster-icon {
-    background: transparent;
-    border: 0;
-  }
-
-  .dark .leaflet-popup-content-wrapper {
-    background: var(--surface-panel) !important;
-    color: var(--text-primary) !important;
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-panel) !important;
-  }
-
-  .dark .leaflet-popup-tip {
-    background: var(--surface-panel) !important;
-  }
-
-  .dark .leaflet-popup-close-button {
-    color: var(--text-muted) !important;
-  }
-
-  .dark .leaflet-popup-close-button:hover {
-    color: var(--text-primary) !important;
-  }
-</style>
 
 <script>
   import { mountFacilityMap } from '../scripts/facilityMap';

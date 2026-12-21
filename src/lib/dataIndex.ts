@@ -94,7 +94,10 @@ export interface LocaleDataIndex {
   directoryMeta: DirectoryMeta;
 }
 
+import { isVerifiedProjectEvidence } from './relationshipTrust.mjs';
+
 let cachedRelationshipByPair: Map<string, RelationshipRecord> | null = null;
+let cachedVerifiedEvidenceFacilityIds: Set<string> | null = null;
 let cachedLocalizationsByPolicyId: Map<string, LocalizationRecord[]> | null =
   null;
 const localeIndexPromises = new Map<Locale, Promise<LocaleDataIndex>>();
@@ -106,6 +109,17 @@ export function getRelationshipByPair(): Map<string, RelationshipRecord> {
     ) as Map<string, RelationshipRecord>;
   }
   return cachedRelationshipByPair;
+}
+
+export function getVerifiedEvidenceFacilityIds(): Set<string> {
+  if (!cachedVerifiedEvidenceFacilityIds) {
+    cachedVerifiedEvidenceFacilityIds = new Set(
+      (relationships.records as RelationshipRecord[])
+        .filter((row) => isVerifiedProjectEvidence(row))
+        .map((row) => String(row.facility_id))
+    );
+  }
+  return cachedVerifiedEvidenceFacilityIds;
 }
 
 export function getLocalizationsByPolicyId(): Map<

@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { getVerifiedEvidenceFacilityIds } from '../lib/dataIndex';
 import { renderFacilityCardHtml } from '../lib/facilityCard.mjs';
 import { toFacilityListItem } from '../lib/facilityListPayload.mjs';
 import { SITE_BASE } from '../lib/siteBase';
@@ -8,6 +9,8 @@ import { t as translateUi, makePair, type UiKey } from '../i18n/ui';
 interface Props {
   facility: CollectionEntry<'facilities_en'> | CollectionEntry<'facilities_zh'>;
 }
+
+const verifiedFacilityIds = getVerifiedEvidenceFacilityIds();
 
 const { facility } = Astro.props;
 const isEn = facility.data.lang === 'en';
@@ -20,6 +23,7 @@ const html = renderFacilityCardHtml(toFacilityListItem(facility), {
   lang,
   t,
   tp,
+  hasVerifiedEvidence: verifiedFacilityIds.has(String(facility.id)),
 });
 ---
 
