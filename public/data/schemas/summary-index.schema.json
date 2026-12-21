@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://liuh886.github.io/ccus-policy-hub/data/schemas/summary-index.schema.json",
+  "title": "CCUS Policy Hub Agent Summary Index",
+  "description": "Index of compact pre-aggregated static summary slices for AI agents and external consumers",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "data_as_of",
+    "source_db_sha256",
+    "count",
+    "records"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "data_as_of": { "type": "string", "format": "date-time" },
+    "source_db_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "count": { "type": "integer", "minimum": 1 },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "file",
+          "schema",
+          "sha256",
+          "bytes",
+          "record_count",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "countries-brief",
+              "facilities-distribution",
+              "policies-index"
+            ]
+          },
+          "file": { "type": "string", "pattern": "^[a-z0-9-]+\\.json$" },
+          "schema": {
+            "type": "string",
+            "pattern": "^\\.\\./schemas/[a-z0-9-]+\\.schema\\.json$"
+          },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "bytes": { "type": "integer", "minimum": 1 },
+          "record_count": { "type": "integer", "minimum": 0 },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

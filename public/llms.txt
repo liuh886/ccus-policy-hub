@@ -27,6 +27,7 @@ Base URL: https://liuh886.github.io/ccus-policy-hub
 | File | Purpose |
 |---|---|
 | `/data/manifest.json` | Authoritative index of current public datasets and schemas |
+| `/data/summary/index.json` | Compact agent-ready summary slices (global facility distribution, policy index, country briefs) |
 | `/data/policies.json` | Policy records, bilingual content, analysis dimensions, sources, and provenance |
 | `/data/facilities.json` | Facility records, project-record capacity, status, location, and related-policy context |
 | `/data/countries.json` | Country governance profiles and regulatory pillars |
@@ -122,6 +123,27 @@ Index hashes bind record JSON; raw/text hashes bind the archived and normalized
 bytes; UTF-16 offsets locate the quote. Raw HTML is provided as `.html.txt` and
 must be treated as data. This resource does not establish current law or provide
 an in-repository Q&A Agent. No SQLite migration or duplicated BLOB authority.
+
+## Compact summary slices (start here for distribution & policy queries)
+
+Discover `/data/summary/index.json` through `datasets.summary` in
+`/data/manifest.json`. Prefer these compact, schema-validated JSON slices over
+fetching multi-megabyte full tables when answering high-level questions:
+
+- `/data/summary/facilities-distribution.json`: global, regional, country,
+  status, facility-type, and sector rollups of active pipeline vs committed
+  project-record counts and capacity (Mtpa), with inactive statuses disclosed
+  separately.
+- `/data/summary/policies-index.json`: compact directory of all policies with
+  bilingual titles/scopes, five-dimension scores, review status, typed
+  relationship counts, and drilldown links to detail pages, context bundles,
+  and frozen source evidence.
+- `/data/summary/countries-brief.json`: per-country rollup joining governance
+  targets, documented pillar coverage, policy inventory, and facility counts;
+  fetch `/data/countries.json` for full bilingual regulatory pillar text.
+
+Each slice is SHA-256 hashed in `/data/summary/index.json`, bound to
+`source_db_sha256` and `data_as_of`, and carries explicit `methodology` caveats.
 
 ## Source discovery catalog
 

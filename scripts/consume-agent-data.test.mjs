@@ -6,6 +6,7 @@ import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import {
   consumeAgentData,
+  consumeSummaryData,
   httpReader,
   publicClient,
   verifyRelease,
@@ -67,6 +68,15 @@ async function withPublication(callback) {
                     ? [
                         'discovery/catalog.json',
                         'discovery/catalog.schema.json',
+                      ]
+                    : []),
+                  ...(JSON.parse(diskManifest).datasets.summary
+                    ? [
+                        'summary/index.json',
+                        'schemas/summary-index.schema.json',
+                        'schemas/facilities-distribution.schema.json',
+                        'schemas/policies-index.schema.json',
+                        'schemas/countries-brief.schema.json',
                       ]
                     : []),
                 ].map((relative) => [
@@ -143,10 +153,63 @@ test('HTTP consumer validates all registered public contexts under a Pages base 
     assert.ok(result.resolved_references > 0);
     assert.deepEqual(result.policy_ids, expectedPolicyIds);
     assert.equal(result.source_documents, undefined);
+    const summaryResult = await consumeSummaryData(url, read);
+    assert.equal(summaryResult.summary_slices, 3);
+    assert.ok(summaryResult.slices['facilities-distribution'].bytes > 0);
+    assert.ok(summaryResult.slices['policies-index'].bytes > 0);
+    assert.ok(summaryResult.slices['countries-brief'].bytes > 0);
     assert.deepEqual(await verifyRelease(url, read, commit), {
       verified: true,
       commit,
     });
+  });
+});
+
+test('HTTP summary consumer rejects tampered slice bytes and schema violations', async () => {
+  await withPublication(async ({ url, read, changes, base }) => {
+    const index = JSON.parse(await read(`${base}/data/summary/index.json`));
+    const facEntry = index.records.find(
+      (entry) => entry.id === 'facilities-distribution'
+    );
+    const original = JSON.parse(
+      await read(`${base}/data/summary/${facEntry.file}`)
+    );
+
+    // Tamper slice without updating index hash -> integrity failure
+    changes.set(`data/summary/${facEntry.file}`, {
+      bytes: Buffer.from(
+        JSON.stringify({
+          ...original,
+          global: { ...original.global, total_records: 999999 },
+        })
+      ),
+    });
+    await assert.rejects(
+      consumeSummaryData(url, read),
+      /Summary slice integrity mismatch/
+    );
+
+    // Recompute hash on schema-violating payload -> schema rejection
+    const invalidPayload = Buffer.from(
+      JSON.stringify({
+        ...original,
+        methodology: { ...original.methodology, snapshot_only: false },
+      })
+    );
+    facEntry.sha256 = hash(invalidPayload);
+    facEntry.bytes = invalidPayload.length;
+    const updatedIndex = Buffer.from(JSON.stringify(index));
+    const manifestObj = JSON.parse(diskManifest.replaceAll(oldBase, base));
+    manifestObj.datasets.summary.sha256 = hash(updatedIndex);
+    changes.set(`data/summary/${facEntry.file}`, { bytes: invalidPayload });
+    changes.set('data/summary/index.json', { bytes: updatedIndex });
+    changes.set('data/manifest.json', {
+      bytes: Buffer.from(JSON.stringify(manifestObj)),
+    });
+    await assert.rejects(
+      consumeSummaryData(url, read),
+      /Public schema rejected/
+    );
   });
 });
 test('HTTP missing resources, wrong JSON types, redirects and cross-base resources fail explicitly', async () => {

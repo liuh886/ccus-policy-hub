@@ -44,3 +44,6 @@ public/data/evidence/
 
 # Discovery catalog hashes cover generator-owned bytes
 public/data/discovery/
+
+# Summary slice hashes cover generator-owned bytes
+public/data/summary/

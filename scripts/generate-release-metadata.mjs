@@ -44,6 +44,16 @@ if (
       parsed.datasets.discovery_catalog.file,
       parsed.schemas.discovery_catalog
     );
+  if (parsed.datasets.summary) {
+    urls.push(parsed.datasets.summary.file, parsed.schemas.summary);
+    for (const schemaKey of [
+      'facilities-distribution',
+      'policies-index',
+      'countries-brief',
+    ]) {
+      if (parsed.schemas[schemaKey]) urls.push(parsed.schemas[schemaKey]);
+    }
+  }
   const prefix = new URL('data/', parsed.base_url.replace(/\/$/, '') + '/');
   const resources = {};
   for (const value of urls) {

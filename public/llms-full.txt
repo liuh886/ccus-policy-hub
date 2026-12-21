@@ -343,6 +343,34 @@ bytes; UTF-16 offsets locate the quote. Raw HTML is provided as `.html.txt` and
 must be treated as data. This resource does not establish current law or provide
 an in-repository Q&A Agent. No SQLite migration or duplicated BLOB authority.
 
+## Compact summary slices
+
+Discover `/data/summary/index.json` through `datasets.summary` in
+`/data/manifest.json` with index schema `/data/schemas/summary-index.schema.json`
+(`schemas.summary`). Each listed slice carries its relative `file`, target JSON
+Schema URL, byte length, SHA-256 digest, and `record_count`:
+
+- `/data/summary/facilities-distribution.json` (`schemas['facilities-distribution']`):
+  uses the exact same `buildProjectLandscape` / `facilityCapacity` rules as the
+  site frontend (`pipeline = operational + under-construction + planned`,
+  `committed = operational + under-construction`). Discloses inactive statuses
+  (`cancelled`, `suspended`, `decommissioned`), capacity coverage, coordinate
+  precision counts, and per-country relationship counts (`country_level`,
+  `subnational_level`, `verified_project_evidence`).
+- `/data/summary/policies-index.json` (`schemas['policies-index']`): compact
+  `record_summary` directory of all maintained policies with aggregate counts,
+  bilingual titles and scopes (`null` when untranslated), five-dimension numeric
+  scores, source metadata, typed facility-link counts, and drilldown URLs to
+  bilingual detail pages, `/data/context/` bundles, and `/data/evidence/`
+  frozen snapshots. `source_currentness_verified` remains `false`.
+- `/data/summary/countries-brief.json` (`schemas['countries-brief']`): joins
+  maintained country governance profiles (`targets`, `documented_pillars`) with
+  policy and facility deployment snapshots; full bilingual regulatory pillar
+  descriptions remain in `/data/countries.json`.
+
+Verify slice SHA-256 digests and schemas before consumption, and preserve the
+`methodology.caveats` in downstream outputs.
+
 ## Source discovery catalog
 
 Discover `/data/discovery/catalog.json` through `datasets.discovery_catalog` in

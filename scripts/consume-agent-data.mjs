@@ -124,6 +124,58 @@ export async function consumeAgentData(manifestUrl, readBytes) {
   return consumeContextData(manifestUrl, publicClient(readBytes));
 }
 
+export async function consumeSummaryData(manifestUrl, readBytes) {
+  const { read, json, validate } = publicClient(readBytes);
+  const manifest = await json(manifestUrl);
+  check(
+    manifest.datasets?.summary &&
+      manifest.schemas?.summary &&
+      manifest.schemas?.manifest,
+    'Summary dataset is not advertised by this publication.',
+    'DATASET_NOT_AVAILABLE'
+  );
+  await validate(manifest.schemas.manifest, manifest);
+  const indexUrl = new URL(manifest.datasets.summary.file, manifestUrl);
+  const indexBytes = await read(indexUrl);
+  if (manifest.datasets.summary.sha256) {
+    check(
+      hash(indexBytes) === manifest.datasets.summary.sha256,
+      'Summary index hash mismatch.'
+    );
+  }
+  const summaryIndex = JSON.parse(indexBytes.toString('utf8'));
+  await validate(manifest.schemas.summary, summaryIndex);
+  check(
+    summaryIndex.count === summaryIndex.records.length &&
+      manifest.datasets.summary.count === summaryIndex.count,
+    'Summary count mismatch.'
+  );
+  const slices = {};
+  for (const entry of summaryIndex.records) {
+    const sliceUrl = new URL(entry.file, indexUrl);
+    const bytes = await read(sliceUrl);
+    check(
+      bytes.length === entry.bytes && hash(bytes) === entry.sha256,
+      `Summary slice integrity mismatch: ${entry.id}`
+    );
+    const payload = JSON.parse(bytes.toString('utf8'));
+    await validate(new URL(entry.schema, indexUrl), payload);
+    check(
+      payload.source_db_sha256 === summaryIndex.source_db_sha256 &&
+        payload.data_as_of === summaryIndex.data_as_of,
+      `Summary slice provenance mismatch: ${entry.id}`
+    );
+    slices[entry.id] = {
+      bytes: bytes.length,
+      record_count: entry.record_count,
+    };
+  }
+  return {
+    summary_slices: summaryIndex.count,
+    slices,
+  };
+}
+
 export function parseConsumerArgs(args) {
   const options = {};
   for (let i = 0; i < args.length; i++) {
@@ -267,6 +319,17 @@ export async function verifyRelease(manifestUrl, read, expectedCommit) {
       manifest.datasets.discovery_catalog.file,
       manifest.schemas.discovery_catalog
     );
+  if (manifest.datasets.summary) {
+    required.push(manifest.datasets.summary.file, manifest.schemas.summary);
+    for (const schemaKey of [
+      'facilities-distribution',
+      'policies-index',
+      'countries-brief',
+    ]) {
+      if (manifest.schemas[schemaKey])
+        required.push(manifest.schemas[schemaKey]);
+    }
+  }
   for (const value of required) {
     const url = new URL(value, manifestUrl).href;
     check(

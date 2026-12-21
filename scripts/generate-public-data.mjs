@@ -28,6 +28,7 @@ import {
   getDatasetAsOfIso,
 } from './lib/sqlite-query.mjs';
 import { catalogFiles, publishCatalog } from './lib/source-catalog.mjs';
+import { summaryFiles, publishSummaryFiles } from './lib/public-summary.mjs';
 import { sha256 } from './lib/crypto-utils.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -399,13 +400,30 @@ async function generatePublicData({
       path.join(PUBLIC_DATA_DIR, 'evidence')
     );
     const evidenceIndex = JSON.parse(evidenceOutputs.get('index.json'));
-    const discovery = catalogFiles(db, evidenceOutputs, sha256(dbBytes));
+    const BASE_URL = 'https://liuh886.github.io/ccus-policy-hub';
+    const sourceDbSha256 = sha256(dbBytes);
+    const discovery = catalogFiles(db, evidenceOutputs, sourceDbSha256);
     publishCatalog(discovery, path.join(PUBLIC_DATA_DIR, 'discovery'));
     const catalog = JSON.parse(discovery.get('catalog.json'));
 
+    console.log('Generating compact agent summaries...');
+    const summaryOutputs = summaryFiles({
+      baseUrl: BASE_URL,
+      dataAsOf,
+      sourceDbSha256,
+      policies,
+      facilities,
+      countries,
+      relationships,
+      contextIndex,
+      evidenceIndex,
+    });
+    publishSummaryFiles(summaryOutputs, path.join(PUBLIC_DATA_DIR, 'summary'));
+    const summaryIndex = JSON.parse(summaryOutputs.get('index.json'));
+    console.log(`  summary/index.json: ${summaryIndex.count} slices`);
+
     // --- Generate manifest.json ---
     console.log('Generating manifest.json...');
-    const BASE_URL = 'https://liuh886.github.io/ccus-policy-hub';
     const manifest = {
       data_as_of: dataAsOf,
       project: 'CCUS Policy Hub',
@@ -413,13 +431,20 @@ async function generatePublicData({
       version: '1.0.0',
       base_url: BASE_URL,
       source_db: 'agent/ccus-ai-agent/db/ccus_master.sqlite',
-      source_db_sha256: sha256(dbBytes),
+      source_db_sha256: sourceDbSha256,
       publication: {
         file: `${BASE_URL}/data/release.json`,
         description:
           'Build-only commit and manifest fingerprint; not a factual review date',
       },
       datasets: {
+        summary: {
+          file: `${BASE_URL}/data/summary/index.json`,
+          count: summaryIndex.count,
+          sha256: sha256(summaryOutputs.get('index.json')),
+          description:
+            'Compact pre-aggregated slices for AI agents: global facility distribution, policy index, and country briefs',
+        },
         discovery_catalog: {
           file: `${BASE_URL}/data/discovery/catalog.json`,
           count: catalog.count,
@@ -476,6 +501,10 @@ async function generatePublicData({
         },
       },
       schemas: {
+        summary: `${BASE_URL}/data/schemas/summary-index.schema.json`,
+        'facilities-distribution': `${BASE_URL}/data/schemas/facilities-distribution.schema.json`,
+        'policies-index': `${BASE_URL}/data/schemas/policies-index.schema.json`,
+        'countries-brief': `${BASE_URL}/data/schemas/countries-brief.schema.json`,
         discovery_catalog: `${BASE_URL}/data/discovery/catalog.schema.json`,
         source_evidence: `${BASE_URL}/data/schemas/source-evidence.schema.json`,
         context: `${BASE_URL}/data/schemas/context-bundle.schema.json`,
