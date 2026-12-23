@@ -66,3 +66,52 @@ export function getDatasetAsOfIso(db) {
   const date = getDatasetAsOf(db);
   return date ? `${date}T00:00:00.000Z` : '1970-01-01T00:00:00.000Z';
 }
+
+/**
+ * Deterministic per-table verification-date bounds and monthly distribution
+ * derived strictly from `provenance_last_audit_date` (no wall-clock values).
+ */
+export function getVerificationFreshness(db) {
+  const rawDb = typeof db?.prepare === 'function' ? db : db?.db;
+  const tables = ['policies', 'facilities', 'country_profiles'];
+  const result = {
+    aggregation_note:
+      'data_as_of is the latest single-record provenance_last_audit_date across tables; inspect per-entity distributions rather than assuming uniform freshness.',
+  };
+
+  for (const table of tables) {
+    const total = queryScalar(rawDb, `SELECT COUNT(*) FROM ${table}`);
+    const bounds = queryRows(
+      rawDb,
+      `SELECT
+        COUNT(NULLIF(provenance_last_audit_date, '')) AS present,
+        MIN(NULLIF(provenance_last_audit_date, '')) AS earliest,
+        MAX(NULLIF(provenance_last_audit_date, '')) AS latest
+       FROM ${table}`
+    )[0] ?? { present: 0, earliest: null, latest: null };
+
+    const monthRows = queryRows(
+      rawDb,
+      `SELECT SUBSTR(provenance_last_audit_date, 1, 7) AS ym, COUNT(*) AS n
+       FROM ${table}
+       WHERE provenance_last_audit_date IS NOT NULL AND provenance_last_audit_date <> ''
+       GROUP BY ym
+       ORDER BY ym ASC`
+    );
+    const by_month = {};
+    for (const row of monthRows) {
+      if (row.ym) by_month[row.ym] = row.n;
+    }
+
+    result[table] = {
+      total,
+      verified_date_present: bounds.present ?? 0,
+      verified_date_missing: total - (bounds.present ?? 0),
+      earliest_verified_at: bounds.earliest ?? null,
+      latest_verified_at: bounds.latest ?? null,
+      by_month,
+    };
+  }
+
+  return result;
+}

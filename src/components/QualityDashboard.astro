@@ -26,6 +26,28 @@ const reviewedPct =
 const bp = metrics.bilingual_parity;
 const coordPrecision = metrics.coordinate_precision as Record<string, number>;
 const links = metrics.facility_policy_links;
+const freshness = (
+  metrics as Record<string, any>
+).verification_freshness as
+  | Record<
+      string,
+      {
+        total: number;
+        verified_date_present: number;
+        verified_date_missing: number;
+        earliest_verified_at: string | null;
+        latest_verified_at: string | null;
+        by_month: Record<string, number>;
+      }
+    >
+  | undefined;
+const freshnessRows = freshness
+  ? [
+      { key: 'policies', label: t('政策记录', 'Policies'), data: freshness.policies },
+      { key: 'facilities', label: t('设施记录', 'Facilities'), data: freshness.facilities },
+      { key: 'country_profiles', label: t('国家档案', 'Country Profiles'), data: freshness.country_profiles },
+    ].filter((row) => Boolean(row.data))
+  : [];
 ---
 
 <Layout
@@ -145,6 +167,39 @@ const links = metrics.facility_policy_links;
         }
       </div>
     </section>
+
+    {freshnessRows.length > 0 && (
+      <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 mb-8">
+        <h2 class="text-lg font-bold mb-1 text-slate-900 dark:text-white">
+          {t('数据核验新鲜度分布', 'Verification Freshness by Dataset')}
+        </h2>
+        <p class="text-xs text-slate-500 mb-4">
+          {t(
+            '顶部“数据截至”取三表最近核验日期的最大值；请结合下方各表实际核验时间范围判断数据时效（核心集定期复核，长尾基线按需更新）。',
+            'Top-level "Data as of" reflects the latest single-record audit date across tables; inspect each dataset range below for actual verification freshness.'
+          )}
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {freshnessRows.map((row) => (
+            <div class="border border-slate-100 dark:border-slate-800 rounded-lg p-4">
+              <div class="text-sm font-semibold text-slate-800 dark:text-slate-100 mb-1">
+                {row.label}
+              </div>
+              <div class="text-xs font-mono text-slate-600 dark:text-slate-300 mb-2">
+                {row.data.earliest_verified_at || '—'} → {row.data.latest_verified_at || '—'}
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                {Object.entries(row.data.by_month || {}).map(([ym, count]) => (
+                  <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-300">
+                    {ym}: {count}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
 
     <!-- Quality Gaps -->
     <section

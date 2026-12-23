@@ -19,6 +19,7 @@ import {
   queryScalar,
   queryRows,
   getDatasetAsOfIso,
+  getVerificationFreshness,
 } from './lib/sqlite-query.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -50,6 +51,7 @@ async function generateMetrics({ db: injectedDb = null } = {}) {
     data_as_of: '1970-01-01T00:00:00.000Z',
     source_db_path: 'agent/ccus-ai-agent/db/ccus_master.sqlite',
     audit_status: {},
+    verification_freshness: {},
     counts: {},
     quality_gaps: {},
     bilingual_parity: {},
@@ -63,6 +65,7 @@ async function generateMetrics({ db: injectedDb = null } = {}) {
     // Deterministic timestamp derived from the database itself so that the
     // generated file only changes when governed data actually changes.
     metrics.data_as_of = getDatasetAsOfIso(db);
+    metrics.verification_freshness = getVerificationFreshness(db);
 
     // --- Total counts ---
     metrics.counts.policies = queryScalar(db, 'SELECT COUNT(*) FROM policies');

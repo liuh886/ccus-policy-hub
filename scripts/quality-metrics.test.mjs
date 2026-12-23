@@ -145,6 +145,31 @@ describe('Quality Metrics Generation', () => {
     );
   });
 
+  it('includes deterministic verification freshness per entity table', () => {
+    if (!metrics) return;
+
+    const vf = metrics.verification_freshness;
+    assert.ok(vf, 'Should have verification_freshness');
+    for (const table of ['policies', 'facilities', 'country_profiles']) {
+      const entry = vf[table];
+      assert.ok(entry, `Should include ${table} freshness`);
+      assert.strictEqual(
+        entry.verified_date_present + entry.verified_date_missing,
+        entry.total,
+        `${table} verified_date_present + missing should equal total`
+      );
+      const monthSum = Object.values(entry.by_month || {}).reduce(
+        (acc, n) => acc + n,
+        0
+      );
+      assert.strictEqual(
+        monthSum,
+        entry.verified_date_present,
+        `${table} by_month counts should sum to verified_date_present`
+      );
+    }
+  });
+
   it('includes audit status', () => {
     if (!metrics) return;
 
