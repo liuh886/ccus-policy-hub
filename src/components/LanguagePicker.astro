@@ -15,10 +15,12 @@ const pathWithoutBase = stripSiteBase(pathname, BASE);
 <div
   class="flex h-10 items-center gap-0.5 rounded-[10px] border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800"
   aria-label="Language selector"
+  data-language-picker
 >
   {
     Object.entries(languages).map(([lang, label]) => {
       let href: string;
+      let preserveQuery = true;
 
       if (lang === 'en') {
         if (pathWithoutBase.startsWith('/en')) {
@@ -29,6 +31,7 @@ const pathWithoutBase = stripSiteBase(pathname, BASE);
           );
         } else {
           href = `${BASE}/en/`;
+          preserveQuery = false;
         }
       } else if (pathWithoutBase.startsWith('/en')) {
         href = withTrailingSlash(
@@ -42,6 +45,8 @@ const pathWithoutBase = stripSiteBase(pathname, BASE);
         <a
           href={href}
           lang={lang}
+          data-base-href={href}
+          data-preserve-query={preserveQuery ? '1' : '0'}
           aria-current={currentLang === lang ? 'true' : undefined}
           class={`inline-flex h-8 min-w-8 items-center justify-center rounded-md px-2 text-[10px] font-bold uppercase tracking-[0.08em] transition-all ${
             currentLang === lang
@@ -55,3 +60,40 @@ const pathWithoutBase = stripSiteBase(pathname, BASE);
     })
   }
 </div>
+
+<script>
+  function syncLanguagePickerLink(link: HTMLAnchorElement) {
+    if (link.dataset.preserveQuery !== '1') return;
+    const baseHref = link.dataset.baseHref || link.getAttribute('href') || '';
+    if (!baseHref) return;
+    const search = window.location.search || '';
+    const hash = window.location.hash || '';
+    link.setAttribute('href', `${baseHref}${search}${hash}`);
+  }
+
+  function syncAllLanguagePickers() {
+    document
+      .querySelectorAll<HTMLAnchorElement>(
+        '[data-language-picker] a[data-preserve-query="1"]'
+      )
+      .forEach(syncLanguagePickerLink);
+  }
+
+  const globalPickerState = globalThis as {
+    __ccusLanguagePickerBound?: boolean;
+  };
+  if (!globalPickerState.__ccusLanguagePickerBound) {
+    document.addEventListener('astro:page-load', syncAllLanguagePickers);
+    const syncTarget = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      const link = target?.closest<HTMLAnchorElement>(
+        '[data-language-picker] a[data-preserve-query="1"]'
+      );
+      if (link) syncLanguagePickerLink(link);
+    };
+    document.addEventListener('pointerdown', syncTarget, true);
+    document.addEventListener('click', syncTarget, true);
+    globalPickerState.__ccusLanguagePickerBound = true;
+  }
+  syncAllLanguagePickers();
+</script>

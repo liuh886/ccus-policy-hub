@@ -297,8 +297,9 @@ const copy = isEn
 <script>
   function setupPolicyFiltering() {
     const policyGridEl = document.getElementById('policy-grid');
-    if (policyGridEl?.getAttribute('data-filter-bound') === '1') return;
-    policyGridEl?.setAttribute('data-filter-bound', '1');
+    if (!policyGridEl) return;
+    if (policyGridEl.getAttribute('data-filter-bound') === '1') return;
+    policyGridEl.setAttribute('data-filter-bound', '1');
 
     const searchInput = document.getElementById(
       'search-input'
@@ -335,7 +336,8 @@ const copy = isEn
       const weights: Record<string, number> = {};
       let total = 0;
       weightSliders.forEach((w) => {
-        const v = parseInt(w.slider.value);
+        if (!w.slider) return;
+        const v = parseInt(w.slider.value, 10);
         weights[w.key] = v;
         total += v;
       });
@@ -347,6 +349,7 @@ const copy = isEn
     function updateWeightLabels() {
       const weights = getWeights();
       weightSliders.forEach((w) => {
+        if (!w.val) return;
         const pct = Math.round((weights[w.key] || 0) * 100);
         w.val.innerText = `${pct}%`;
       });
@@ -437,14 +440,16 @@ const copy = isEn
     });
 
     weightSliders.forEach((w) => {
-      w.slider.addEventListener('input', () => {
+      w.slider?.addEventListener('input', () => {
         updateWeightLabels();
         filterAndSortPolicies();
       });
     });
 
     resetWeights?.addEventListener('click', () => {
-      weightSliders.forEach((w) => (w.slider.value = '20'));
+      weightSliders.forEach((w) => {
+        if (w.slider) w.slider.value = '20';
+      });
       updateWeightLabels();
       filterAndSortPolicies();
     });
@@ -455,6 +460,12 @@ const copy = isEn
     categoryFilter?.addEventListener('change', filterAndSortPolicies);
   }
 
-  document.addEventListener('astro:page-load', setupPolicyFiltering);
+  const globalPolicyState = globalThis as {
+    __ccusPolicyIndexEventsBound?: boolean;
+  };
+  if (!globalPolicyState.__ccusPolicyIndexEventsBound) {
+    document.addEventListener('astro:page-load', setupPolicyFiltering);
+    globalPolicyState.__ccusPolicyIndexEventsBound = true;
+  }
   setupPolicyFiltering();
 </script>
