@@ -1,0 +1,70 @@
+{
+  "as_of": "2026-12-23",
+  "policies": [
+    {
+      "id": "cn-sd-eco-plan-14fym",
+      "source_reviewed": false,
+      "sources": [
+        {
+          "url": "http://gb.shandong.gov.cn/attach/0/2ac461c232514685a2aae7d0dca5cef0.pdf",
+          "finding": "Verified live HTTP 200 official Shandong Provincial People's Government Gazette (2021 No. 26 / Issue 758, 98 pp.) containing full notice and text of 《山东省“十四五”生态环境保护规划》 (鲁政发〔2021〕12号, issued 2021-08-22). Replaces dead 404 URL art_2259_4281415.html. Full-text check confirms 6–8 full-chain CCUS demo projects in Ch. 4 Sec. 4 Box 2 (p. 19) and carbon-capture tech R&D in Ch. 11 Sec. 5 (p. 48), with 0 mentions of 胜利油田 (existing description flagged for follow-up factual cleanup). Port-443 HTTPS returned upstream 503 during verification; NON_HTTPS_SOURCE retained as documented gap until local HTTPS reachability is confirmed."
+        },
+        {
+          "url": "http://www.shandong.gov.cn/art/2022/12/29/art_307620_10331505.html",
+          "finding": "Verified live HTTP 200 Shandong provincial portal full-text HTML republishing (2022-12-29), replacing the broken art_2259_4281415.html article ID."
+        },
+        {
+          "url": "http://gb.shandong.gov.cn/art/2021/9/27/art_100618_39195.html",
+          "finding": "Verified live HTTP 200 official Gazette issue index page for 2021 No. 26 linking directly to the Gazette PDF."
+        }
+      ],
+      "record": {
+        "url": "http://gb.shandong.gov.cn/attach/0/2ac461c232514685a2aae7d0dca5cef0.pdf"
+      },
+      "review_disposition": "url_repair_with_documented_https_gap",
+      "review_note": "Replaced dead 404 shandong.gov.cn URL with verified live HTTP 200 official Gazette PDF (鲁政发〔2021〕12号); NON_HTTPS_SOURCE remains documented gap (port 443 returned 503). Also flagged description mention of Shengli Oilfield (0 occurrences in official text) for content review."
+    },
+    {
+      "id": "ph-ccus-policy-framework-2025",
+      "source_reviewed": false,
+      "sources": [
+        {
+          "url": "https://doe.gov.ph/programs-and-services/energy-plans",
+          "finding": "Verified live HTTPS 200 official Philippines Department of Energy (DOE) Philippine Energy Plans & Sectoral Plans portal (updated 2026-12-21, hosting PEP 2023-2050 Vols. I–III). Replaces bare homepage https://www.doe.gov.ph/. Exhaustive search across doe.gov.ph, legacy.doe.gov.ph, senate.gov.ph, and officialgazette.gov.ph confirms no standalone official 2025 DOE CCUS Development Framework or CCUS Department Circular exists as of 2026-12-23."
+        },
+        {
+          "url": "https://doe.gov.ph/circular-no-dc-2025-09-0018",
+          "finding": "Adjacent official DOE issuance (DC2025-09-0018, published 2025-10-10) covering energy-sector carbon credits—cited strictly as adjacent context, not a CCUS regulatory framework."
+        },
+        {
+          "url": "https://doe.gov.ph/ph-secures-asean-power-grid-consensus-advances-2026-priority-economic-deliverables-and-japan-partnership",
+          "finding": "Adjacent official DOE press release (2026-10-13) tracking the regional ASEAN CCUS Assessment and Business Model Study under Philippines' 2026 ASEAN Chairmanship."
+        }
+      ],
+      "record": {
+        "url": "https://doe.gov.ph/programs-and-services/energy-plans"
+      },
+      "review_disposition": "documented_gap",
+      "review_note": "DOCUMENTED_GAP: No standalone official DOE CCUS Development Framework or CCUS circular exists as of 2026-12-23. Replaced bare homepage URL with specific official DOE Energy Plans portal (PEP 2023-2050) without conflating adjacent carbon-credit (DC2025-09-0018) or hydrogen (DC2024-01-0001/DC2026-07-0016) circulars."
+    },
+    {
+      "id": "ph-doe-ccus-roadmap-2024",
+      "source_reviewed": false,
+      "sources": [
+        {
+          "url": "https://doe.gov.ph/programs-and-services/energy-plans",
+          "finding": "Verified live HTTPS 200 official DOE Philippine Energy Plans & Sectoral Plans portal hosting PEP 2023-2050 (Vols. I–III). Replaces bare homepage https://www.doe.gov.ph. Exhaustive search confirms no standalone official 2024–2026 DOE CCUS Roadmap exists; CCUS is addressed inside the Philippine Energy Plan."
+        },
+        {
+          "url": "https://faolex.fao.org/docs/pdf/phi248098.pdf",
+          "finding": "Verified external official repository mirror (FAOLEX) of PEP 2023-2050 Volume II (dated 2024-06-30) containing explicit CCUS references."
+        }
+      ],
+      "record": {
+        "url": "https://doe.gov.ph/programs-and-services/energy-plans"
+      },
+      "review_disposition": "documented_gap",
+      "review_note": "DOCUMENTED_GAP: No standalone official DOE CCUS Roadmap publication exists as of 2026-12-23. Replaced bare homepage URL with specific official DOE Energy Plans portal (and FAOLEX mirror of PEP 2023-2050 Vol. II), noting CCUS is integrated inside PEP rather than published as an independent roadmap."
+    }
+  ]
+}

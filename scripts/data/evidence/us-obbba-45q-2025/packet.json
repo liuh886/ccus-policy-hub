@@ -20,10 +20,10 @@
   "normalized_sha256": "f01101eea8255ef5dc24814148300e21955f98155eeb9689a5e121c2a05a01bc",
   "extractor_version": "official-html-v1",
   "review": {
-    "status": "draft",
-    "reviewer": null,
-    "method": "not_reviewed",
-    "reviewed_at": null
+    "status": "verified",
+    "reviewer": "liuh886",
+    "method": "human",
+    "reviewed_at": "2026-12-21"
   },
   "anchors": [
     {
@@ -32,10 +32,10 @@
       "exact_quote": "SEC. 70522. RESTRICTIONS ON CARBON OXIDE SEQUESTRATION CREDIT.\n(a) Restrictions Relating to Prohibited Foreign Entities.--Section\n45Q(f) is amended by adding at the end the following new paragraph:\n``(10) Restrictions relating to prohibited foreign\nentities.--No credit shall be determined under subsection (a)\nfor any taxable year beginning after the date of enactment of\nthis paragraph if the taxpayer is--\n``(A) a specified foreign entity (as defined in\nsection 7701(a)(51)(B)), or\n``(B) a foreign-influenced entity (as defined in\nsection 7701(a)(51)(D), determined without regard to\nclause (i)(II) thereof).''.",
       "version_sha256": "84000b07c382db50ead04ce65b70983e2dcd699a931d80cd3d2edac584e9004d",
       "review": {
-        "status": "draft",
-        "reviewer": null,
-        "method": "not_reviewed",
-        "reviewed_at": null
+        "status": "verified",
+        "reviewer": "liuh886",
+        "method": "human",
+        "reviewed_at": "2026-12-21"
       }
     },
     {
@@ -44,10 +44,10 @@
       "exact_quote": "(b) Parity for Different Uses and Utilizations of Qualified Carbon\nOxide.--Section 45Q is amended--\n(1) in subsection (a)--\n(A) in paragraph (2)(B)(ii), by adding ``and'' at\nthe end,\n[[Page 139 STAT. 280]]\n(B) in paragraph (3), by striking subparagraph (B)\nand inserting the following:\n``(B)(i) disposed of by the taxpayer in secure\ngeological storage and not used by the taxpayer as\ndescribed in clause (ii) or (iii),\n``(ii) used by the taxpayer as a tertiary injectant\nin a qualified enhanced oil or natural gas recovery\nproject and disposed of by the taxpayer in secure\ngeological storage, or\n``(iii) utilized by the taxpayer in a manner\ndescribed in subsection (f)(5).'', and",
       "version_sha256": "84000b07c382db50ead04ce65b70983e2dcd699a931d80cd3d2edac584e9004d",
       "review": {
-        "status": "draft",
-        "reviewer": null,
-        "method": "not_reviewed",
-        "reviewed_at": null
+        "status": "verified",
+        "reviewer": "liuh886",
+        "method": "human",
+        "reviewed_at": "2026-12-21"
       }
     }
   ]

@@ -17,10 +17,10 @@
   "normalized_sha256": "824c4e3b4d9066e262d9abbf2e27790f231eee80b632ba29dbe1e236ff3e9ddc",
   "extractor_version": "official-html-v1",
   "review": {
-    "status": "draft",
-    "reviewer": null,
-    "method": "not_reviewed",
-    "reviewed_at": null
+    "status": "verified",
+    "reviewer": "liuh886",
+    "method": "human",
+    "reviewed_at": "2026-12-21"
   },
   "anchors": [
     {
@@ -29,10 +29,10 @@
       "exact_quote": "Levier de décarbonation, les technologies de capture, stockage et valorisation du carbone (CCUS) visent à réduire les émissions des secteurs sans autres alternatives. L’État publie ce jour un document dressant l’état des lieux et les perspectives de déploiement du CCUS en France.",
       "version_sha256": "2561ccc07f7d39f681d275de8011660f3a2901e215237ad9096b86c046b0cf2e",
       "review": {
-        "status": "draft",
-        "reviewer": null,
-        "method": "not_reviewed",
-        "reviewed_at": null
+        "status": "verified",
+        "reviewer": "liuh886",
+        "method": "human",
+        "reviewed_at": "2026-12-21"
       }
     },
     {
@@ -41,10 +41,10 @@
       "exact_quote": "Le Carbon Capture, Utilisation and Storage (CCUS) se réfère à un ensemble de technologies visant à capturer les émissions de dioxyde de carbone (CO2) pour les injecter et les stocker dans des formations géologiques adaptées et éviter qu’elles soient relâchées dans l’atmosphère où elles contribuerait au réchauffement climatique ainsi qu'à les utiliser comme ressources pour la fabrication de produits.",
       "version_sha256": "2561ccc07f7d39f681d275de8011660f3a2901e215237ad9096b86c046b0cf2e",
       "review": {
-        "status": "draft",
-        "reviewer": null,
-        "method": "not_reviewed",
-        "reviewed_at": null
+        "status": "verified",
+        "reviewer": "liuh886",
+        "method": "human",
+        "reviewed_at": "2026-12-21"
       }
     }
   ]

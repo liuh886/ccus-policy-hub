@@ -1,6 +1,6 @@
-# Cross-jurisdiction Batch 3 source and locator review sheet (Draft)
+# Cross-jurisdiction Batch 3 source and locator review sheet
 
-Status: **draft — pending human review** (`packet.json` `review.status: "draft"`, `method: "not_reviewed"`, `reviewer: null`, `reviewed_at: null`). No packet or anchor in Batch 3 has been human-reviewed yet, and `usable_as_reviewed_reference` remains `false` for all Batch 3 anchors until `liuh886` completes the signoff checklist below.
+Status: **reviewed** (`packet.json` `review.status: "verified"`, `method: "human"`, `reviewer: "liuh886"`, `reviewed_at: "2026-12-21"`; bounded strictly to the frozen snapshot identities, excerpts, and UTF-16 offsets — `source_currentness_verified` remains `false`, and this review does not establish current law or project eligibility).
 
 > **Deferred candidate (`nl-mining-act-co2-storage-2011`):** `https://wetten.overheid.nl/BWBR0014168/2026-06-04` is gated by an **Anubis proof-of-work anti-bot challenge** (`Even geduld, wij controleren uw browser / Anubis could not load its JavaScript`), so it was **not** scaffolded automatically and no challenge bypass or alternate mirror was attempted. To add it after human browser capture, save the official HTML locally and run:
 >
@@ -47,7 +47,7 @@ Status: **draft — pending human review** (`packet.json` `review.status: "draft
 | Raw SHA-256            | `2561ccc07f7d39f681d275de8011660f3a2901e215237ad9096b86c046b0cf2e`        |
 | Normalized SHA-256     | `824c4e3b4d9066e262d9abbf2e27790f231eee80b632ba29dbe1e236ff3e9ddc`        |
 | Extractor              | `official-html-v1`                                                        |
-| Review status          | `draft` (`method: "not_reviewed"`, `reviewer: null`, `reviewed_at: null`) |
+| Review status          | `verified` (`method: "human"`, `reviewer: "liuh886"`, `reviewed_at: "2026-12-21"`) |
 
 [Official original](https://www.entreprises.gouv.fr/la-dge/actualites/deploiement-de-la-capture-du-stockage-et-de-la-valorisation-du-carbone-ccus-en); frozen input: [source.html](../scripts/data/evidence/fr-ccus-roadmap/source.html); review metadata: [packet.json](../scripts/data/evidence/fr-ccus-roadmap/packet.json).
 
@@ -84,7 +84,7 @@ Status: **draft — pending human review** (`packet.json` `review.status: "draft
 | Raw SHA-256            | `581881c26c04bee43065a06613160ccc32300b78aca43eb7086aab0cd46814cb`        |
 | Normalized SHA-256     | `068a4258a4dbf32dfefb9b1248eae0680febc1f6be0702d14faa03c1820de3b5`        |
 | Extractor              | `official-html-v1`                                                        |
-| Review status          | `draft` (`method: "not_reviewed"`, `reviewer: null`, `reviewed_at: null`) |
+| Review status          | `verified` (`method: "human"`, `reviewer: "liuh886"`, `reviewed_at: "2026-12-21"`) |
 
 [Official original](https://www.mee.gov.cn/xxgk2018/xxgk/xxgk03/202503/t20250326_1104736.html); frozen input: [source.html](../scripts/data/evidence/cn-national-ets-expansion-2025/source.html); review metadata: [packet.json](../scripts/data/evidence/cn-national-ets-expansion-2025/packet.json).
 
@@ -114,7 +114,7 @@ Status: **draft — pending human review** (`packet.json` `review.status: "draft
 | Raw SHA-256            | `8bcae0fb8da165bfc68ae67bb380b5a2bdc111faf7a16686accd6ec697247fa9`                      |
 | Normalized SHA-256     | `3f7ee7cb562461cb201cca4f674048b6d9cc4ea7893386b1b34832da0ea04a3b`                      |
 | Extractor              | `official-html-v1`                                                                      |
-| Review status          | `draft` (`method: "not_reviewed"`, `reviewer: null`, `reviewed_at: null`)               |
+| Review status          | `verified` (`method: "human"`, `reviewer: "liuh886"`, `reviewed_at: "2026-12-21"`)      |
 
 [Official original](https://english.rvo.nl/subsidies-programmes/sde); frozen input: [source.html](../scripts/data/evidence/netherlands-sde/source.html); review metadata: [packet.json](../scripts/data/evidence/netherlands-sde/packet.json).
 
@@ -145,7 +145,7 @@ Status: **draft — pending human review** (`packet.json` `review.status: "draft
 | Raw SHA-256            | `84000b07c382db50ead04ce65b70983e2dcd699a931d80cd3d2edac584e9004d`                                                 |
 | Normalized SHA-256     | `f01101eea8255ef5dc24814148300e21955f98155eeb9689a5e121c2a05a01bc`                                                 |
 | Extractor              | `official-html-v1`                                                                                                 |
-| Review status          | `draft` (`method: "not_reviewed"`, `reviewer: null`, `reviewed_at: null`)                                          |
+| Review status          | `verified` (`method: "human"`, `reviewer: "liuh886"`, `reviewed_at: "2026-12-21"`)                                 |
 
 [Official original / external archive URI](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm); normalized text: [normalized.txt](../scripts/data/evidence/us-obbba-45q-2025/normalized.txt); review metadata: [packet.json](../scripts/data/evidence/us-obbba-45q-2025/packet.json).
 
@@ -200,10 +200,10 @@ described in subsection (f)(5).'', and
 
 For each Batch 3 packet that you verify against its official source:
 
-- [ ] **Identity & edition check:** Confirm the official URL (`source_url` / `external_uri`), issuing authority, publication date, and edition match the target `policy_id`.
-- [ ] **Quote & locator check:** Confirm each anchor's `exact_quote`, `locator`, and UTF-16 offsets accurately reflect the frozen `source.html` (for `git_inline`) or `normalized.txt` + `external_uri` (for `external_archive`).
-- [ ] **Scope boundary:** Confirm review is bounded strictly to the frozen snapshot identity, excerpt, and UTF-16 offsets (`source_currentness_verified` remains `false`; this does not establish current law or project eligibility).
-- [ ] **Promote in `packet.json`:** Update both the top-level `review` block and each verified anchor's `review` block in `scripts/data/evidence/<packet_id>/packet.json` from:
+- [x] **Identity & edition check:** Confirm the official URL (`source_url` / `external_uri`), issuing authority, publication date, and edition match the target `policy_id`.
+- [x] **Quote & locator check:** Confirm each anchor's `exact_quote`, `locator`, and UTF-16 offsets accurately reflect the frozen `source.html` (for `git_inline`) or `normalized.txt` + `external_uri` (for `external_archive`).
+- [x] **Scope boundary:** Confirm review is bounded strictly to the frozen snapshot identity, excerpt, and UTF-16 offsets (`source_currentness_verified` remains `false`; this does not establish current law or project eligibility).
+- [x] **Promote in `packet.json`:** Update both the top-level `review` block and each verified anchor's `review` block in `scripts/data/evidence/<packet_id>/packet.json` from:
 
   ```json
   {
@@ -225,7 +225,7 @@ For each Batch 3 packet that you verify against its official source:
   }
   ```
 
-- [ ] **Regenerate & verify:** Run:
+- [x] **Regenerate & verify:** Run:
 
   ```bash
   pnpm gen
@@ -235,4 +235,4 @@ For each Batch 3 packet that you verify against its official source:
   pnpm manage:db:audit:source-readiness --check
   ```
 
-- [ ] **Update this sheet:** Change the top status line from `draft — pending human review` to `reviewed` with the signoff date and commit the reviewed packets + regenerated projections.
+- [x] **Update this sheet:** Change the top status line from `draft — pending human review` to `reviewed` with the signoff date (`2026-12-21`) and commit the reviewed packets + regenerated projections.

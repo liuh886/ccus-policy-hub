@@ -14,7 +14,7 @@
       },
       {
         "document_id": "cn-national-ets-expansion-2025",
-        "manifest_sha256": "695da20207700e4b31fb64356387e4727c438d3e8ff385e6cb79a32cbb7e98c6"
+        "manifest_sha256": "5d73e5ff8ce26581d9b7c7d228eb3c22221a81c0434ce7aee98d99e13fdb77e2"
       },
       {
         "document_id": "dk-ens-ccs-funds",
@@ -26,11 +26,11 @@
       },
       {
         "document_id": "fr-ccus-roadmap",
-        "manifest_sha256": "f833c11217ca315c59e33e37c5a597c53e6dffccb0963366da263b8a969b48ee"
+        "manifest_sha256": "2da9904e21f85dcc1d7a2f2eeb9a388c2c34722f0edbe858c41d6f7be1afb775"
       },
       {
         "document_id": "netherlands-sde",
-        "manifest_sha256": "749958f5655d7a302b251e37e227bc36bd7f56a1225bb0e4c47b3a894fa1c7e2"
+        "manifest_sha256": "a7d16df5c1150eec11ce3400fcbc29c05ab8e900f3d088f140c17d4e402b24b2"
       },
       {
         "document_id": "no-for-2014-1517",
@@ -50,7 +50,7 @@
       },
       {
         "document_id": "us-obbba-45q-2025",
-        "manifest_sha256": "5505a95fd089d19c4077ec97b54b8595a6e74d95e2e6e338389b1d1875c3db56"
+        "manifest_sha256": "eb1f667874b45b2ddbd4f41a7b982d12abede91fa09cdee1ed3bff2c3ad0697c"
       }
     ],
     "archive_observation_provenance": {
@@ -87,8 +87,8 @@
     "observed_private_homepage_only": 0,
     "git_document_identities_recorded": 12,
     "git_byte_versions_validated": 11,
-    "human_locator_review_records": 8,
-    "validated_human_reviewed_anchors": 8,
+    "human_locator_review_records": 14,
+    "validated_human_reviewed_anchors": 14,
     "primary_instrument_identity_reviewed_policies": 0,
     "cumulative_private_raw_candidate_policies": 37,
     "superseded_url_candidate_policies": 18,
@@ -2437,12 +2437,10 @@
           "coverage": "not_established",
           "extractor_version": "official-html-v1",
           "locator_candidates": 1,
-          "human_review_records": 0,
-          "validated_human_reviewed_anchors": 0,
+          "human_review_records": 1,
+          "validated_human_reviewed_anchors": 1,
           "currentness": "unknown",
           "gaps": [
-            "HUMAN_DOCUMENT_REVIEW_PENDING",
-            "HUMAN_LOCATOR_REVIEW_PENDING",
             "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED",
             "CURRENTNESS_UNKNOWN"
           ]
@@ -2453,8 +2451,6 @@
       "priority": "P2",
       "gaps": [
         "CURRENTNESS_UNKNOWN",
-        "HUMAN_DOCUMENT_REVIEW_PENDING",
-        "HUMAN_LOCATOR_REVIEW_PENDING",
         "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
       ]
     },
@@ -3293,12 +3289,10 @@
           "coverage": "not_established",
           "extractor_version": "official-html-v1",
           "locator_candidates": 2,
-          "human_review_records": 0,
-          "validated_human_reviewed_anchors": 0,
+          "human_review_records": 2,
+          "validated_human_reviewed_anchors": 2,
           "currentness": "unknown",
           "gaps": [
-            "HUMAN_DOCUMENT_REVIEW_PENDING",
-            "HUMAN_LOCATOR_REVIEW_PENDING",
             "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED",
             "CURRENTNESS_UNKNOWN"
           ]
@@ -3309,8 +3303,6 @@
       "priority": "P2",
       "gaps": [
         "CURRENTNESS_UNKNOWN",
-        "HUMAN_DOCUMENT_REVIEW_PENDING",
-        "HUMAN_LOCATOR_REVIEW_PENDING",
         "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
       ]
     },
@@ -4466,12 +4458,10 @@
           "coverage": "not_established",
           "extractor_version": "official-html-v1",
           "locator_candidates": 1,
-          "human_review_records": 0,
-          "validated_human_reviewed_anchors": 0,
+          "human_review_records": 1,
+          "validated_human_reviewed_anchors": 1,
           "currentness": "unknown",
           "gaps": [
-            "HUMAN_DOCUMENT_REVIEW_PENDING",
-            "HUMAN_LOCATOR_REVIEW_PENDING",
             "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED",
             "CURRENTNESS_UNKNOWN"
           ]
@@ -4482,8 +4472,6 @@
       "priority": "P2",
       "gaps": [
         "CURRENTNESS_UNKNOWN",
-        "HUMAN_DOCUMENT_REVIEW_PENDING",
-        "HUMAN_LOCATOR_REVIEW_PENDING",
         "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
       ]
     },
@@ -5940,13 +5928,11 @@
           "coverage": "not_established",
           "extractor_version": "official-html-v1",
           "locator_candidates": 2,
-          "human_review_records": 0,
-          "validated_human_reviewed_anchors": 0,
+          "human_review_records": 2,
+          "validated_human_reviewed_anchors": 2,
           "currentness": "unknown",
           "gaps": [
             "EXTERNAL_ARCHIVE_ORIGINAL_BYTES_NOT_INLINE",
-            "HUMAN_DOCUMENT_REVIEW_PENDING",
-            "HUMAN_LOCATOR_REVIEW_PENDING",
             "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED",
             "CURRENTNESS_UNKNOWN"
           ]
@@ -5958,8 +5944,6 @@
       "gaps": [
         "CURRENTNESS_UNKNOWN",
         "EXTERNAL_ARCHIVE_ORIGINAL_BYTES_NOT_INLINE",
-        "HUMAN_DOCUMENT_REVIEW_PENDING",
-        "HUMAN_LOCATOR_REVIEW_PENDING",
         "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
       ]
     },
