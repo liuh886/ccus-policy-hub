@@ -288,3 +288,58 @@ test('rejects export-time provenance invented outside SQLite', async () => {
     fs.rmSync(fixture.root, { recursive: true, force: true });
   }
 });
+
+test('rejects tampered curation_tier or next_review_due in public JSON', async () => {
+  const fixture = await createFixture();
+  try {
+    const original = JSON.parse(
+      fs.readFileSync(fixture.paths.publicPath, 'utf8')
+    );
+
+    const focusPolicy = {
+      ...original.records[0],
+      provenance_last_audit_date: '2026-01-01',
+      i18n: {
+        en: { ...original.records[0].i18n.en },
+        zh: { ...original.records[0].i18n.zh },
+      },
+      analysisRows: [],
+    };
+    const projectedFocus = expectedPublicPolicy(focusPolicy, {
+      cadence_days: { policy: 90, facility: 180 },
+      policyIdSet: new Set(['test-policy']),
+    });
+    assert.equal(projectedFocus.curation_tier, 'focus_set');
+    assert.equal(projectedFocus.next_review_due, '2026-04-01');
+
+    for (const tamper of [
+      { curation_tier: 'focus_set' },
+      { next_review_due: '2026-04-02' },
+    ]) {
+      const drifted = {
+        ...original,
+        records: [{ ...original.records[0], ...tamper }],
+      };
+      fs.writeFileSync(fixture.paths.publicPath, JSON.stringify(drifted));
+
+      await assert.rejects(
+        auditPolicyArtifactConsistency(fixture.paths),
+        /consistency audit failed/i
+      );
+      const report = JSON.parse(
+        fs.readFileSync(fixture.paths.reportJsonPath, 'utf8')
+      );
+      assert.equal(report.pass, false);
+      assert.ok(
+        report.mismatches.some(
+          (mismatch) =>
+            mismatch.policy_id === 'test-policy' &&
+            mismatch.artifact === 'public-json' &&
+            mismatch.field === 'record'
+        )
+      );
+    }
+  } finally {
+    fs.rmSync(fixture.root, { recursive: true, force: true });
+  }
+});

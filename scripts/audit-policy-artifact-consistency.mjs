@@ -13,6 +13,11 @@ import { fileURLToPath } from 'url';
 import matter from 'gray-matter';
 import initSqlJs from 'sql.js';
 import { queryRows, parseJsonSafe } from './lib/sqlite-query.mjs';
+import {
+  FOCUS_SET_PATH,
+  loadFocusSet,
+  buildTimeSemantics,
+} from './lib/focus-set.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -22,6 +27,7 @@ const DEFAULT_PATHS = {
   zhDir: path.join(ROOT, 'src/content/policies/zh'),
   publicPath: path.join(ROOT, 'public/data/policies.json'),
   dictionaryPath: path.join(ROOT, 'src/data/i18n_dictionary.json'),
+  focusSetPath: FOCUS_SET_PATH,
   reportJsonPath: path.join(ROOT, 'docs/policy-db-consistency-report.json'),
   reportMarkdownPath: path.join(ROOT, 'docs/policy-db-consistency-report.md'),
 };
@@ -182,7 +188,7 @@ export function expectedMarkdownPolicy(policy, localized, lang, dictionary) {
   };
 }
 
-export function expectedPublicPolicy(policy) {
+export function expectedPublicPolicy(policy, focusSet = loadFocusSet()) {
   const i18n = {};
   for (const [lang, localized] of Object.entries(policy.i18n)) {
     i18n[lang] = {
@@ -203,6 +209,8 @@ export function expectedPublicPolicy(policy) {
     };
   }
 
+  const tier = focusSet.policyIdSet.has(policy.id) ? 'focus_set' : 'baseline';
+
   return {
     id: policy.id,
     country: policy.country,
@@ -219,6 +227,14 @@ export function expectedPublicPolicy(policy) {
     provenance_last_audit_date: policy.provenance_last_audit_date,
     i18n,
     analysis,
+    ...buildTimeSemantics({
+      tier,
+      publishedAt: policy.pub_date || null,
+      lastVerifiedAt: policy.provenance_last_audit_date || null,
+      cadenceDays: focusSet.cadence_days.policy,
+      validFrom: null,
+      validTo: null,
+    }),
   };
 }
 
@@ -314,6 +330,7 @@ export async function auditPolicyArtifactConsistency(paths = {}) {
   for (const requiredPath of [
     resolved.dbPath,
     resolved.dictionaryPath,
+    resolved.focusSetPath,
     resolved.publicPath,
   ]) {
     if (!fs.existsSync(requiredPath)) {
@@ -326,6 +343,7 @@ export async function auditPolicyArtifactConsistency(paths = {}) {
   const dictionary = JSON.parse(
     fs.readFileSync(resolved.dictionaryPath, 'utf8')
   );
+  const focusSet = loadFocusSet(resolved.focusSetPath);
   const publicPayload = JSON.parse(
     fs.readFileSync(resolved.publicPath, 'utf8')
   );
@@ -388,7 +406,7 @@ export async function auditPolicyArtifactConsistency(paths = {}) {
 
     const publicPolicy = publicById.get(policy.id);
     if (publicPolicy) {
-      const expected = expectedPublicPolicy(policy);
+      const expected = expectedPublicPolicy(policy, focusSet);
       if (!equalValues(publicPolicy, expected)) {
         addMismatch(mismatches, {
           policyId: policy.id,
