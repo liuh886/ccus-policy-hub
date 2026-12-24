@@ -13,6 +13,8 @@ export const REQUIRED_TEMPLATE_TOKENS = Object.freeze([
   'DOC_TITLE',
   'PROGRAM_NAME',
   'TEX_SHA',
+  'PDF_URL',
+  'PDF_LINK_ATTRS',
   'PDF_PAGE_SUFFIX',
   'REPORT_TYPE',
   'REPORT_VERSION',

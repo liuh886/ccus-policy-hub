@@ -20,6 +20,8 @@ function makeSampleTokens(overrides = {}) {
     DOC_TITLE: 'ESG30 示例报告标题',
     PROGRAM_NAME: 'ESG30 研究计划',
     TEX_SHA: '0123456789abcdef',
+    PDF_URL: './paper_draft.pdf',
+    PDF_LINK_ATTRS: ' download',
     PDF_PAGE_SUFFIX: ' (42 页)',
     REPORT_TYPE: '研究报告',
     REPORT_VERSION: '2026 年修订版',
@@ -43,8 +45,8 @@ function createTempTemplateDir(files) {
   return dir;
 }
 
-test('渲染全部 14 个占位符，输出仅含 LF 且无尾换行', () => {
-  assert.equal(REQUIRED_TEMPLATE_TOKENS.length, 14);
+test('渲染全部 16 个占位符，输出仅含 LF 且无尾换行', () => {
+  assert.equal(REQUIRED_TEMPLATE_TOKENS.length, 16);
 
   const tokens = makeSampleTokens();
   const output = renderEsg30ReportTemplate(tokens);
@@ -70,7 +72,16 @@ test('渲染全部 14 个占位符，输出仅含 LF 且无尾换行', () => {
       `<meta name="paper-source" content="paper_draft.tex sha256:${tokens.TEX_SHA}" />`
     )
   );
-  assert.ok(output.includes(`下载原版 PDF${tokens.PDF_PAGE_SUFFIX}`));
+  assert.ok(
+    output.includes(
+      `<a href="${tokens.PDF_URL}"${tokens.PDF_LINK_ATTRS} class="btn btn-primary" title="下载原版 PDF${tokens.PDF_PAGE_SUFFIX}" aria-label="下载原版 PDF">`
+    )
+  );
+  assert.ok(
+    output.includes(
+      `<a href="${tokens.PDF_URL}"${tokens.PDF_LINK_ATTRS} class="btn btn-primary">下载原版 PDF${tokens.PDF_PAGE_SUFFIX}</a>`
+    )
+  );
   assert.ok(
     output.includes(
       `<span>${tokens.PROGRAM_NAME} · ${tokens.REPORT_TYPE} (${tokens.REPORT_VERSION})</span>`
@@ -114,6 +125,48 @@ test('允许 PDF_PAGE_SUFFIX 为空字符串与数字型字数/阅读时长', ()
   assert.ok(output.includes('</svg>1 分钟</span>'));
   assert.ok(output.includes('title="下载原版 PDF"'));
   assert.equal(output.includes('undefined'), false);
+});
+
+test('外部 PDF 链接渲染 target="_blank" rel="noopener noreferrer"，本地 PDF 保留 download', () => {
+  const externalUrl =
+    'https://promote.caixin.com/upload/esg30-young-scholars-2026-lzh.pdf';
+  const externalOutput = renderEsg30ReportTemplate(
+    makeSampleTokens({
+      PDF_URL: externalUrl,
+      PDF_LINK_ATTRS: ' target="_blank" rel="noopener noreferrer"',
+      PDF_PAGE_SUFFIX: ' (46 页)',
+    })
+  );
+  assert.ok(
+    externalOutput.includes(
+      `<a href="${externalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" title="下载原版 PDF (46 页)" aria-label="下载原版 PDF">`
+    )
+  );
+  assert.ok(
+    externalOutput.includes(
+      `<a href="${externalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">下载原版 PDF (46 页)</a>`
+    )
+  );
+  assert.equal(externalOutput.includes('./paper_draft.pdf'), false);
+
+  const localOutput = renderEsg30ReportTemplate(
+    makeSampleTokens({
+      PDF_URL: './paper_draft.pdf',
+      PDF_LINK_ATTRS: ' download',
+      PDF_PAGE_SUFFIX: ' (31 页)',
+    })
+  );
+  assert.ok(
+    localOutput.includes(
+      '<a href="./paper_draft.pdf" download class="btn btn-primary" title="下载原版 PDF (31 页)" aria-label="下载原版 PDF">'
+    )
+  );
+  assert.ok(
+    localOutput.includes(
+      '<a href="./paper_draft.pdf" download class="btn btn-primary">下载原版 PDF (31 页)</a>'
+    )
+  );
+  assert.equal(localOutput.includes('rel="noopener noreferrer"'), false);
 });
 
 test('缺少任意必填占位符、传 undefined/null 或非对象时抛出明确错误', () => {

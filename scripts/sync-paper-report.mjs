@@ -72,6 +72,18 @@ const checkMode = args.includes('--check');
 const skipPdf = args.includes('--skip-pdf');
 
 /**
+ * 显式外部原版 PDF 覆写表：当某篇报告对外发布的正式排版版托管在外部权威站点
+ * 且与源仓库内供 report:check / report:verify 校验的 paper_draft.pdf 不同时，
+ * 仅替换页面中“下载原版 PDF”按钮链接与页数，保留本地 PDF 一致性校验。
+ */
+const EXTERNAL_PDF_OVERRIDES = Object.freeze({
+  '2601_ESG30': Object.freeze({
+    url: 'https://promote.caixin.com/upload/esg30-young-scholars-2026-lzh.pdf',
+    pages: 46,
+  }),
+});
+
+/**
  * 本机素材根目录。可用环境变量 ESG30_LOCAL_DIR 覆盖，避免把某个人的盘符写死在脚本里
  * （换机器/换盘符时 CI 与本机会走不同分支，是此前多处"图没更新"类问题的温床）。
  */
@@ -1857,11 +1869,28 @@ const charCount = pureText.length;
 const readMinutes = Math.max(1, Math.round(charCount / 800));
 
 // --- 6. 生成现代学术级 HTML 模板 ---
+const externalPdf = Object.hasOwn(EXTERNAL_PDF_OVERRIDES, slug)
+  ? EXTERNAL_PDF_OVERRIDES[slug]
+  : null;
+const pdfUrl = externalPdf ? externalPdf.url : './paper_draft.pdf';
+// 跨域 URL 的 download 属性会被浏览器忽略，改为新标签页安全打开
+const pdfLinkAttrs = externalPdf
+  ? ' target="_blank" rel="noopener noreferrer"'
+  : ' download';
+const effectivePdfPages = externalPdf ? externalPdf.pages : pdfPageCount;
+if (externalPdf) {
+  console.log(
+    `[sync-paper-report] 使用外部原版 PDF 链接覆写 (${slug}): ${externalPdf.url} (${externalPdf.pages} 页)`
+  );
+}
+
 const template = renderEsg30ReportTemplate({
   DOC_TITLE: docTitle,
   PROGRAM_NAME: programName,
   TEX_SHA: texSha,
-  PDF_PAGE_SUFFIX: pdfPageCount ? ` (${pdfPageCount} 页)` : '',
+  PDF_URL: pdfUrl,
+  PDF_LINK_ATTRS: pdfLinkAttrs,
+  PDF_PAGE_SUFFIX: effectivePdfPages ? ` (${effectivePdfPages} 页)` : '',
   REPORT_TYPE: reportType,
   REPORT_VERSION: reportVersion,
   DOC_AUTHOR: docAuthor,
