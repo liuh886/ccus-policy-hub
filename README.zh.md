@@ -4,282 +4,257 @@
 
 # CCUS Policy Hub｜全球 CCUS 政策与设施数据库
 
-### 面向碳捕集、利用与封存的全球智能化知识基础设施
+### 面向碳捕集、利用与封存的可验证上下文基础设施（Context Infrastructure）
 
 [![Deploy Status](https://github.com/liuh886/ccus-policy-hub/actions/workflows/deploy.yml/badge.svg)](https://github.com/liuh886/ccus-policy-hub/actions)
 [![Built with Astro](https://img.shields.io/badge/Built%20with-Astro-ff5a03.svg)](https://astro.build)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21110615.svg)](https://doi.org/10.5281/zenodo.21110615)
 
-[**English**](./README.md) | [**简体中文**] | [**在线预览**](https://liuh886.github.io/ccus-policy-hub/)
+[**English**](./README.md) | [**简体中文**]
+
+[在线站点](https://liuh886.github.io/ccus-policy-hub/) · [数据清单](https://liuh886.github.io/ccus-policy-hub/data/manifest.json) · [质量与新鲜度](https://liuh886.github.io/ccus-policy-hub/data/quality.json) · [产品边界](docs/PRODUCT_BOUNDARIES.md) · [路线图](docs/ROADMAP.md) · [DOI](https://doi.org/10.5281/zenodo.21110615)
 
 </div>
 
 ---
 
-## 项目概览
-
-> **产品定位（2026-10-30）**：CCUS Policy Hub 为研究者和外部 AI Agent 提供**循证、可追溯、结构化的 CCUS 政策与项目数据**。网站负责展示和发布 Agent-ready 静态接口，**不建设站内专业问答 Agent、自动资格判断或 LLM 推理服务**。具体开发职责与停止边界见[产品与架构边界](docs/PRODUCT_BOUNDARIES.md)，实施顺序以[唯一开发路线图](docs/ROADMAP.md)为准。
-
-**CCUS Policy Hub** 是一个面向全球 CCUS（碳捕集、利用与封存）领域的开源研究与数据平台，用于比较不同国家和地区的政策框架、设施部署、项目记录能力与治理成熟度。
-
-平台将过去往往被割裂研究的三类信息连接起来：
-
-- **政策与监管**：激励机制、法律框架、审批、责任、MRV 与跨境规则。
-- **设施与项目记录**：状态、类型、行业、区域、能力、位置、枢纽、合作方与关键时间节点。
-- **治理与部署分析**：国家对标、区域项目管线、确定性能力与数据质量证据。
-
-平台面向研究人员、政策制定者、市场分析师、投资者和 AI Agent，提供结构化、可审计的知识基础，而不是一组彼此割裂的网页资料。
-
-## 数据快照
-
-| 数据集           |       当前快照 |
-| ---------------- | -------------: |
-| 政策             |     **130 项** |
-| 设施记录         |   **1,110 条** |
-| 国家治理档案     |      **65 个** |
-| 设施数据集版本   |    **2026-Q2** |
-| 政策数据审查状态 |     **Active** |
-| 最近检查日期     | **2026-06-24** |
-
-> 上述数量描述的是已发布数据集中的记录。设施记录不一定与现实世界中的独立项目一一对应，尤其是在捕集、运输、封存和全链条环节被分别记录的情况下。
-
-## 平台能够回答什么问题
-
-- 不同法域的 CCUS 激励、审批、封存空间权利、长期责任与 MRV 制度有何差异？
-- 在运、在建与规划中的设施记录主要集中在哪些国家和地区？
-- 公开项目记录能力中，有多少仍处于规划阶段，又有多少已经进入在建或在运阶段？
-- 哪些国家和地区同时具备较强的治理能力与较大的项目部署规模？
+> **产品定位：** CCUS Policy Hub 面向人类研究者和 **Agent-ready 静态消费端**发布中英双语、循证可追溯的 CCUS 研究数据契约。站点**不提供**站内专业问答 Agent、实时法律有效性裁决、自动化项目资格认定或 LLM 推理服务。职责范围与停止边界见[产品边界](docs/PRODUCT_BOUNDARIES.md)，当前执行顺序见[路线图](docs/ROADMAP.md)。
 
 ---
 
-## 核心能力
+## 为什么是 Context Infrastructure？
 
-### 1. 全球政策准入控制台
+AI Agent 与研究者在处理 CCUS 问题时，很少因为“找不到网页”而失败，更常因为政策规则、设施记录、关系声明与数据新鲜度彼此割裂、缺乏类型约束且无法核验而出错。CCUS Policy Hub 将经过治理的上下文视作可审计的静态工程产物，围绕四项工程承诺构建：
 
-通过交互式世界地图查看国家和地区的政策框架、市场准入条件、激励机制、法律权重与政策状态。
-
-- 提供中英文双语政策内容。
-- 使用结构化政策分类与分析维度。
-- 基于最新发布快照生成政策数量与区域覆盖指标。
-- 可直接查看政策详情、来源、日期与关联设施。
-
-### 2. 全球设施情报
-
-通过地图、筛选器、可搜索卡片和项目详情页探索全球设施数据集。
-
-- 支持按国家、区域、行业、状态与设施类型筛选。
-- 查看项目记录能力、坐标精度、枢纽、运营方、合作方与关键时间节点。
-- 区分在运、在建、规划、取消、暂停和退役记录。
-- 检查每条记录可用的数据质量与来源字段。
-
-### 3. CCUS 项目记录能力增长趋势
-
-首页时间序列工作区用于展示全球 CCUS 项目记录能力如何沿项目管线累积。
-
-- 支持从历史记录到未来公告项目的时间窗口调整。
-- 支持 Capture、Transport、T&S、Storage、Full chain 与 CCU 类型筛选。
-- 使用两条一致口径的序列：
-  - **Pipeline（公开管线）** = Planned + Under construction + Operational。
-  - **Committed（确定性项目）** = Under construction + Operational。
-- 当前视图最右侧年份决定首页显示的项目记录能力总值。
-- 项目记录年份按 **operation → FID → announcement** 的优先级确定。
-
-> 项目记录能力是对公开项目记录的加总，不应解释为净可交付捕集能力或净地质封存能力。
-
-### 4. 2026 全球项目格局
-
-当前数据快照在增长趋势之外，进一步展示项目成熟阶段与区域集中度。
-
-- **项目状态构成**：展示有效项目组合中的在运、在建与规划记录。
-- **各区域 Pipeline vs Committed**：通过嵌套条形图明确 Committed 是 Pipeline 的子集。
-- 可在**项目记录能力**与**项目数量**之间切换。
-- 自动生成以下洞察：
-  - 全球能力兑现度。
-  - 最大公开管线区域。
-  - 最大确定性能力区域。
-  - 能力数据覆盖率。
-
-取消、暂停和退役记录单独披露，不与有效项目组合混合统计。
-
-### 5. 治理对标与部署比较
-
-治理比较工作区不依赖单一成熟度分数，而是展示国家治理能力背后的制度结构。
-
-- 对比孔隙空间权利、责任转移、财务保障、审批、CO₂ 法律定位与跨境规则等监管支柱。
-- 对选定国家进行治理能力对标。
-- 通过 Governance–Deployment Matrix 连接制度能力与项目记录部署规模。
-- 使用全球成熟度视图识别治理领先者、部署领先者与实施缺口。
-- 在可视化旁同步呈现方法说明与证据边界。
-
-### 6. 数据可信度、质量与 AI 可读接口
-
-平台将数据治理视为产品能力，而不是后台维护工作。
-
-- SQLite 单一事实来源（SSOT）。
-- 双语导出与一致性检查。
-- CI 中阻断式的深度审计。
-- 公共质量看板与数据版本元数据。
-- 静态 JSON 接口与 JSON Schema。
-- 面向 AI Agent 的 `llms.txt` 与 `llms-full.txt` 文档。
-
----
-
-## 方法与限制
-
-### 项目记录口径
-
-- 优先使用维护后的估算能力；如无估算值，则按照仓库能力规则使用公告区间。
-- 没有可用能力数据的记录仍进入项目数量统计，但在能力加总中贡献 `0 Mtpa`。
-- Capture、Transport、Storage 和 Full-chain 记录可能属于同一条更大的价值链。
-- 因此，跨类型加总得到的是分析性项目记录指标，而不是净物理系统能力。
-
-### 数据快照口径
-
-- **2026 全球项目格局**描述的是 2026 版数据集当前记录的状态。
-- 这不意味着所有展示项目都在 2026 年公告、建设或投运。
-- 当前状态字段不能用于重建某个项目在历史年份中的实际状态。
-
-### 设施—政策关系置信度
-
-设施记录与所在法域的相关政策框架建立结构化关联，用于提供治理背景。除非存在直接证据，否则不应将这些关联解释为已经核验的项目专项法律适用关系。
-
-| 关系层级 | 指示性置信度 | 含义                       |
-| -------- | -----------: | -------------------------- |
-| 国家     |           低 | 设施与政策属于同一法域     |
-| 行业     |           中 | 设施行业与政策适用范围匹配 |
-| 直接证据 |           高 | 来源明确连接政策与设施     |
-
-完整设计见 [设施—政策关系模型](docs/facility-policy-relationship-model.md)。
-
-### 地理精度
-
-坐标可能为精确、州/省级或国家级。国家级坐标仅用于地图可视化锚点，不应解释为已经核验的项目真实位置。
-
----
-
-## 数据架构
-
-平台采用受数据治理约束的静态网站架构：前端站点是静态的，但其源数据通过可审计的数据库流程维护。
+- **可溯源（Grounded）：** 权威数据统一源于 SQLite 单一事实来源（`agent/ccus-ai-agent/db/ccus_master.sqlite`），并尽可能绑定官方来源、冻结证据快照、SHA-256 哈希及 UTF-16 引文偏移量。
+- **强类型（Typed）：** 政策、设施、国家、上下文包、证据包、项目护照与设施—政策关联均附带版本化 JSON Schema，并通过显式 `link_type` 与可空 `relation_subtype` 严格区分直接证据与地理背景。
+- **诚实披露新鲜度与缺口（Honest about freshness & gaps）：** 暴露按实体类型拆分的历史核验分布、Focus Set 与 Baseline Archive 分层维护状态、显式缺失值分类、草稿隔离以及 `currentness: not_verified` 标记，避免用局部更新掩盖全库陈旧。
+- **可验证（Verifiable）：** 提供无需启动站点的独立消费端 CLI，在本地静态目录与 GitHub Pages 部署后均可验证 manifest、Schema、哈希、锚点与发布指纹。
 
 ```mermaid
-graph LR
-    A[(SQLite SSOT)] --> B[深度审计与治理检查]
-    B --> C[双语 Markdown 导出]
-    B --> D[公共 JSON 与质量指标]
-    C --> E{Astro 构建}
-    D --> E
-    E --> F[静态 HTML 与交互分析]
-    E --> G[Pagefind 搜索索引]
-    F --> H[GitHub Pages]
-    G --> H
+flowchart LR
+    A["官方来源\n(法规、监管机构、IEA 与项目方)"] --> B[("SQLite SSOT\nccus_master.sqlite")]
+    B --> C["确定性投影\n(审计、双语一致性、JSON Schema、SHA-256)"]
+    C --> D["Astro 站点\n(双语研究前端 + Pagefind)"]
+    C --> E["静态 Agent 接口\n(manifest、summary、context、evidence、passports)"]
 ```
 
-- **单一事实来源**：`agent/ccus-ai-agent/db/ccus_master.sqlite`。
-- **发布内容层**：`src/content/policies/{en,zh}` 与 `src/content/facilities/{en,zh}`。
-- **公共数据层**：`public/data/*.json` 与 `public/data/schemas/`。
-- **前端技术**：Astro 5、Tailwind CSS、Chart.js、Leaflet 与 Pagefind。
-- **部署方式**：通过 GitHub Pages 发布静态站点。
+- **单一事实来源（SSOT）：** `agent/ccus-ai-agent/db/ccus_master.sqlite`。
+- **发布内容层：** `src/content/policies/{en,zh}` 与 `src/content/facilities/{en,zh}`。
+- **公共数据层：** `public/data/*.json`、`public/data/schemas/`、`public/data/discovery/catalog.schema.json`，以及构建期生成的 `dist/data/release.json`。
+- **前端技术栈：** Astro 5、Tailwind CSS 4、Chart.js、**MapLibre GL JS** 与 Pagefind，通过 GitHub Pages 静态发布。
 
 ---
 
-## AI 可读数据接口
+## 实时数据快照与分层维护
 
-平台为 AI Agent、研究人员和脚本提供静态数据接口：
+以下数量与日期均核对自当前仓库的 [`public/data/quality.json`](public/data/quality.json)、[`public/data/dataset-versions.json`](public/data/dataset-versions.json) 与 [`public/data/manifest.json`](public/data/manifest.json)。下游应用请动态读取对应接口，不要硬编码文档数字。
 
-| 接口                          | 说明                             |
-| ----------------------------- | -------------------------------- |
-| `/data/manifest.json`         | 数据集、Schema 与文档索引        |
-| `/data/policies.json`         | 130 条政策记录及分析数据         |
-| `/data/facilities.json`       | 1,110 条设施记录及能力、位置数据 |
-| `/data/countries.json`        | 65 个国家治理档案及监管支柱      |
-| `/data/quality.json`          | 数据质量指标与审计状态           |
-| `/data/dataset-versions.json` | 数据版本与最近检查时间           |
-| `/data/schemas/`              | 用于验证的 JSON Schema           |
-| `/llms.txt`                   | 面向 AI Agent 的简明文档         |
-| `/llms-full.txt`              | 完整数据与字段文档               |
-| `/api/policies.csv`           | 130 条中文政策记录的扁平 CSV     |
+### 已发布核心语料
 
-推荐使用流程：
+| 数据集              | 数量 / 状态                                            | 核验日期分布（`dataset-versions.json` / `quality.json`） |
+| ------------------- | ------------------------------------------------------ | -------------------------------------------------------- |
+| 政策记录            | **130** 项（`124` 已审查，`6` 草稿）                   | `2026-02-07` 至 `2026-10-28`                             |
+| 设施记录            | **1,110** 条（`248` 条缺少估算能力）                   | `2026-03-28` 至 `2026-04-03`                             |
+| 国家治理档案        | **65** 个                                              | `2026-03-19` 至 `2026-09-09`                             |
+| 类型化设施—政策关联 | **4,801** 条（其中已核验直接 `evidence` **10** 条）    | 详见下方关系分布表                                       |
+| 设施新闻记录        | **6,826** 条，覆盖 `1,045` 座设施（`5,298` 条有标题）  | 基线归档（尚未全量清洗）                                 |
+| 元数据最近检查日期  | `2026-12-21`                                           | `data_as_of` = `2026-10-28`（单条记录最大审计日期）      |
+| 来源 URL 缺口状态   | **0** 个 P0 URL 缺口（`130/130` 有 URL，`0` 缺失来源） | 见[政策原文就绪度报告](docs/policy-source-readiness.md)  |
 
-1. 获取 `/data/manifest.json`，发现可用资源。
-2. 使用已发布 Schema 验证数据。
-3. 在形成结论前检查 `/data/quality.json` 与版本元数据。
-4. 使用能力和关系字段时保留原有方法说明与边界。
+> `data_as_of` 只是各表 `provenance_last_audit_date` 的单条最大值，**不代表**全库都在同一天完成核验。设施记录也不一定与现实世界中的独立项目一一对应，尤其当捕集、运输、封存与全链条环节被拆开记录时。
+
+### Context Infrastructure 产物
+
+| 产物                                  |        数量 | 说明                                                                                                                                                    |
+| ------------------------------------- | ----------: | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 精简摘要切片 `summary/`               |       **3** | `facilities-distribution.json`（`1,110`）、`policies-index.json`（`130`）、`countries-brief.json`（`65`）                                               |
+| 双语上下文包 `context/`               |      **20** | `9` 项政策 + `1` 个政策族（`us-section-45q`）× `en`/`zh`；仅含 `record_summary` 级证据                                                                  |
+| 已核验证据包 / 锚点 `evidence/`       | **12 / 14** | `11` 个 `git_inline` + `1` 个 `external_archive`（`us-obbba-45q-2025`）；`14` 个锚点均经人工核验（历史快照，现行性未核验）                              |
+| 来源发现目录 `discovery/catalog.json` |      **14** | `12` 条 `public_frozen_text`（`verified`）+ `2` 条 `private_original_metadata`（`draft`：`gccsi-ccus-progress-china-en`、`uk-energy-act-2023-enacted`） |
+| Wave 1 项目护照（Project Passports）  |       **3** | `6` 个中英双语文件（`295`、`302`、`458`）——**待人工签核草稿**，尚未宣称为已人工核验                                                                     |
+| 已复核中文分析译文                    |     **299** | 绑定英文原句证据的译文，覆盖 `649` 个分析维度中的 `299` 个（其余 `350` 个显式回退为英文）                                                               |
+
+> 原文就绪度分诊见[政策原文就绪度报告](docs/policy-source-readiness.md)：当前为 **`0` 个 P0 URL 缺口**（`98` P1、`32` P2；相对 `2026-10-30` 采集清单，有 `66` 项政策因 URL 变更处于 `ARCHIVE_URL_CHANGED_SINCE_CAPTURE` 隔离状态，且全部冻结快照的现行法律有效性仍为未核验）。
+
+### 分层维护机制（Tiered Curation）
+
+为保证个人长期维护可持续、避免暗示全库持续核验，记录明确划分为两个维护层级（[`scripts/data/focus-set.json`](scripts/data/focus-set.json)）：
+
+| 层级                 | 政策                                                                                                                      | 设施                                                                                                                                    | 复核周期                           |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| **Focus Set**        | **20** 项（`20/20` 有核验日期，`18/20` 中文齐全；核验范围 `2026-02-07`–`2026-10-28`；到期范围 `2026-05-08`–`2027-01-26`） | **7** 座旗舰设施（`4/7` 有直接证据关联；核验于 `2026-03-28`；到期 `2026-09-24`）+ **1** 个预留 `AIDC + CCS` 槽位（`pending_ingestion`） | 政策：**90 天** · 设施：**180 天** |
+| **Baseline Archive** | **110** 项                                                                                                                | **1,103** 座                                                                                                                            | 按需更新                           |
 
 ---
 
-## 开发与数据治理
+## 作为 Context Infrastructure 消费
 
-### 本地开发
+外部 AI Agent、脚本与研究者无需运行本仓库服务器或任何 LLM，即可直接消费完整静态数据契约。
+
+### 静态数据接口清单
+
+| 接口                                       | 说明                                                                                                        |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `/data/manifest.json`                      | 权威索引：数据集地址、SHA-256 指纹、Schema、文档与已知局限                                                  |
+| `/data/summary/index.json`                 | 精简预聚合切片（`facilities-distribution.json`、`policies-index.json`、`countries-brief.json`）             |
+| `/data/context/index.json`                 | 20 个双语政策与政策族上下文包（JSON + Markdown，`record_summary` 级别）                                     |
+| `/data/evidence/index.json`                | 12 个已核验的冻结官方原文证据包与 14 个人工核验锚点（历史快照）                                             |
+| `/data/discovery/catalog.json`             | 14 条来源发现目录，覆盖公开冻结 HTML 快照与私有 PDF 元数据                                                  |
+| `/data/policies.json`                      | 130 条政策记录（含双语元数据、来源与分析维度）                                                              |
+| `/data/facilities.json`                    | 1,110 条设施记录（含能力、状态、坐标、精度与元数据）                                                        |
+| `/data/countries.json`                     | 65 个国家治理档案与监管支柱                                                                                 |
+| `/data/relationships.json`                 | 4,801 条类型化设施—政策关联（`link_type`、可空 `relation_subtype`、证据与审核状态）                         |
+| `/data/passports/index.json`               | 3 份 Wave 1 项目护照（`6` 个中英 JSON 文件）——**待人工签核草稿**                                            |
+| `/data/policy-analysis-localizations.json` | 299 条绑定英文原句证据的中文分析译文（缺失项显式回退至英文）                                                |
+| `/data/quality.json`                       | 按实体类型拆分的核验新鲜度分布、分层指标、双语一致性、坐标精度与缺口计数                                    |
+| `/data/dataset-versions.json`              | 基线归档标签、各实体核验日期范围与最近检查时间                                                              |
+| `/data/release.json`                       | 构建期提交号与 manifest 指纹（构建时生成至 `dist/data/release.json`，**不是**事实审核日期）                 |
+| `/data/schemas/`                           | 13 个 JSON Schema（加上 `/data/discovery/catalog.schema.json`，`manifest.json` 共声明 `14` 个 Schema 入口） |
+| `/llms.txt`                                | 面向 AI Agent 的简明发现文档                                                                                |
+| `/llms-full.txt`                           | 完整字段、证据边界与消费文档                                                                                |
+| `/api/policies.csv`                        | 130 条中文政策记录的扁平 CSV 导出                                                                           |
+
+### 三行消费端校验命令
+
+在仓库本地对 `public/` 静态快照执行零服务校验：
+
+```bash
+pnpm data:consume --root public
+pnpm evidence:consume --root public
+pnpm catalog:consume --root public
+```
+
+如需校验已上线的 GitHub Pages（与 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) 中的 `verify-live` 任务一致），可将 `--root public` 替换为 `--manifest-url https://liuh886.github.io/ccus-policy-hub/data/manifest.json`（并可按需附加 `--expect-commit <sha>`）。
+
+### 推荐消费步骤
+
+1. 先拉取 `/data/manifest.json`，动态获取资源路径、Schema 与 `source_db_sha256`。
+2. 读取 `/data/quality.json` 与 `/data/dataset-versions.json`，确认各实体核验新鲜度、分层状态与已知缺口。
+3. 优先消费 `/data/summary/`、`/data/context/` 与 `/data/evidence/`，仅在需要全量明细时再拉取大表 JSON。
+4. 使用已发布的 JSON Schema（`/data/schemas/` 及 `/data/discovery/catalog.schema.json`）逐项校验。
+5. 输出结论前必须检查 `link_type`、`relation_subtype`、缺失值状态与 `currentness` 标记。
+
+---
+
+## 作为人类研究者探索
+
+静态站点将同一套受治理的投影呈现为五大研究模块：
+
+1. **全球政策准入控制台：** 交互式世界地图与双语目录，呈现市场准入条件、激励机制、法律权重、审查状态、来源、时间与关联设施。
+2. **全球设施情报工作区：** 地图已升级为 **MapLibre GL JS**，支持叙事地图（storymapping）与列表联动。支持按国家、区域、行业、状态与设施类型筛选，并查看记录能力、坐标精度、枢纽、运营方、合作方与溯源信息。
+3. **内嵌项目护照（Wave 1 草稿）：** 在 Wave 1 旗舰设施详情页（`302` Hafslund Oslo Celsio、`295` Northern Lights Phase 1、`458` CF Industries blue ammonia Donaldsonville (LA)）内嵌展示，严格分离直接证据、未核验候选与地理背景。目前全部 Wave 1 护照补充内容均为**待人工签核草稿**，详见 [Wave 1 人工签核单](docs/project-passport-review-sheet-wave1.md)。
+4. **项目记录能力增长与 2026 全球项目格局：** 时间序列按 **operation → FID → announcement** 优先级归年，并行展示 **Pipeline**（`Planned + Under construction + Operational`）与 **Committed**（`Under construction + Operational`）；快照视图展示有效项目状态构成、区域嵌套条形图及“能力 / 数量”切换，取消、暂停与退役记录单独披露。
+5. **治理对标与部署比较：** 并排对比孔隙空间权利、责任转移、财务保障、审批、CO₂ 法律定位与跨境规则等监管支柱，结合 Governance–Deployment Matrix、全球成熟度视图与方法边界说明。
+
+---
+
+## 方法口径、关系语义与诚实局限
+
+### 能力与快照口径
+
+- 能力优先取维护后的估算值，否则按仓库规则取公告区间；无可用能力值的记录仍计入数量视图，但在能力加总中贡献 `0 Mtpa`。
+- 捕集、运输、封存与全链条记录可能属于同一条价值链的不同环节，跨类型加总得到的是分析性项目记录指标，**不是**净可交付捕集能力或净地质封存能力。
+- **2026 全球项目格局**描述的是当前数据集快照状态，不代表所有项目都在 2026 年公告、开工或投运；当前状态字段也不能用于重建历史年份的真实状态。
+
+### 地理坐标精度
+
+根据 [`public/data/quality.json`](public/data/quality.json)：**`exact`：200**，**`state`：712**，**`country`：198**。州/省级与国家级坐标仅作可视化锚点，不得视为经核验的工厂实际坐标。
+
+### 设施—政策关系语义
+
+绝大多数设施—政策关联仅代表所在法域的背景信息，不构成经核验的项目专项法律适用结论。完整定义见[设施—政策关系模型](docs/facility-policy-relationship-model.md)与 [`public/data/schemas/relationship.schema.json`](public/data/schemas/relationship.schema.json)。
+
+| `link_type`          | 实时计数（`quality.json`） | 指示性角色 | 含义                                                                          |
+| -------------------- | -------------------------: | ---------- | ----------------------------------------------------------------------------- |
+| `country`            |       **4,282**（`89.2%`） | 仅背景     | 同一国家法域（当前置信度 `0.3`）；不证明项目受该政策直接约束或资助            |
+| `subnational_region` |                    **509** | 仅背景     | 匹配到州/省/地方区域（当前置信度 `0.75`）；仅确认地理匹配，不构成法律适用判断 |
+| `sector`             |                      **0** | 预留       | 行业范围匹配类型；当前发布数据集中暂无此类记录                                |
+| `evidence`           |                     **10** | 直接证据   | 存在明确且经审核的来源将政策与设施相连（`verified_project_evidence`：`10`）   |
+
+`relationships.json` 为 `link_type = "evidence"` 定义了 5 个可空 `relation_subtype` 取值（地理与行业匹配强制为 `null`）：`funded_awarded`、`shortlisted`、`contracted`、`permitted` 与 `disclosed_use`。当前 10 条既有 SQLite `evidence` 记录的 `relation_subtype` 均为 `null`，等待人工签核后晋升。
+
+### 显式缺失值分类（Missing-Value Taxonomy）
+
+项目护照（`project-passport.schema.json`）将缺失与不确定性显式拆分为五类，而不是混入空值或零值：
+
+| 状态             | 含义                                       |
+| ---------------- | ------------------------------------------ |
+| `unknown`        | 在当前已检视来源中尚未知晓该值             |
+| `not_applicable` | 该字段不适用于当前设施或项目构型           |
+| `not_disclosed`  | 相关主体或来源存在，但未公开披露该字段     |
+| `conflict`       | 多个权威来源表述存在冲突，且差异已显式记录 |
+| `unverified`     | 存在候选值或待核验声明，但尚未完成人工签核 |
+
+### 三条相互独立的审核轴
+
+- **记录审核（Record review）：** 维护者对结构化数据库记录与元数据的审查状态（`policies_reviewed: 124`，`policies_draft: 6`）。
+- **锚点审核（Anchor review）：** 人工在冻结原文快照中核验过的精确引文与 UTF-16 偏移量（`12` 个证据包共 `14` 个已核验锚点）。
+- **现行性（Currentness）：** 相关法律、条例或招标条款在**今天**是否依然有效。全部冻结快照均显式标注 `currentness: not_verified`（`source_currentness_verified: false`）。
+
+此外，双语记录数量一致（政策 `130/130`、设施 `1,110/1,110`、国家 `65/65`）不代表全部研究分析文字均已汉化：`649` 个政策分析维度中已有 `299` 个完成绑定英文原句的中文译文，其余 `350` 个仍显式回退为英文（英文政策文件仅 `17` 份在原始引用来源中含中文字符，正文 `0` 份）。
+
+---
+
+## 路线图：计算政策观察站（Computational Policy Observatory，`post-v1.2` 研究轨道）
+
+在当前 `v1.2 Research Release` 执行队列之外，项目规划了一条**离线**的长期研究轨道（详见 [`docs/ROADMAP.md` §6](docs/ROADMAP.md#6-long-term-research-track-post-v12-computational-policy-observatory)）。相关统计建模目前**尚未上线**，不会向静态站点引入实时分析后端。
+
+- **核心研究问题：** _“How do different configurations of policy instruments and institutional arrangements shape the deployment pathways of carbon capture, utilization and storage across jurisdictions?”_（不同的政策工具组合与制度安排如何塑造各法域的 CCUS 部署路径？）
+- **核心假设：**
+  - **H1：** 政策工具组合的一致性与核心制度完备度，比单一工具的峰值激励强度更能解释部署结果。
+  - **H2：** 等效终局性（Equifinality）——不同政治经济体通过多条制度路径实现可行部署，而非单一最优模板。
+  - **H3：** 在 `Announced → FID` 转化中，政策可信度与风险分配机制比名义补贴强度（`$/tCO₂`）更具预测力。
+- **分阶段规划（`O0–O4`）：** `O0` 编码手册与预注册 → `O1` CAPMF-CCUS + IG-lite 锚点编码（`v1.3`）→ `O2` Gower 距离、聚类与双模网络（`v1.3–v1.4`）→ `O3` fsQCA 机制检验（`v1.4`）→ `O4` 时变生存分析与层级贝叶斯模型并归档至 Zenodo（`v1.5`）。
+
+---
+
+## 开发、人工审查的 AI 辅助治理与引用
+
+### 本地启动
 
 ```bash
 git clone https://github.com/liuh886/ccus-policy-hub.git
 cd ccus-policy-hub
 pnpm install
+pnpm gen
 pnpm dev
 ```
 
 ### 验证与生产构建
 
 ```bash
+pnpm gen
 pnpm lint
 pnpm test
 pnpm astro check
-pnpm manage:db:audit:deep
-pnpm manage:db:quality:export
-pnpm manage:db:data:export
+pnpm manage:db:audit:deep:check
 pnpm build
+pnpm search:verify
+pnpm links:verify
 ```
 
 ### 受治理约束的内容工作流
 
 ```text
-SQLite 修改
-  → 深度审计
-  → 双语 Markdown 导出
-  → 质量指标与公共数据生成
-  → Astro 生产构建
-  → 人工审查与部署
+SQLite SSOT 修改
+  → 深度审计与一致性检查
+  → 确定性导出（Markdown、JSON、上下文包、证据包、项目护照）
+  → Astro + Pagefind 生产构建与 release.json 生成
+  → 消费端与链接校验
+  → 人工审查与发布
 ```
 
-治理规则：
+权威事实修改必须在 SQLite（`agent/ccus-ai-agent/db/ccus_master.sqlite`）中完成，禁止直接手改生成的 `src/content/**/*.md` 或 `public/data/*.json`。Markdown 反向同步至 SQLite 仅用于迁移场景，且需显式确认。
 
-- 权威内容修改应在 SQLite 中完成，而不是直接修改生成后的 Markdown。
-- `src/content/**/*.md` 是发布层，不是单一事实来源。
-- Markdown 反向同步至 SQLite 仅用于迁移，并需要显式确认。
-- 更新记录时应保留来源、审计日期、双语一致性和 URL。
+### 人工审查的 AI 辅助维护
 
----
+本项目以模型无关（model-agnostic）的方式将 AI 协作工具与仓库 Agent 纳入人工审查工作流：
 
-## AI 辅助开发
-
-项目将 AI 作为研究与工程协作工具，并置于人工审查的开发流程中。
-
-### GPT-5.6
-
-- 协助定义分析方法、指标边界与验收标准。
-- 审查治理与部署逻辑的一致性。
-- 设计双语信息架构、产品文案与视觉 QA 要求。
-- 将研究判断转化为实现任务、测试与 PR 审查标准。
-
-### Codex 与仓库 Agent
-
-- 读取当前 GitHub 仓库并实施聚焦修改。
-- 创建和更新 PR、测试与文档。
-- 诊断 Astro、TypeScript、数据管线与 CI 问题。
-- 在需要本地环境时，由本地 Codex 工作流完成接力验证。
-
-```mermaid
-graph LR
-    A[研究问题] --> B[GPT-5.6 方法与验收标准]
-    B --> C[Codex 或 GitHub 实现]
-    C --> D[自动化测试与 CI]
-    D --> E[人工审查]
-    E --> F[合并与发布]
-```
-
-AI 生成的修改不会仅因为能够编译就被接受。数据定义、证据判断与发布决策仍由维护者审查。
+- **研究与工程协作工具**辅助编写方法核查表、Schema 草案、文档草稿与人工签核单。
+- **仓库 Agent** 承担聚焦修改、测试补充及 Astro / TypeScript / 数据管线 CI 排障。
+- **发布门禁：** 自动化检查、负向测试与维护者人工签核共同决定证据晋升、契约变更与版本发布；严禁无人值守 LLM 直接写入 SQLite。
 
 ---
 
@@ -301,7 +276,7 @@ AI 生成的修改不会仅因为能够编译就被接受。数据定义、证�
 
 ## 许可证
 
-代码采用 [MIT License](LICENSE) 发布。数据记录保留原始来源归属，复用时应同时保留上述方法、来源与限制说明。
+代码采用 [MIT License](LICENSE) 发布。数据记录保留原始来源归属，复用时应同时保留上述方法口径、来源说明与新鲜度限制。
 
 ---
 
