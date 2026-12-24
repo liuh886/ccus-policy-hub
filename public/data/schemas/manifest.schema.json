@@ -42,6 +42,11 @@
             "type": "integer",
             "description": "Number of records in the dataset"
           },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 hex digest of the dataset JSON file"
+          },
           "description": {
             "type": "string",
             "description": "Description of the dataset"

@@ -34,6 +34,12 @@ if (
     parsed.schemas.context,
     parsed.schemas.manifest,
   ];
+  if (!parsed.datasets?.policies?.file || !parsed.schemas?.policy) {
+    throw new Error(
+      'Release metadata requires datasets.policies.file and schemas.policy.'
+    );
+  }
+  urls.push(parsed.datasets.policies.file, parsed.schemas.policy);
   if (parsed.datasets.source_evidence)
     urls.push(
       parsed.datasets.source_evidence.file,

@@ -120,8 +120,56 @@ export async function consumeContextData(
     policy_ids: [...policyIds].sort(),
   };
 }
+export async function validatePolicies(manifestUrl, readOrClient) {
+  const { read, json, validate } =
+    typeof readOrClient === 'function'
+      ? publicClient(readOrClient)
+      : readOrClient;
+  const manifest = await json(manifestUrl);
+  check(
+    manifest.datasets?.policies?.file &&
+      manifest.schemas?.policy &&
+      manifest.schemas?.manifest,
+    'Policies dataset or schema is not advertised by this publication.',
+    'DATASET_NOT_AVAILABLE'
+  );
+  await validate(new URL(manifest.schemas.manifest, manifestUrl), manifest);
+  const policiesUrl = new URL(manifest.datasets.policies.file, manifestUrl);
+  const policiesBytes = await read(policiesUrl, { maxBytes: CORPUS_MAX_BYTES });
+  if (manifest.datasets.policies.sha256) {
+    check(
+      hash(policiesBytes) === manifest.datasets.policies.sha256,
+      'Policies dataset hash mismatch.'
+    );
+  }
+  const policies = JSON.parse(policiesBytes.toString('utf8'));
+  check(
+    policies &&
+      Array.isArray(policies.records) &&
+      policies.count === policies.records.length,
+    'Policy inventory count mismatch.'
+  );
+  if (typeof manifest.datasets.policies.count === 'number') {
+    check(
+      manifest.datasets.policies.count === policies.count,
+      'Manifest policy count mismatch.'
+    );
+  }
+  const policySchemaUrl = new URL(manifest.schemas.policy, manifestUrl);
+  const seenIds = new Set();
+  for (const record of policies.records) {
+    await validate(policySchemaUrl, record);
+    check(!seenIds.has(record.id), `Duplicate policy identity: ${record.id}`);
+    seenIds.add(record.id);
+  }
+  return { policy_records: policies.count };
+}
+
 export async function consumeAgentData(manifestUrl, readBytes) {
-  return consumeContextData(manifestUrl, publicClient(readBytes));
+  const client = publicClient(readBytes);
+  const context = await consumeContextData(manifestUrl, client);
+  const policies = await validatePolicies(manifestUrl, client);
+  return { ...context, ...policies };
 }
 
 export async function consumeSummaryData(manifestUrl, readBytes) {
@@ -304,11 +352,23 @@ export async function verifyRelease(manifestUrl, read, expectedCommit) {
       digest,
     ])
   );
+  check(
+    manifest.datasets?.context?.file &&
+      manifest.schemas?.context &&
+      manifest.schemas?.manifest &&
+      manifest.datasets?.policies?.file &&
+      manifest.schemas?.policy,
+    'Published manifest is missing required release pointers.',
+    'RELEASE_MISMATCH'
+  );
   const required = [
     manifest.datasets.context.file,
     manifest.schemas.context,
     manifest.schemas.manifest,
+    manifest.datasets.policies.file,
+    manifest.schemas.policy,
   ];
+  const policyUrl = new URL(manifest.datasets.policies.file, manifestUrl).href;
   if (manifest.datasets.source_evidence)
     required.push(
       manifest.datasets.source_evidence.file,
@@ -332,8 +392,11 @@ export async function verifyRelease(manifestUrl, read, expectedCommit) {
   }
   for (const value of required) {
     const url = new URL(value, manifestUrl).href;
+    const options =
+      url === policyUrl ? { maxBytes: CORPUS_MAX_BYTES } : undefined;
     check(
-      resources.has(url) && resources.get(url) === hash(await read(url)),
+      resources.has(url) &&
+        resources.get(url) === hash(await read(url, options)),
       'Published index or schema differs from release fingerprint.',
       'RELEASE_MISMATCH'
     );

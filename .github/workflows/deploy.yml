@@ -49,6 +49,7 @@ jobs:
     outputs:
       artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       artifact_id: ${{ steps.upload.outputs.artifact_id }}
+      expected_commit: ${{ steps.verify.outputs.expected_commit }}
     steps:
       - name: Download validated CI build
         if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'CI'
@@ -89,8 +90,13 @@ jobs:
           PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN || '' }}
         run: |
           pnpm install --frozen-lockfile && pnpm gen && pnpm build && cp -R dist ../dist
+          expected_commit=$(git rev-parse HEAD)
+          pnpm data:consume --root dist --expect-commit "$expected_commit"
+          pnpm evidence:consume --root dist --expect-commit "$expected_commit"
+          pnpm catalog:consume --root dist --expect-commit "$expected_commit"
 
       - name: Verify deployment artifact
+        id: verify
         shell: bash
         env:
           CI_COMMIT: ${{ github.event.workflow_run.name == 'CI' && github.event.workflow_run.head_sha || '' }}
@@ -104,6 +110,7 @@ jobs:
             echo "::error::Pages artifact commit $artifact_commit does not match $expected_commit."
             exit 1
           fi
+          echo "expected_commit=$expected_commit" >> "$GITHUB_OUTPUT"
           if [[ -n "$PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN" ]]; then
             grep -q 'static.cloudflareinsights.com/beacon.min.js' dist/index.html
           fi
@@ -125,6 +132,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     steps:
       # The upload can succeed before GitHub lists the artifact for this run.
       - name: Wait for the uploaded Pages artifact
@@ -162,3 +171,56 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ needs.package.outputs.artifact_name }}
+
+  verify-live:
+    needs: [package, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout deployed commit
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.package.outputs.expected_commit }}
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Use Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install consumer dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify live GitHub Pages deployment
+        shell: bash
+        env:
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
+          EXPECTED_COMMIT: ${{ needs.package.outputs.expected_commit }}
+        run: |
+          if [[ -z "$PAGE_URL" || -z "$EXPECTED_COMMIT" ]]; then
+            echo "::error::Missing page_url or expected_commit for live verification."
+            exit 1
+          fi
+          MANIFEST_URL="${PAGE_URL%/}/data/manifest.json"
+          for attempt in 1 2 3 4 5 6; do
+            if pnpm data:consume --manifest-url "$MANIFEST_URL" --expect-commit "$EXPECTED_COMMIT" \
+              && pnpm evidence:consume --manifest-url "$MANIFEST_URL" --expect-commit "$EXPECTED_COMMIT" \
+              && pnpm catalog:consume --manifest-url "$MANIFEST_URL" --expect-commit "$EXPECTED_COMMIT"; then
+              echo "Live Pages verification passed for $EXPECTED_COMMIT."
+              exit 0
+            fi
+            if (( attempt < 6 )); then
+              delay=$((attempt * 10))
+              echo "Live Pages not yet converged (attempt $attempt/6); retrying in ${delay}s..."
+              sleep "$delay"
+            fi
+          done
+          echo "::error::Live Pages verification failed for $EXPECTED_COMMIT at $MANIFEST_URL."
+          exit 1

@@ -116,7 +116,7 @@ async function generatePublicData({
         p.provenance_reviewer,
         p.provenance_last_audit_date
       FROM policies p
-      ORDER BY p.country, p.year DESC
+      ORDER BY p.country, p.year DESC, p.id
     `
     );
 
@@ -173,13 +173,15 @@ async function generatePublicData({
       );
     }
 
-    fs.writeFileSync(
-      path.join(PUBLIC_DATA_DIR, 'policies.json'),
+    const policiesBytes =
       JSON.stringify(
         { data_as_of: dataAsOf, count: policies.length, records: policies },
         null,
         2
-      ) + '\n'
+      ) + '\n';
+    fs.writeFileSync(
+      path.join(PUBLIC_DATA_DIR, 'policies.json'),
+      policiesBytes
     );
     console.log(`  policies.json: ${policies.length} records`);
 
@@ -502,6 +504,7 @@ async function generatePublicData({
         policies: {
           file: `${BASE_URL}/data/policies.json`,
           count: policies.length,
+          sha256: sha256(policiesBytes),
           description: 'Global CCUS policies with analysis scores',
         },
         facilities: {
