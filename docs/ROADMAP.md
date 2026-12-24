@@ -86,6 +86,22 @@ See [PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) for full ownership, exclusion
 - **Strategic shift:** Evolve the governance-comparison module from a descriptive matrix into an explanatory **Computational Policy Observatory**—not another global CCS policy leaderboard—explaining why jurisdictions diverge, how instruments interact, and why projects advance or stall.
 - **Core research question:** _"How do different configurations of policy instruments and institutional arrangements shape the deployment pathways of carbon capture, utilization and storage across jurisdictions?"_
 
+### Three Coexisting Capabilities of the Same Knowledge Base
+
+These three layers should be understood as **three coexisting capabilities of one knowledge base** (sharing the same SQLite SSOT and verifiable static Context Infrastructure), **not** three sequential software versions:
+
+| Dimension           | Policy Database        | Policy Observatory                         | Policy Laboratory                            |
+| ------------------- | ---------------------- | ------------------------------------------ | -------------------------------------------- |
+| **Core capability** | Information retrieval  | Explanation and comparison                 | Simulation and prediction                    |
+| **Core question**   | What exists?           | Why do jurisdictions differ?               | What happens if something changes?           |
+| **Primary object**  | Policy documents       | Institutions and mechanisms                | Computable systems                           |
+| **Primary action**  | `Search`               | `Compare`                                  | `Experiment`                                 |
+| **Data form**       | Documents and facts    | Attributes, relationships, and time series | Parameters, functions, and probability dist. |
+| **Method**          | Information extraction | Comparative analysis                       | Simulation and hypothesis testing            |
+| **Update mode**     | Add new facts          | Revise existing understanding              | Update models and posterior beliefs          |
+
+**Alignment with the current baseline:** `Policy Database` is the live foundation (facts, frozen sources, tiered freshness, Agent-ready static contracts); `Policy Observatory` maps to governance comparison plus the planned `O0`–`O3` structured attributes, networks, and mechanism comparisons; `Policy Laboratory` maps to `O4` and future offline hypothesis testing, counterfactuals, and posterior updates on verified event histories.
+
 ### Hypotheses & Falsification Conditions
 
 - **H1 (Policy-mix coherence > single-instrument peak intensity):** Instrument-mix coherence and core institutional completeness explain deployment outcomes better than any single instrument's headline generosity.
