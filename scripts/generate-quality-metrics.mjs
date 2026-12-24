@@ -14,13 +14,21 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import initSqlJs from 'sql.js';
-import { summarizeRelationships } from '../src/lib/relationshipTrust.mjs';
+import {
+  summarizeRelationships,
+  isVerifiedProjectEvidence,
+} from '../src/lib/relationshipTrust.mjs';
 import {
   queryScalar,
   queryRows,
   getDatasetAsOfIso,
   getVerificationFreshness,
 } from './lib/sqlite-query.mjs';
+import {
+  loadFocusSet,
+  validateFocusSetAgainstDb,
+  buildTimeSemantics,
+} from './lib/focus-set.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_PATH = path.join(
@@ -52,6 +60,7 @@ async function generateMetrics({ db: injectedDb = null } = {}) {
     source_db_path: 'agent/ccus-ai-agent/db/ccus_master.sqlite',
     audit_status: {},
     verification_freshness: {},
+    tiering: {},
     counts: {},
     quality_gaps: {},
     bilingual_parity: {},
@@ -66,6 +75,8 @@ async function generateMetrics({ db: injectedDb = null } = {}) {
     // generated file only changes when governed data actually changes.
     metrics.data_as_of = getDatasetAsOfIso(db);
     metrics.verification_freshness = getVerificationFreshness(db);
+    const focusSet = loadFocusSet();
+    validateFocusSetAgainstDb(focusSet, db);
 
     // --- Total counts ---
     metrics.counts.policies = queryScalar(db, 'SELECT COUNT(*) FROM policies');
@@ -276,6 +287,127 @@ async function generateMetrics({ db: injectedDb = null } = {}) {
     metrics.content_localization.zh_pending_dimensions =
       metrics.content_localization.analysis_dimensions -
       metrics.content_localization.zh_translated_dimensions;
+
+    // --- Tiered curation (Focus Set vs Baseline) ---
+    const dateBounds = (values) => {
+      const present = values.filter(Boolean).sort();
+      return present.length > 0
+        ? [present[0], present[present.length - 1]]
+        : [null, null];
+    };
+
+    const policyRows = queryRows(
+      db,
+      'SELECT id, review_status, pub_date, provenance_last_audit_date FROM policies ORDER BY id'
+    );
+    const analysisDimCounts = new Map(
+      queryRows(
+        db,
+        'SELECT policy_id, COUNT(*) AS n FROM policy_analysis GROUP BY policy_id'
+      ).map((row) => [row.policy_id, row.n])
+    );
+    const zhTranslatedCounts = new Map(
+      (hasAnalysisLocales
+        ? queryRows(
+            db,
+            `SELECT t.policy_id, COUNT(*) AS n
+             FROM policy_analysis_i18n t
+             JOIN policy_analysis a USING(policy_id, dimension)
+             WHERE t.lang = 'zh' AND t.source_evidence = a.evidence
+             GROUP BY t.policy_id`
+          )
+        : []
+      ).map((row) => [row.policy_id, row.n])
+    );
+
+    const focusPolicies = policyRows.filter((row) =>
+      focusSet.policyIdSet.has(row.id)
+    );
+    const focusPolicyTimes = focusPolicies.map((row) =>
+      buildTimeSemantics({
+        tier: 'focus_set',
+        publishedAt: row.pub_date || null,
+        lastVerifiedAt: row.provenance_last_audit_date || null,
+        cadenceDays: focusSet.cadence_days.policy,
+      })
+    );
+    const [policyEarliestVerified, policyLatestVerified] = dateBounds(
+      focusPolicyTimes.map((t) => t.last_verified_at)
+    );
+    const [policyNextDueEarliest, policyNextDueLatest] = dateBounds(
+      focusPolicyTimes.map((t) => t.next_review_due)
+    );
+
+    const facilityRows = queryRows(
+      db,
+      'SELECT id, provenance_last_audit_date FROM facilities ORDER BY id'
+    );
+    const linkRowsForEvidence = queryRows(
+      db,
+      'SELECT facility_id, link_type, review_status, evidence, source_url FROM policy_facility_links'
+    );
+    const focusFacilitiesWithEvidence = new Set();
+    for (const row of linkRowsForEvidence) {
+      const fid = String(row.facility_id);
+      if (focusSet.facilityIdSet.has(fid) && isVerifiedProjectEvidence(row)) {
+        focusFacilitiesWithEvidence.add(fid);
+      }
+    }
+
+    const focusFacilities = facilityRows.filter((row) =>
+      focusSet.facilityIdSet.has(String(row.id))
+    );
+    const focusFacilityTimes = focusFacilities.map((row) =>
+      buildTimeSemantics({
+        tier: 'focus_set',
+        publishedAt: null,
+        lastVerifiedAt: row.provenance_last_audit_date || null,
+        cadenceDays: focusSet.cadence_days.facility,
+      })
+    );
+    const [facilityEarliestVerified, facilityLatestVerified] = dateBounds(
+      focusFacilityTimes.map((t) => t.last_verified_at)
+    );
+    const [facilityNextDueEarliest, facilityNextDueLatest] = dateBounds(
+      focusFacilityTimes.map((t) => t.next_review_due)
+    );
+
+    metrics.tiering = {
+      schema_version: focusSet.schema_version,
+      cadence_days: {
+        policy: focusSet.cadence_days.policy,
+        facility: focusSet.cadence_days.facility,
+      },
+      policies: {
+        focus_set: focusPolicies.length,
+        baseline: policyRows.length - focusPolicies.length,
+        focus_set_verified: focusPolicies.filter(
+          (row) => row.review_status === 'verified'
+        ).length,
+        focus_set_missing_verified_date: focusPolicyTimes.filter(
+          (t) => !t.last_verified_at
+        ).length,
+        focus_set_zh_complete: focusPolicies.filter(
+          (row) =>
+            (analysisDimCounts.get(row.id) ?? 0) === 5 &&
+            (zhTranslatedCounts.get(row.id) ?? 0) === 5
+        ).length,
+        earliest_verified_at: policyEarliestVerified,
+        latest_verified_at: policyLatestVerified,
+        next_review_due_earliest: policyNextDueEarliest,
+        next_review_due_latest: policyNextDueLatest,
+      },
+      facilities: {
+        focus_set: focusFacilities.length,
+        baseline: facilityRows.length - focusFacilities.length,
+        focus_set_with_evidence_link: focusFacilitiesWithEvidence.size,
+        reserved_slots: focusSet.reserved_slots.length,
+        earliest_verified_at: facilityEarliestVerified,
+        latest_verified_at: facilityLatestVerified,
+        next_review_due_earliest: facilityNextDueEarliest,
+        next_review_due_latest: facilityNextDueLatest,
+      },
+    };
 
     const metaRows = queryRows(db, 'SELECT key, value FROM db_meta');
     const metaMap = {};

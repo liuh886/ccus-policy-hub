@@ -1,14 +1,14 @@
 {
   "facility_dataset_name": "IEA CCUS Facilities & Custom Ingestion",
-  "facility_dataset_version": "2026-Q2 (baseline archive)",
+  "facility_dataset_version": "baseline-archive (see verification_ranges)",
   "facility_dataset_source": "IEA CCUS Projects Database + manual curation",
   "last_checked_date": "2026-12-21",
-  "policy_dataset_review_status": "active (tiered: Focus Set periodic, baseline on-demand)",
-  "country_profile_dataset_version": "2026-Q3 (baseline archive)",
+  "policy_dataset_review_status": "tiered (Focus Set 90d; baseline on-demand)",
+  "country_profile_dataset_version": "baseline-archive (see verification_ranges)",
   "verification_ranges": {
     "policies": "2026-02-07 to 2026-10-28",
     "facilities": "2026-03-28 to 2026-04-03",
     "country_profiles": "2026-03-19 to 2026-09-09"
   },
-  "notes": "All records are maintained in SQLite SSOT with deterministic quality checks. See quality.json (verification_freshness) for exact per-entity verification distributions; Focus Set records are reviewed periodically while long-tail records remain baseline archives."
+  "notes": "All records are maintained in SQLite SSOT with deterministic quality checks. See quality.json (verification_freshness and tiering) for exact per-entity verification distributions and Focus Set review schedules; baseline records are archived and reviewed on demand."
 }

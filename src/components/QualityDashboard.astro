@@ -58,6 +58,34 @@ const freshnessRows = freshness
       },
     ].filter((row) => Boolean(row.data))
   : [];
+
+const tiering = (metrics as Record<string, any>).tiering as
+  | {
+      schema_version: string;
+      cadence_days: { policy: number; facility: number };
+      policies: {
+        focus_set: number;
+        baseline: number;
+        focus_set_verified: number;
+        focus_set_missing_verified_date: number;
+        focus_set_zh_complete: number;
+        earliest_verified_at: string | null;
+        latest_verified_at: string | null;
+        next_review_due_earliest: string | null;
+        next_review_due_latest: string | null;
+      };
+      facilities: {
+        focus_set: number;
+        baseline: number;
+        focus_set_with_evidence_link: number;
+        reserved_slots: number;
+        earliest_verified_at: string | null;
+        latest_verified_at: string | null;
+        next_review_due_earliest: string | null;
+        next_review_due_latest: string | null;
+      };
+    }
+  | undefined;
 ---
 
 <Layout
@@ -211,6 +239,130 @@ const freshnessRows = freshness
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      tiering && (
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 mb-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+              {t(
+                '分层维护（核心集 Focus Set vs 基线 Baseline）',
+                'Tiered Curation (Focus Set vs Baseline)'
+              )}
+            </h2>
+            <span class="text-xs font-mono text-slate-400">
+              v{tiering.schema_version}
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">
+            {t(
+              `基线记录（${tiering.policies.baseline} 项政策、${tiering.facilities.baseline} 个设施）仅作归档并按需更新，不设置定期复核到期日（next_review_due = null）。`,
+              `Baseline records (${tiering.policies.baseline} policies, ${tiering.facilities.baseline} facilities) are archived and reviewed on demand with no scheduled next_review_due.`
+            )}
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="border border-slate-100 dark:border-slate-800 rounded-lg p-4">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  {t('核心集政策', 'Focus Set Policies')}
+                </span>
+                <span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-[11px] font-mono text-blue-700 dark:text-blue-300">
+                  {t(
+                    `每 ${tiering.cadence_days.policy} 天`,
+                    `${tiering.cadence_days.policy}d cadence`
+                  )}
+                </span>
+              </div>
+              <div class="text-2xl font-black text-slate-900 dark:text-white mb-2">
+                {tiering.policies.focus_set} / {totalPolicies}
+              </div>
+              <dl class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                <div class="flex justify-between gap-2">
+                  <dt class="text-slate-500">
+                    {t('核验日期范围', 'Verified range')}
+                  </dt>
+                  <dd class="font-mono">
+                    {tiering.policies.earliest_verified_at || '—'} →{' '}
+                    {tiering.policies.latest_verified_at || '—'}
+                  </dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-slate-500">
+                    {t('下次复核窗口', 'Next review due')}
+                  </dt>
+                  <dd class="font-mono">
+                    {tiering.policies.next_review_due_earliest || '—'} →{' '}
+                    {tiering.policies.next_review_due_latest || '—'}
+                  </dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-slate-500">
+                    {t('中文五维分析完整', 'ZH 5-dim analysis')}
+                  </dt>
+                  <dd class="font-mono">
+                    {tiering.policies.focus_set_zh_complete} /{' '}
+                    {tiering.policies.focus_set}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+            <div class="border border-slate-100 dark:border-slate-800 rounded-lg p-4">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  {t('核心集设施', 'Focus Set Facilities')}
+                </span>
+                <span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-[11px] font-mono text-blue-700 dark:text-blue-300">
+                  {t(
+                    `每 ${tiering.cadence_days.facility} 天`,
+                    `${tiering.cadence_days.facility}d cadence`
+                  )}
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2 mb-2">
+                <span class="text-2xl font-black text-slate-900 dark:text-white">
+                  {tiering.facilities.focus_set} / {totalFacilities}
+                </span>
+                {tiering.facilities.reserved_slots > 0 && (
+                  <span class="text-xs text-amber-600 dark:text-amber-400">
+                    + {tiering.facilities.reserved_slots}{' '}
+                    {t('预留 AIDC+CCS 槽位', 'reserved AIDC+CCS slot')}
+                  </span>
+                )}
+              </div>
+              <dl class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                <div class="flex justify-between gap-2">
+                  <dt class="text-slate-500">
+                    {t('核验日期范围', 'Verified range')}
+                  </dt>
+                  <dd class="font-mono">
+                    {tiering.facilities.earliest_verified_at || '—'} →{' '}
+                    {tiering.facilities.latest_verified_at || '—'}
+                  </dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-slate-500">
+                    {t('下次复核窗口', 'Next review due')}
+                  </dt>
+                  <dd class="font-mono">
+                    {tiering.facilities.next_review_due_earliest || '—'} →{' '}
+                    {tiering.facilities.next_review_due_latest || '—'}
+                  </dd>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <dt class="text-slate-500">
+                    {t('含已核验直接证据链接', 'Direct verified evidence')}
+                  </dt>
+                  <dd class="font-mono">
+                    {tiering.facilities.focus_set_with_evidence_link} /{' '}
+                    {tiering.facilities.focus_set}
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </div>
         </section>
       )

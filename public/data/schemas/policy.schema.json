@@ -58,6 +58,36 @@
       "type": ["string", "null"],
       "description": "Date of last audit"
     },
+    "curation_tier": {
+      "type": "string",
+      "enum": ["focus_set", "baseline"],
+      "description": "Tiered curation classification (focus_set for periodic review, baseline for on-demand archive)"
+    },
+    "published_at": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Source publication date (ISO YYYY-MM-DD) when known"
+    },
+    "last_verified_at": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Last factual verification/audit date (ISO YYYY-MM-DD)"
+    },
+    "next_review_due": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Deterministic next scheduled review date (ISO YYYY-MM-DD) for focus_set records; null for baseline records"
+    },
+    "valid_from": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Start of legal/effective validity window (ISO YYYY-MM-DD) when structured"
+    },
+    "valid_to": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "End of legal/effective validity window (ISO YYYY-MM-DD) when structured"
+    },
     "i18n": {
       "type": "object",
       "description": "Internationalized content by language code",

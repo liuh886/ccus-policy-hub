@@ -30,6 +30,11 @@ import {
 import { catalogFiles, publishCatalog } from './lib/source-catalog.mjs';
 import { summaryFiles, publishSummaryFiles } from './lib/public-summary.mjs';
 import { sha256 } from './lib/crypto-utils.mjs';
+import {
+  loadFocusSet,
+  validateFocusSetAgainstDb,
+  buildTimeSemantics,
+} from './lib/focus-set.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DB_PATH = path.join(
@@ -88,6 +93,8 @@ async function generatePublicData({
     // Deterministic timestamp derived from the database itself so that the
     // generated files only change when governed data actually changes.
     const dataAsOf = getDatasetAsOfIso(db);
+    const focusSet = loadFocusSet();
+    validateFocusSetAgainstDb(focusSet, db);
 
     // --- Generate policies.json ---
     console.log('Generating policies.json...');
@@ -149,6 +156,21 @@ async function generatePublicData({
           citation: row.citation,
         };
       }
+
+      const tier = focusSet.policyIdSet.has(policy.id)
+        ? 'focus_set'
+        : 'baseline';
+      Object.assign(
+        policy,
+        buildTimeSemantics({
+          tier,
+          publishedAt: policy.pub_date || null,
+          lastVerifiedAt: policy.provenance_last_audit_date || null,
+          cadenceDays: focusSet.cadence_days.policy,
+          validFrom: null,
+          validTo: null,
+        })
+      );
     }
 
     fs.writeFileSync(
@@ -241,6 +263,19 @@ async function generatePublicData({
       }
 
       facility.linked_policies = linkedPoliciesByFacility.get(fid) ?? [];
+
+      const tier = focusSet.facilityIdSet.has(fid) ? 'focus_set' : 'baseline';
+      Object.assign(
+        facility,
+        buildTimeSemantics({
+          tier,
+          publishedAt: null,
+          lastVerifiedAt: facility.provenance_last_audit_date || null,
+          cadenceDays: focusSet.cadence_days.facility,
+          validFrom: null,
+          validTo: null,
+        })
+      );
     }
 
     fs.writeFileSync(

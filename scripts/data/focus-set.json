@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "cadence_days": {
+    "policy": 90,
+    "facility": 180
+  },
+  "policies": [
+    {
+      "id": "us-45q-ira",
+      "theme": "north_america_tax_incentive"
+    },
+    {
+      "id": "us-obbba-45q-2025",
+      "theme": "north_america_tax_incentive"
+    },
+    {
+      "id": "us-epa-class-vi-primacy",
+      "theme": "storage_permitting_governance"
+    },
+    {
+      "id": "ca-ccus-itc",
+      "theme": "north_america_tax_incentive"
+    },
+    {
+      "id": "no-storage-framework",
+      "theme": "cross_border_storage_governance"
+    },
+    {
+      "id": "denmark-ccfd",
+      "theme": "europe_subsidy_contract"
+    },
+    {
+      "id": "eu-innovation-fund",
+      "theme": "europe_funding_mechanism"
+    },
+    {
+      "id": "uk-ccus-vision",
+      "theme": "uk_ccus_strategy"
+    },
+    {
+      "id": "cn-ccer",
+      "theme": "china_carbon_market"
+    },
+    {
+      "id": "cn-national-ets-expansion-2025",
+      "theme": "china_carbon_market"
+    },
+    {
+      "id": "fr-ccus-roadmap",
+      "theme": "europe_national_roadmap"
+    },
+    {
+      "id": "netherlands-sde",
+      "theme": "europe_subsidy_contract"
+    },
+    {
+      "id": "norway-longship",
+      "theme": "cross_border_storage_flagship"
+    },
+    {
+      "id": "uk-industrial-carbon-capture-business-model-2025",
+      "theme": "uk_business_model"
+    },
+    {
+      "id": "eu-nzia",
+      "theme": "eu_industrial_mandate"
+    },
+    {
+      "id": "eu-ccs-directive",
+      "theme": "eu_storage_governance"
+    },
+    {
+      "id": "uk-energy-act-2023",
+      "theme": "uk_statutory_framework"
+    },
+    {
+      "id": "us-iija-hubs",
+      "theme": "north_america_hub_funding"
+    },
+    {
+      "id": "cn-ccus-national-standards-2026",
+      "theme": "china_standards_mrv"
+    },
+    {
+      "id": "kr-ccus-act",
+      "theme": "asia_statutory_framework"
+    }
+  ],
+  "facilities": [
+    {
+      "id": "302",
+      "theme": "europe_nordic_power_heat_longship",
+      "passport_wave": 1
+    },
+    {
+      "id": "295",
+      "theme": "europe_nordic_cross_border_storage",
+      "passport_wave": 1
+    },
+    {
+      "id": "458",
+      "theme": "north_america_blue_ammonia_45q",
+      "passport_wave": 1
+    },
+    {
+      "id": "1184",
+      "theme": "north_america_canada_oil_gas_itc",
+      "passport_wave": 2
+    },
+    {
+      "id": "303",
+      "theme": "uk_cement_icc_business_model",
+      "passport_wave": 2
+    },
+    {
+      "id": "557",
+      "theme": "eu_cement_innovation_fund",
+      "passport_wave": 2
+    },
+    {
+      "id": "370",
+      "theme": "china_industrial_fertilizer_hub",
+      "passport_wave": 2
+    }
+  ],
+  "reserved_slots": [
+    {
+      "slot": "aidc_ccs_seed",
+      "status": "pending_ingestion",
+      "theme": "aidc_ccs",
+      "note": "No verified AIDC+CCS facility currently exists in SQLite; seed case pending independent official-source verification."
+    }
+  ]
+}

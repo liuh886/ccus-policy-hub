@@ -200,6 +200,62 @@ describe('Quality Metrics Generation', () => {
       'Source-only count should be the difference'
     );
   });
+
+  it('includes deterministic tiered curation metrics for Focus Set and Baseline', () => {
+    if (!metrics) return;
+
+    const tiering = metrics.tiering;
+    assert.ok(tiering, 'Should have tiering block');
+    assert.strictEqual(tiering.schema_version, '1.0.0');
+    assert.deepStrictEqual(tiering.cadence_days, {
+      policy: 90,
+      facility: 180,
+    });
+
+    const p = tiering.policies;
+    assert.strictEqual(p.focus_set, 20);
+    assert.strictEqual(
+      p.focus_set + p.baseline,
+      metrics.counts.policies,
+      'Policy focus_set + baseline should equal total policies'
+    );
+    assert.strictEqual(
+      p.focus_set_verified + 0,
+      p.focus_set_verified,
+      'focus_set_verified should be numeric'
+    );
+    assert.ok(
+      p.focus_set_verified >= 0 && p.focus_set_verified <= p.focus_set,
+      'focus_set_verified within bounds'
+    );
+    assert.ok(
+      p.focus_set_missing_verified_date >= 0 &&
+        p.focus_set_missing_verified_date <= p.focus_set,
+      'focus_set_missing_verified_date within bounds'
+    );
+    assert.ok(
+      p.focus_set_zh_complete >= 0 && p.focus_set_zh_complete <= p.focus_set,
+      'focus_set_zh_complete within bounds'
+    );
+    assert.ok(p.earliest_verified_at <= p.latest_verified_at);
+    assert.ok(p.next_review_due_earliest <= p.next_review_due_latest);
+
+    const f = tiering.facilities;
+    assert.strictEqual(f.focus_set, 7);
+    assert.strictEqual(
+      f.focus_set + f.baseline,
+      metrics.counts.facilities,
+      'Facility focus_set + baseline should equal total facilities'
+    );
+    assert.strictEqual(f.reserved_slots, 1);
+    assert.ok(
+      f.focus_set_with_evidence_link >= 0 &&
+        f.focus_set_with_evidence_link <= f.focus_set,
+      'focus_set_with_evidence_link within bounds'
+    );
+    assert.ok(f.earliest_verified_at <= f.latest_verified_at);
+    assert.ok(f.next_review_due_earliest <= f.next_review_due_latest);
+  });
 });
 
 describe('Audit Status Tracking', () => {

@@ -9,6 +9,8 @@ import assert from 'node:assert';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import Ajv from 'ajv';
+import addFormats from 'ajv-formats';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DATA_DIR = path.join(__dirname, '../public/data');
@@ -186,6 +188,89 @@ describe('Schema Validation', () => {
     assert.ok(content.$schema, 'Should have $schema');
     assert.ok(content.title, 'Should have title');
     assert.ok(content.properties, 'Should have properties');
+  });
+
+  it('validates all exported policy and facility records against JSON Schemas via AJV', () => {
+    const ajv = new Ajv({ allErrors: true, strict: false });
+    addFormats(ajv);
+
+    const quality = JSON.parse(fs.readFileSync(QUALITY_METRICS_PATH, 'utf8'));
+
+    const policySchema = JSON.parse(
+      fs.readFileSync(
+        path.join(PUBLIC_DATA_DIR, 'schemas', 'policy.schema.json'),
+        'utf8'
+      )
+    );
+    const validatePolicy = ajv.compile(policySchema);
+    const policies = JSON.parse(
+      fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'policies.json'), 'utf8')
+    );
+    assert.strictEqual(policies.records.length, policies.count);
+    for (const record of policies.records) {
+      assert.ok(
+        validatePolicy(record),
+        `Policy ${record.id} failed schema: ${ajv.errorsText(validatePolicy.errors)}`
+      );
+      if (record.curation_tier === 'baseline') {
+        assert.strictEqual(
+          record.next_review_due,
+          null,
+          `Baseline policy ${record.id} must have next_review_due = null`
+        );
+      } else {
+        assert.ok(
+          record.next_review_due,
+          `Focus Set policy ${record.id} must have next_review_due`
+        );
+      }
+    }
+    assert.strictEqual(
+      policies.records.filter((r) => r.curation_tier === 'focus_set').length,
+      quality.tiering.policies.focus_set
+    );
+    assert.strictEqual(
+      policies.records.filter((r) => r.curation_tier === 'baseline').length,
+      quality.tiering.policies.baseline
+    );
+
+    const facilitySchema = JSON.parse(
+      fs.readFileSync(
+        path.join(PUBLIC_DATA_DIR, 'schemas', 'facility.schema.json'),
+        'utf8'
+      )
+    );
+    const validateFacility = ajv.compile(facilitySchema);
+    const facilities = JSON.parse(
+      fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'facilities.json'), 'utf8')
+    );
+    assert.strictEqual(facilities.records.length, facilities.count);
+    for (const record of facilities.records) {
+      assert.ok(
+        validateFacility(record),
+        `Facility ${record.id} failed schema: ${ajv.errorsText(validateFacility.errors)}`
+      );
+      if (record.curation_tier === 'baseline') {
+        assert.strictEqual(
+          record.next_review_due,
+          null,
+          `Baseline facility ${record.id} must have next_review_due = null`
+        );
+      } else {
+        assert.ok(
+          record.next_review_due,
+          `Focus Set facility ${record.id} must have next_review_due`
+        );
+      }
+    }
+    assert.strictEqual(
+      facilities.records.filter((r) => r.curation_tier === 'focus_set').length,
+      quality.tiering.facilities.focus_set
+    );
+    assert.strictEqual(
+      facilities.records.filter((r) => r.curation_tier === 'baseline').length,
+      quality.tiering.facilities.baseline
+    );
   });
 });
 
