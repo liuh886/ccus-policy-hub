@@ -32,21 +32,21 @@ Status: **reviewed** (`packet.json` `review.status: "verified"`, `method: "human
 
 ## 1. France — Deployment of CCUS in France (`fr-ccus-roadmap`)
 
-| Field                  | Frozen draft value                                                        |
-| ---------------------- | ------------------------------------------------------------------------- |
-| Document               | `fr-ccus-roadmap`                                                         |
-| Existing policy        | `fr-ccus-roadmap`                                                         |
-| Jurisdiction / Agency  | France / Direction générale des Entreprises (DGE)                         |
-| Document type          | Official government roadmap release page (HTML)                           |
-| Storage mode           | `git_inline` (`source.html`, 58,118 bytes; normalized 9,240 chars)        |
-| Source language        | `fr`                                                                      |
-| Edition                | `null`                                                                    |
-| Source coverage cutoff | `null`                                                                    |
-| Retrieval              | `2026-11-24T15:30:50Z`                                                    |
-| Publication date       | `2024-07-04`                                                              |
-| Raw SHA-256            | `2561ccc07f7d39f681d275de8011660f3a2901e215237ad9096b86c046b0cf2e`        |
-| Normalized SHA-256     | `824c4e3b4d9066e262d9abbf2e27790f231eee80b632ba29dbe1e236ff3e9ddc`        |
-| Extractor              | `official-html-v1`                                                        |
+| Field                  | Frozen draft value                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| Document               | `fr-ccus-roadmap`                                                                  |
+| Existing policy        | `fr-ccus-roadmap`                                                                  |
+| Jurisdiction / Agency  | France / Direction générale des Entreprises (DGE)                                  |
+| Document type          | Official government roadmap release page (HTML)                                    |
+| Storage mode           | `git_inline` (`source.html`, 58,118 bytes; normalized 9,240 chars)                 |
+| Source language        | `fr`                                                                               |
+| Edition                | `null`                                                                             |
+| Source coverage cutoff | `null`                                                                             |
+| Retrieval              | `2026-11-24T15:30:50Z`                                                             |
+| Publication date       | `2024-07-04`                                                                       |
+| Raw SHA-256            | `2561ccc07f7d39f681d275de8011660f3a2901e215237ad9096b86c046b0cf2e`                 |
+| Normalized SHA-256     | `824c4e3b4d9066e262d9abbf2e27790f231eee80b632ba29dbe1e236ff3e9ddc`                 |
+| Extractor              | `official-html-v1`                                                                 |
 | Review status          | `verified` (`method: "human"`, `reviewer: "liuh886"`, `reviewed_at: "2026-12-21"`) |
 
 [Official original](https://www.entreprises.gouv.fr/la-dge/actualites/deploiement-de-la-capture-du-stockage-et-de-la-valorisation-du-carbone-ccus-en); frozen input: [source.html](../scripts/data/evidence/fr-ccus-roadmap/source.html); review metadata: [packet.json](../scripts/data/evidence/fr-ccus-roadmap/packet.json).
@@ -69,21 +69,21 @@ Status: **reviewed** (`packet.json` `review.status: "verified"`, `method: "human
 
 ## 2. China — National ETS Expansion to Steel, Cement, and Aluminum Smelting (`cn-national-ets-expansion-2025`)
 
-| Field                  | Frozen draft value                                                        |
-| ---------------------- | ------------------------------------------------------------------------- |
-| Document               | `cn-national-ets-expansion-2025`                                          |
-| Existing policy        | `cn-national-ets-expansion-2025`                                          |
-| Jurisdiction / Agency  | China / Ministry of Ecology and Environment (生态环境部, MEE)             |
-| Document type          | Ministerial notice (环气候〔2025〕23号, HTML)                             |
-| Storage mode           | `git_inline` (`source.html`, 47,275 bytes; normalized 2,349 chars)        |
-| Source language        | `zh`                                                                      |
-| Edition                | `null`                                                                    |
-| Source coverage cutoff | `null`                                                                    |
-| Retrieval              | `2026-11-24T15:30:50Z`                                                    |
-| Publication date       | `2025-03-21`                                                              |
-| Raw SHA-256            | `581881c26c04bee43065a06613160ccc32300b78aca43eb7086aab0cd46814cb`        |
-| Normalized SHA-256     | `068a4258a4dbf32dfefb9b1248eae0680febc1f6be0702d14faa03c1820de3b5`        |
-| Extractor              | `official-html-v1`                                                        |
+| Field                  | Frozen draft value                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------------- |
+| Document               | `cn-national-ets-expansion-2025`                                                   |
+| Existing policy        | `cn-national-ets-expansion-2025`                                                   |
+| Jurisdiction / Agency  | China / Ministry of Ecology and Environment (生态环境部, MEE)                      |
+| Document type          | Ministerial notice (环气候〔2025〕23号, HTML)                                      |
+| Storage mode           | `git_inline` (`source.html`, 47,275 bytes; normalized 2,349 chars)                 |
+| Source language        | `zh`                                                                               |
+| Edition                | `null`                                                                             |
+| Source coverage cutoff | `null`                                                                             |
+| Retrieval              | `2026-11-24T15:30:50Z`                                                             |
+| Publication date       | `2025-03-21`                                                                       |
+| Raw SHA-256            | `581881c26c04bee43065a06613160ccc32300b78aca43eb7086aab0cd46814cb`                 |
+| Normalized SHA-256     | `068a4258a4dbf32dfefb9b1248eae0680febc1f6be0702d14faa03c1820de3b5`                 |
+| Extractor              | `official-html-v1`                                                                 |
 | Review status          | `verified` (`method: "human"`, `reviewer: "liuh886"`, `reviewed_at: "2026-12-21"`) |
 
 [Official original](https://www.mee.gov.cn/xxgk2018/xxgk/xxgk03/202503/t20250326_1104736.html); frozen input: [source.html](../scripts/data/evidence/cn-national-ets-expansion-2025/source.html); review metadata: [packet.json](../scripts/data/evidence/cn-national-ets-expansion-2025/packet.json).

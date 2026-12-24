@@ -777,125 +777,127 @@ const chartLabels = [
                     : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800'
                 }`}
               >
-                {isEn
-                  ? `Record: ${isVerified ? 'verified' : 'draft'}`
-                  : `记录审核：${isVerified ? '已审核' : '草稿'}`}
+                {
+                  isEn
+                    ? `Record: ${isVerified ? 'verified' : 'draft'}`
+                    : `记录审核：${isVerified ? '已审核' : '草稿'}`
+                }
               </span>
               <span
                 class="px-2 py-0.5 rounded border bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:border-slate-700"
               >
-                {isEn
-                  ? 'Current law: not verified'
-                  : '现行效力：未实时核验'}
+                {isEn ? 'Current law: not verified' : '现行效力：未实时核验'}
               </span>
             </div>
 
-            {evidenceDocs.length > 0 ? (
-              <div class="space-y-4">
-                {evidenceDocs.map((doc) => {
-                  const docTitle =
-                    (isEn ? doc.title?.en : doc.title?.zh) ||
-                    doc.title?.en ||
-                    doc.document_id;
-                  const docReviewed = doc.review?.status === 'verified';
-                  const evidenceJsonHref = `${SITE_BASE}/data/evidence/${doc.file}`;
-                  const originalHref = doc.external_uri || doc.source_url;
-                  return (
-                    <div class="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-3">
-                      <div class="space-y-1">
-                        <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug">
-                          {docTitle}
+            {
+              evidenceDocs.length > 0 ? (
+                <div class="space-y-4">
+                  {evidenceDocs.map((doc) => {
+                    const docTitle =
+                      (isEn ? doc.title?.en : doc.title?.zh) ||
+                      doc.title?.en ||
+                      doc.document_id;
+                    const docReviewed = doc.review?.status === 'verified';
+                    const evidenceJsonHref = `${SITE_BASE}/data/evidence/${doc.file}`;
+                    const originalHref = doc.external_uri || doc.source_url;
+                    return (
+                      <div class="p-4 rounded-2xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 space-y-3">
+                        <div class="space-y-1">
+                          <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug">
+                            {docTitle}
+                          </div>
+                          <div class="flex flex-wrap gap-1.5 text-[10px] font-mono text-slate-500">
+                            <span
+                              class={`px-1.5 py-0.5 rounded font-sans font-bold ${
+                                docReviewed
+                                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300'
+                                  : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
+                              }`}
+                            >
+                              {docReviewed
+                                ? isEn
+                                  ? `Snapshot verified (${doc.review?.reviewed_at || 'human'})`
+                                  : `快照已人工复核（${doc.review?.reviewed_at || '人工'}）`
+                                : isEn
+                                  ? 'Snapshot pending review'
+                                  : '快照待人工复核'}
+                            </span>
+                            {doc.edition && <span>ed: {doc.edition}</span>}
+                            {doc.source_language && (
+                              <span>lang: {doc.source_language}</span>
+                            )}
+                            {doc.source_current_through && (
+                              <span>through: {doc.source_current_through}</span>
+                            )}
+                          </div>
                         </div>
-                        <div class="flex flex-wrap gap-1.5 text-[10px] font-mono text-slate-500">
-                          <span
-                            class={`px-1.5 py-0.5 rounded font-sans font-bold ${
-                              docReviewed
-                                ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300'
-                                : 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300'
-                            }`}
-                          >
-                            {docReviewed
-                              ? isEn
-                                ? `Snapshot verified (${doc.review?.reviewed_at || 'human'})`
-                                : `快照已人工复核（${doc.review?.reviewed_at || '人工'}）`
-                              : isEn
-                                ? 'Snapshot pending review'
-                                : '快照待人工复核'}
-                          </span>
-                          {doc.edition && <span>ed: {doc.edition}</span>}
-                          {doc.source_language && (
-                            <span>lang: {doc.source_language}</span>
-                          )}
-                          {doc.source_current_through && (
-                            <span>through: {doc.source_current_through}</span>
-                          )}
-                        </div>
-                      </div>
 
-                      {doc.anchors && doc.anchors.length > 0 && (
-                        <div class="space-y-2">
-                          {doc.anchors.map((anchor) => {
-                            const anchorVerified =
-                              anchor.review?.status === 'verified' ||
-                              anchor.state === 'verified';
-                            return (
-                              <details class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-950 p-3">
-                                <summary class="cursor-pointer text-[11px] font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between gap-2">
-                                  <span>{anchor.locator}</span>
-                                  <span
-                                    class={`shrink-0 text-[9px] uppercase px-1.5 py-0.5 rounded ${
-                                      anchorVerified
-                                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
-                                        : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
-                                    }`}
-                                  >
-                                    {anchorVerified
-                                      ? isEn
-                                        ? 'anchor verified'
-                                        : '锚点已核'
-                                      : isEn
-                                        ? 'pending'
-                                        : '待复核'}
-                                  </span>
-                                </summary>
-                                <pre class="mt-2 text-[11px] leading-relaxed whitespace-pre-wrap font-sans text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
-                                  {anchor.exact_quote}
-                                </pre>
-                              </details>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      <div class="flex flex-wrap gap-3 pt-1 text-[10px] font-bold">
-                        <a
-                          href={evidenceJsonHref}
-                          class="text-blue-600 dark:text-blue-400 hover:underline"
-                        >
-                          {isEn ? 'Evidence JSON' : '查看证据包 JSON'}
-                        </a>
-                        {originalHref && (
-                          <a
-                            href={originalHref}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="text-slate-600 dark:text-slate-400 hover:underline"
-                          >
-                            {isEn ? 'Frozen source URL' : '冻结来源原文'}
-                          </a>
+                        {doc.anchors && doc.anchors.length > 0 && (
+                          <div class="space-y-2">
+                            {doc.anchors.map((anchor) => {
+                              const anchorVerified =
+                                anchor.review?.status === 'verified' ||
+                                anchor.state === 'verified';
+                              return (
+                                <details class="rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-950 p-3">
+                                  <summary class="cursor-pointer text-[11px] font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between gap-2">
+                                    <span>{anchor.locator}</span>
+                                    <span
+                                      class={`shrink-0 text-[9px] uppercase px-1.5 py-0.5 rounded ${
+                                        anchorVerified
+                                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300'
+                                          : 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
+                                      }`}
+                                    >
+                                      {anchorVerified
+                                        ? isEn
+                                          ? 'anchor verified'
+                                          : '锚点已核'
+                                        : isEn
+                                          ? 'pending'
+                                          : '待复核'}
+                                    </span>
+                                  </summary>
+                                  <pre class="mt-2 text-[11px] leading-relaxed whitespace-pre-wrap font-sans text-slate-600 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-2">
+                                    {anchor.exact_quote}
+                                  </pre>
+                                </details>
+                              );
+                            })}
+                          </div>
                         )}
+
+                        <div class="flex flex-wrap gap-3 pt-1 text-[10px] font-bold">
+                          <a
+                            href={evidenceJsonHref}
+                            class="text-blue-600 dark:text-blue-400 hover:underline"
+                          >
+                            {isEn ? 'Evidence JSON' : '查看证据包 JSON'}
+                          </a>
+                          {originalHref && (
+                            <a
+                              href={originalHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="text-slate-600 dark:text-slate-400 hover:underline"
+                            >
+                              {isEn ? 'Frozen source URL' : '冻结来源原文'}
+                            </a>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isEn
-                  ? 'No frozen original-source snapshot is published for this policy yet. Record-level review summarizes the cited source URL and does not establish clause-level verification or current legal applicability.'
-                  : '本政策暂未发布冻结原文快照。当前记录级审核仅核对引用的来源摘要，不等同于条款级原文定位或现行法律适用性确认。'}
-              </p>
-            )}
+                    );
+                  })}
+                </div>
+              ) : (
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  {isEn
+                    ? 'No frozen original-source snapshot is published for this policy yet. Record-level review summarizes the cited source URL and does not establish clause-level verification or current legal applicability.'
+                    : '本政策暂未发布冻结原文快照。当前记录级审核仅核对引用的来源摘要，不等同于条款级原文定位或现行法律适用性确认。'}
+                </p>
+              )
+            }
           </section>
         </aside>
       </div>

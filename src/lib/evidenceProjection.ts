@@ -56,8 +56,11 @@ function loadEvidenceByPolicyId(): Map<string, EvidenceDocumentProjection[]> {
 
   try {
     const indexData = JSON.parse(fs.readFileSync(indexPath, 'utf8'));
-    const records: Array<{ policy_id?: string; file?: string }> =
-      Array.isArray(indexData?.records) ? indexData.records : [];
+    const records: Array<{ policy_id?: string; file?: string }> = Array.isArray(
+      indexData?.records
+    )
+      ? indexData.records
+      : [];
 
     for (const rec of records) {
       if (!rec.policy_id || !rec.file) continue;
