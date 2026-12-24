@@ -409,9 +409,15 @@ export function applyPolicyReview(db, input, { allowInsert = false } = {}) {
     db.run(localizationSchema);
     const dimensionLabels = loadDimensionLabels(db);
     for (const patch of input.policies) {
+      const allowHttpSources =
+        patch.source_reviewed === false &&
+        patch.review_disposition === 'url_repair_with_documented_https_gap';
+      const sourceUrlPattern = allowHttpSources
+        ? /^https?:\/\//
+        : /^https:\/\//;
       if (
         !patch.sources?.length ||
-        patch.sources.some((s) => !/^https:\/\//.test(s.url) || !s.finding)
+        patch.sources.some((s) => !sourceUrlPattern.test(s.url) || !s.finding)
       )
         throw new Error(`Sources required: ${patch.id}`);
 

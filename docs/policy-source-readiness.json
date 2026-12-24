@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "as_of": "2026-10-30",
-  "inventory_sha256": "26b45d90f3894904e15770b679fdb55e8eaa7b00d4cd9ae548876b74b1428eb8",
+  "inventory_sha256": "a27b97452b5de5abcfa17c342ea22fc7a1a8bd14136ed35eeb84ca457eca2316",
   "inputs": {
     "evidence_packet_manifests": [
       {
@@ -60,8 +60,8 @@
     },
     "archive_binding": {
       "exact_inventory_sha256": 0,
-      "policy_url_match": 67,
-      "url_changed_since_capture": 63,
+      "policy_url_match": 64,
+      "url_changed_since_capture": 66,
       "policy_added_since_capture": 0,
       "inventory_mismatch": 0,
       "unbound": 0
@@ -81,8 +81,8 @@
   "totals": {
     "policy_records": 130,
     "url_present": 130,
-    "archive_rows_bound_to_current_inventory": 67,
-    "archive_rows_quarantined_url_changed": 63,
+    "archive_rows_bound_to_current_inventory": 64,
+    "archive_rows_quarantined_url_changed": 66,
     "observed_private_raw_candidates": 32,
     "observed_private_homepage_only": 0,
     "git_document_identities_recorded": 12,
@@ -164,6 +164,7 @@
       "cn-miit-industrial-plan-2022",
       "cn-national-standards",
       "cn-ordos-pilot-2024",
+      "cn-sd-eco-plan-14fym",
       "co-ccus-regulatory-decree-2025",
       "co-law-2099-energy-transition",
       "denmark-ccfd",
@@ -188,6 +189,8 @@
       "nl-cdr-roadmap-2025",
       "no-storage-framework",
       "om-ccus-roadmap-2024",
+      "ph-ccus-policy-framework-2025",
+      "ph-doe-ccus-roadmap-2024",
       "qa-national-climate-strategy-2024",
       "ro-emergency-ordinance-2024",
       "ro-law-114-2013-ccs",
@@ -210,36 +213,6 @@
     ]
   },
   "triage": [
-    {
-      "policy_id": "cn-sd-eco-plan-14fym",
-      "priority": "P0",
-      "blockers": [
-        "CURRENTNESS_UNKNOWN",
-        "NON_HTTPS_SOURCE",
-        "NO_GIT_FROZEN_ORIGINAL",
-        "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
-      ]
-    },
-    {
-      "policy_id": "ph-ccus-policy-framework-2025",
-      "priority": "P0",
-      "blockers": [
-        "CURRENTNESS_UNKNOWN",
-        "NO_GIT_FROZEN_ORIGINAL",
-        "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED",
-        "SOURCE_TOO_BROAD"
-      ]
-    },
-    {
-      "policy_id": "ph-doe-ccus-roadmap-2024",
-      "priority": "P0",
-      "blockers": [
-        "CURRENTNESS_UNKNOWN",
-        "NO_GIT_FROZEN_ORIGINAL",
-        "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED",
-        "SOURCE_TOO_BROAD"
-      ]
-    },
     {
       "policy_id": "ae-carbon-strategy",
       "priority": "P1",
@@ -517,6 +490,17 @@
     },
     {
       "policy_id": "cn-ordos-pilot-2024",
+      "priority": "P1",
+      "blockers": [
+        "ARCHIVE_OBSERVATION_UNAVAILABLE",
+        "ARCHIVE_URL_CHANGED_SINCE_CAPTURE",
+        "CURRENTNESS_UNKNOWN",
+        "NO_GIT_FROZEN_ORIGINAL",
+        "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
+      ]
+    },
+    {
+      "policy_id": "cn-sd-eco-plan-14fym",
       "priority": "P1",
       "blockers": [
         "ARCHIVE_OBSERVATION_UNAVAILABLE",
@@ -988,6 +972,28 @@
     },
     {
       "policy_id": "om-ccus-roadmap-2024",
+      "priority": "P1",
+      "blockers": [
+        "ARCHIVE_OBSERVATION_UNAVAILABLE",
+        "ARCHIVE_URL_CHANGED_SINCE_CAPTURE",
+        "CURRENTNESS_UNKNOWN",
+        "NO_GIT_FROZEN_ORIGINAL",
+        "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
+      ]
+    },
+    {
+      "policy_id": "ph-ccus-policy-framework-2025",
+      "priority": "P1",
+      "blockers": [
+        "ARCHIVE_OBSERVATION_UNAVAILABLE",
+        "ARCHIVE_URL_CHANGED_SINCE_CAPTURE",
+        "CURRENTNESS_UNKNOWN",
+        "NO_GIT_FROZEN_ORIGINAL",
+        "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
+      ]
+    },
+    {
+      "policy_id": "ph-doe-ccus-roadmap-2024",
       "priority": "P1",
       "blockers": [
         "ARCHIVE_OBSERVATION_UNAVAILABLE",
@@ -2569,32 +2575,33 @@
       "policy_review_status": "verified",
       "source_url": {
         "present": true,
-        "reference": "http://www.shandong.gov.cn/art/2022/12/29/art_2259_4281415.html",
+        "reference": "http://gb.shandong.gov.cn/attach/0/2ac461c232514685a2aae7d0dca5cef0.pdf",
         "protocol": "http:",
         "scope": "unknown",
         "primary_document_identified": "unknown"
       },
       "document_kind": "unknown",
       "archive": {
-        "binding_mode": "policy_url_match",
-        "state": "no_raw_file",
-        "transfer_status": "non_https_source",
-        "observed_at": "2026-10-30T04:23:27+00:00",
+        "binding_mode": "url_changed_since_capture",
+        "state": "unknown",
+        "transfer_status": "unknown",
+        "observed_at": null,
         "http_status": null,
-        "has_private_file": false,
+        "has_private_file": null,
         "reported_content_sha256": null,
         "recorded_edition": "unknown",
-        "source_url_scope": "invalid_or_non_https",
+        "source_url_scope": "unknown",
         "local_original_integrity": "not_checked",
         "content_identity": "not_reviewed"
       },
       "documents": [],
       "evidence_level": "record_summary",
       "currentness": "unknown",
-      "priority": "P0",
+      "priority": "P1",
       "gaps": [
+        "ARCHIVE_OBSERVATION_UNAVAILABLE",
+        "ARCHIVE_URL_CHANGED_SINCE_CAPTURE",
         "CURRENTNESS_UNKNOWN",
-        "NON_HTTPS_SOURCE",
         "NO_GIT_FROZEN_ORIGINAL",
         "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
       ]
@@ -4825,34 +4832,35 @@
       "policy_review_status": "verified",
       "source_url": {
         "present": true,
-        "reference": "https://www.doe.gov.ph/",
+        "reference": "https://doe.gov.ph/programs-and-services/energy-plans",
         "protocol": "https:",
-        "scope": "homepage_like",
+        "scope": "unknown",
         "primary_document_identified": "unknown"
       },
       "document_kind": "unknown",
       "archive": {
-        "binding_mode": "policy_url_match",
-        "state": "no_raw_file",
-        "transfer_status": "source_too_broad",
-        "observed_at": "2026-10-30T04:23:44+00:00",
+        "binding_mode": "url_changed_since_capture",
+        "state": "unknown",
+        "transfer_status": "unknown",
+        "observed_at": null,
         "http_status": null,
-        "has_private_file": false,
+        "has_private_file": null,
         "reported_content_sha256": null,
         "recorded_edition": "unknown",
-        "source_url_scope": "site_homepage",
+        "source_url_scope": "unknown",
         "local_original_integrity": "not_checked",
         "content_identity": "not_reviewed"
       },
       "documents": [],
       "evidence_level": "record_summary",
       "currentness": "unknown",
-      "priority": "P0",
+      "priority": "P1",
       "gaps": [
+        "ARCHIVE_OBSERVATION_UNAVAILABLE",
+        "ARCHIVE_URL_CHANGED_SINCE_CAPTURE",
         "CURRENTNESS_UNKNOWN",
         "NO_GIT_FROZEN_ORIGINAL",
-        "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED",
-        "SOURCE_TOO_BROAD"
+        "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
       ]
     },
     {
@@ -4861,34 +4869,35 @@
       "policy_review_status": "verified",
       "source_url": {
         "present": true,
-        "reference": "https://www.doe.gov.ph",
+        "reference": "https://doe.gov.ph/programs-and-services/energy-plans",
         "protocol": "https:",
-        "scope": "homepage_like",
+        "scope": "unknown",
         "primary_document_identified": "unknown"
       },
       "document_kind": "unknown",
       "archive": {
-        "binding_mode": "policy_url_match",
-        "state": "no_raw_file",
-        "transfer_status": "source_too_broad",
-        "observed_at": "2026-10-30T04:23:44+00:00",
+        "binding_mode": "url_changed_since_capture",
+        "state": "unknown",
+        "transfer_status": "unknown",
+        "observed_at": null,
         "http_status": null,
-        "has_private_file": false,
+        "has_private_file": null,
         "reported_content_sha256": null,
         "recorded_edition": "unknown",
-        "source_url_scope": "site_homepage",
+        "source_url_scope": "unknown",
         "local_original_integrity": "not_checked",
         "content_identity": "not_reviewed"
       },
       "documents": [],
       "evidence_level": "record_summary",
       "currentness": "unknown",
-      "priority": "P0",
+      "priority": "P1",
       "gaps": [
+        "ARCHIVE_OBSERVATION_UNAVAILABLE",
+        "ARCHIVE_URL_CHANGED_SINCE_CAPTURE",
         "CURRENTNESS_UNKNOWN",
         "NO_GIT_FROZEN_ORIGINAL",
-        "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED",
-        "SOURCE_TOO_BROAD"
+        "PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED"
       ]
     },
     {
@@ -6170,8 +6179,8 @@
       "private_file_ids_redacted": true
     },
     "transfer_attempts": 52,
-    "bound_transfer_attempts": 18,
-    "quarantined_url_changed_transfer_attempts": 34,
+    "bound_transfer_attempts": 17,
+    "quarantined_url_changed_transfer_attempts": 35,
     "locally_hash_checked_unique_blobs": 5,
     "superseded_url_locally_hash_checked_unique_blobs": 23,
     "manual_candidate_policy_ids": [
@@ -6352,6 +6361,7 @@
       "ar-rigi-ccus-2024",
       "cn-hb-ets-offset",
       "co-law-2099-energy-transition",
+      "ph-doe-ccus-roadmap-2024",
       "ro-emergency-ordinance-2024",
       "ro-law-114-2013-ccs",
       "us-cifia-lpo"

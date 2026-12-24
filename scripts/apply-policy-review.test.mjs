@@ -715,3 +715,65 @@ test('policy_review_attempt preserves last_source_review, records idempotent his
 
   db.close();
 });
+
+test('http:// source URLs require source_reviewed: false and explicit documented HTTPS gap disposition', async () => {
+  const SQL = await initSqlJs();
+  const db = new SQL.Database(
+    fs.readFileSync('agent/ccus-ai-agent/db/ccus_master.sqlite')
+  );
+  const policyId = 'cn-sd-eco-plan-14fym';
+  const httpSource = {
+    url: 'http://gb.shandong.gov.cn/attach/0/2ac461c232514685a2aae7d0dca5cef0.pdf',
+    finding: 'Verified HTTP 200; HTTPS port 443 failed during check.',
+  };
+
+  assert.throws(
+    () =>
+      applyPolicyReview(db, {
+        as_of: '2026-12-23',
+        policies: [
+          {
+            id: policyId,
+            source_reviewed: true,
+            review_disposition: 'url_repair_with_documented_https_gap',
+            sources: [httpSource],
+          },
+        ],
+      }),
+    /Sources required/
+  );
+  assert.throws(
+    () =>
+      applyPolicyReview(db, {
+        as_of: '2026-12-23',
+        policies: [
+          {
+            id: policyId,
+            source_reviewed: false,
+            review_disposition: 'url_repair_only',
+            sources: [httpSource],
+          },
+        ],
+      }),
+    /Sources required/
+  );
+
+  const changes = applyPolicyReview(db, {
+    as_of: '2026-12-23',
+    policies: [
+      {
+        id: policyId,
+        source_reviewed: false,
+        review_disposition: 'url_repair_with_documented_https_gap',
+        sources: [httpSource],
+        record: { url: httpSource.url },
+      },
+    ],
+  });
+  assert.equal(changes.length, 1);
+  assert.equal(
+    db.exec('SELECT url FROM policies WHERE id=?', [policyId])[0].values[0][0],
+    httpSource.url
+  );
+  db.close();
+});

@@ -1,12 +1,12 @@
 # Policy original-source readiness
 
-Generated read-only as of 2026-10-30; SQLite SHA-256: 26b45d90f3894904e15770b679fdb55e8eaa7b00d4cd9ae548876b74b1428eb8.
+Generated read-only as of 2026-10-30; SQLite SHA-256: a27b97452b5de5abcfa17c342ea22fc7a1a8bd14136ed35eeb84ca457eca2316.
 No network verification or factual review date update was performed.
 
 - policy_records: 130
 - url_present: 130
-- archive_rows_bound_to_current_inventory: 67
-- archive_rows_quarantined_url_changed: 63
+- archive_rows_bound_to_current_inventory: 64
+- archive_rows_quarantined_url_changed: 66
 - observed_private_raw_candidates: 32
 - observed_private_homepage_only: 0
 - git_document_identities_recorded: 12
@@ -23,7 +23,7 @@ Private transfer observations are not verified document identities. Zero accepte
 
 Cumulative reconciliation adds 5 current-URL-aligned policy candidates from 5 locally hash-checked manual blobs. Supporting/rejected materials are excluded from policy coverage. Current Drive presence and legal identity were not rechecked. The table and triage below retain the current-URL-bound baseline observations; cumulative policy-ID lists are in the JSON report.
 
-URL-change quarantine excludes 63 policies whose canonical URL changed since the 2026-10-30 capture (`ARCHIVE_URL_CHANGED_SINCE_CAPTURE`), including 18 superseded prior-URL candidates (au-wa-petroleum-amendment-2024, br-anp-ccs-resolution, ca-ccus-itc, ca-sk-ccs-directives, ca-sk-spii, california-lcfs, cn-ccer, cn-miit-industrial-plan-2022, cn-ordos-pilot-2024, eu-innovation-fund, fr-ccus-strategy-2024, my-netr-ccus-2023, no-storage-framework, ru-climate-doctrine-2023, tr-climate-law-2025, uk-energy-act-2023, vn-decree-119-2025, za-climate-change-act-2024).
+URL-change quarantine excludes 66 policies whose canonical URL changed since the 2026-10-30 capture (`ARCHIVE_URL_CHANGED_SINCE_CAPTURE`), including 18 superseded prior-URL candidates (au-wa-petroleum-amendment-2024, br-anp-ccs-resolution, ca-ccus-itc, ca-sk-ccs-directives, ca-sk-spii, california-lcfs, cn-ccer, cn-miit-industrial-plan-2022, cn-ordos-pilot-2024, eu-innovation-fund, fr-ccus-strategy-2024, my-netr-ccus-2023, no-storage-framework, ru-climate-doctrine-2023, tr-climate-law-2025, uk-energy-act-2023, vn-decree-119-2025, za-climate-change-act-2024).
 
 | Policy ID                                        | Record review | Private archive observation | Priority | Evidence gaps                                                                                                                                             |
 | ------------------------------------------------ | ------------- | --------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -62,7 +62,7 @@ URL-change quarantine excludes 63 policies whose canonical URL changed since the
 | cn-national-standards                            | verified      | unknown                     | P1       | ARCHIVE_OBSERVATION_UNAVAILABLE, ARCHIVE_URL_CHANGED_SINCE_CAPTURE, CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED |
 | cn-ordos-pilot-2024                              | draft         | unknown                     | P1       | ARCHIVE_OBSERVATION_UNAVAILABLE, ARCHIVE_URL_CHANGED_SINCE_CAPTURE, CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED |
 | cn-pboc-cerf                                     | verified      | raw_candidate_archived      | P2       | CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED                                                                     |
-| cn-sd-eco-plan-14fym                             | verified      | no_raw_file                 | P0       | CURRENTNESS_UNKNOWN, NON_HTTPS_SOURCE, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED                                                   |
+| cn-sd-eco-plan-14fym                             | verified      | unknown                     | P1       | ARCHIVE_OBSERVATION_UNAVAILABLE, ARCHIVE_URL_CHANGED_SINCE_CAPTURE, CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED |
 | cn-standards-2024                                | verified      | raw_candidate_archived      | P2       | CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED                                                                     |
 | cn-zero-carbon-parks                             | verified      | raw_candidate_archived      | P2       | CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED                                                                     |
 | co-ccus-regulatory-decree-2025                   | verified      | unknown                     | P1       | ARCHIVE_OBSERVATION_UNAVAILABLE, ARCHIVE_URL_CHANGED_SINCE_CAPTURE, CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED |
@@ -122,8 +122,8 @@ URL-change quarantine excludes 63 policies whose canonical URL changed since the
 | no-tax-deduction-ccs                             | verified      | no_raw_file                 | P1       | CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED                                                                     |
 | norway-longship                                  | verified      | no_raw_file                 | P1       | ACCESS_BLOCKED, CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED                                                     |
 | om-ccus-roadmap-2024                             | verified      | unknown                     | P1       | ARCHIVE_OBSERVATION_UNAVAILABLE, ARCHIVE_URL_CHANGED_SINCE_CAPTURE, CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED |
-| ph-ccus-policy-framework-2025                    | verified      | no_raw_file                 | P0       | CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED, SOURCE_TOO_BROAD                                                   |
-| ph-doe-ccus-roadmap-2024                         | verified      | no_raw_file                 | P0       | CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED, SOURCE_TOO_BROAD                                                   |
+| ph-ccus-policy-framework-2025                    | verified      | unknown                     | P1       | ARCHIVE_OBSERVATION_UNAVAILABLE, ARCHIVE_URL_CHANGED_SINCE_CAPTURE, CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED |
+| ph-doe-ccus-roadmap-2024                         | verified      | unknown                     | P1       | ARCHIVE_OBSERVATION_UNAVAILABLE, ARCHIVE_URL_CHANGED_SINCE_CAPTURE, CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED |
 | pl-mining-law-ccs-2024                           | verified      | raw_candidate_archived      | P2       | CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED                                                                     |
 | puro-earth                                       | verified      | no_raw_file                 | P1       | CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED                                                                     |
 | qa-national-climate-strategy-2024                | verified      | unknown                     | P1       | ARCHIVE_OBSERVATION_UNAVAILABLE, ARCHIVE_URL_CHANGED_SINCE_CAPTURE, CURRENTNESS_UNKNOWN, NO_GIT_FROZEN_ORIGINAL, PRIMARY_INSTRUMENT_IDENTITY_NOT_REVIEWED |
