@@ -1,13 +1,13 @@
 # CCUS Policy Hub — Active Roadmap
 
-> Last reviewed: 2026-12-23. This is the single active task queue for the 90-day `v1.2 Research Release` cycle.
+> Last reviewed: 2026-12-25. This is the single active task queue for the 90-day `v1.2 Research Release` cycle.
 > Product scope, non-goals, and stop rules: [PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md).
 > Planning rationale: [2026-12-21 product maturity assessment (中文)](2026-12-21-product-assessment.md). Historical estimates and proposed targets are superseded by this roadmap.
 > Live counts, localization parity, and dataset metadata: `src/data/quality_metrics.generated.json`, `public/data/dataset-versions.json`, and [policy-source-readiness.md](policy-source-readiness.md) (do not hand-maintain dynamic counts here).
 
 ## 1. Current Baseline & 90-Day Objective
 
-- **Published mainline pointer (`origin/main`):** `ab643b6f` (`feat(map): upgrade facility map to MapLibre GL JS with storymapping and list sync`), succeeding `6fd5c76f` and `e28f1259` (#144). **Local unpushed Phase 1 commits (`main` ahead of `origin/main`):** Batch 3 evidence signoff, verification freshness distributions and tiered metadata, UI regression and 45Q evidence projection fixes, Batch 7 P0 URL repair/disposition application, and doc/formatting reconciliation (not yet pushed to Pages). Historical merged PRs (#102–#144) are recorded in Git history and `CHANGELOG.md`; closed unmerged experiments (#101, #107, #112, #115, #116) remain retired; fullscreen 3D globe exploration is parked on branch `exp/facility-globe` outside this cycle.
+- **Published mainline pointer (`origin/main`):** `ab643b6f` (`feat(map): upgrade facility map to MapLibre GL JS with storymapping and list sync`), succeeding `6fd5c76f` and `e28f1259` (#144). **Local unpushed `main` commits (not yet pushed to Pages):** Phase 1 convergence (`00a73dbb`–`522325ac`, incl. Batch 3 signoff, verification freshness distributions, UI/45Q fixes, and **P0** Batch 7 URL repairs `821badde`); **P1** Focus Set tiering manifest and deterministic time semantics (`9538e981`); **P3** `policies.json` release fingerprinting, strict policy schema, and `verify-live` (`e7c03eaa`); **P2** nullable `relation_subtype` (`810a168a`) plus Project Passport contract, Wave 1 honest drafts (`302`, `295`, `458`), and detail UI (`1acfd029`); and consistency-audit CI-parity fix (`e1c67deb`). Historical merged PRs (#102–#144) are recorded in Git history and `CHANGELOG.md`; closed unmerged experiments (#101, #107, #112, #115, #116) remain retired; fullscreen 3D globe exploration is parked on branch `exp/facility-globe` outside this cycle.
 - **Core posture:** CCUS Policy Hub is a bilingual evidence-grounded research and data platform backed by SQLite SSOT (`agent/ccus-ai-agent/db/ccus_master.sqlite`) and deterministic static publication. It **does not build or evaluate a professional Q&A Agent**.
 - **North Star metric:** **Verifiable Focus-Set Project Context Coverage** — the share of predefined Focus Set projects that simultaneously expose stable identity, country governance context, typed policy links, traceable sources, verification timestamps, and explicit uncertainty (`unknown` / `not_available` / `conflict`).
 - **90-Day target (`v1.2 Research Release`):** Keep the proven static + SQLite architecture intact while shipping (1) a **transparent freshness and tiered-curation model** and (2) **6–8 flagship Project Passports** with direct policy evidence and timelines, validated by real external Agent data-consumption tasks.
@@ -30,8 +30,8 @@ To keep long-term solo maintenance sustainable and eliminate misleading freshnes
    - **Comparison state (`src/components/LanguagePicker.astro`):** Preserve `?countries=norway,denmark,iceland` across EN/ZH language switches on `/compare/`.
    - **45Q evidence display:** Surface the reviewed 2024 frozen edition and `26 USC 45Q(d)` anchor on the IRA policy page, surface the 2025 OBBBA entry (`us-obbba-45q-2025`, human-reviewed/verified as of 2026-12-21 in Batch 3; `external_archive` edition `PLAW-119-21`), and show explicit evidence gaps when no frozen source exists—keeping record review, anchor review, and source currentness visually distinct.
 2. **Original-source backlog closure ([#106](https://github.com/liuh886/ccus-policy-hub/issues/106))**
-   - Resolve the remaining 3 P0 policy URL gaps in [policy-source-readiness.md](policy-source-readiness.md) (`cn-sd-eco-plan-14fym`, `ph-ccus-policy-framework-2025`, `ph-doe-ccus-roadmap-2024`) with verified official URLs or documented gap dispositions.
-   - Complete human signoff for the 4 Batch 3 draft evidence packets in [source-evidence-review-sheet-batch3.md](source-evidence-review-sheet-batch3.md), starting with the `external_archive` pioneer `us-obbba-45q-2025`; keep unsigned packets in draft with explicit reasons.
+   - Resolve the remaining 3 P0 policy URL gaps in [policy-source-readiness.md](policy-source-readiness.md) (`cn-sd-eco-plan-14fym`, `ph-ccus-policy-framework-2025`, `ph-doe-ccus-roadmap-2024`) with verified official URLs or documented gap dispositions _(applied locally in `821badde`; `cn-sd-eco-plan-14fym` description cleanup pending)_.
+   - Complete human signoff for the 4 Batch 3 draft evidence packets in [source-evidence-review-sheet-batch3.md](source-evidence-review-sheet-batch3.md), starting with the `external_archive` pioneer `us-obbba-45q-2025`; keep unsigned packets in draft with explicit reasons _(signed off locally in `16b272ce`)_.
    - Re-run deterministic projection and verify all 130 policy IDs remain accounted for in the readiness report.
 3. **Minimal freshness & time-semantics upgrade**
    - Replace the single max-date `data_as_of` signal with distinct `published_at`, `last_verified_at`, and `next_review_due` fields (reserving `valid_from` / `valid_to` where applicable).
@@ -78,3 +78,45 @@ To keep long-term solo maintenance sustainable and eliminate misleading freshnes
 - Justify any new table, script, or dependency against a concrete consumer or maintenance need.
 
 See [PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) for full ownership, exclusion, and stop criteria.
+
+## 6. Long-Term Research Track (Post-v1.2): Computational Policy Observatory
+
+> This post-`v1.2` research track mirrors §11 of the project PRD. It does **not** expand `v1.2 Research Release` scope or alter the stop list in §4.
+
+- **Strategic shift:** Evolve the governance-comparison module from a descriptive matrix into an explanatory **Computational Policy Observatory**—not another global CCS policy leaderboard—explaining why jurisdictions diverge, how instruments interact, and why projects advance or stall.
+- **Core research question:** _"How do different configurations of policy instruments and institutional arrangements shape the deployment pathways of carbon capture, utilization and storage across jurisdictions?"_
+
+### Hypotheses & Falsification Conditions
+
+- **H1 (Policy-mix coherence > single-instrument peak intensity):** Instrument-mix coherence and core institutional completeness explain deployment outcomes better than any single instrument's headline generosity.
+  - _Falsification:_ After controlling for geology, legacy EOR, and industrial structure, jurisdictions relying on a single high-intensity instrument still systematically outperform lower-peak but coherent, institutionally complete mixes.
+- **H2 (Equifinality / multiple viable pathways):** Distinct political economies achieve viable CCS deployment through multiple pathways rather than one optimal model.
+  - _Falsification:_ Nearly all successful deployments converge at high coverage and consistency onto a single policy-configuration archetype instead of multiple institutional paths.
+- **H3 (Credibility & risk allocation > nominal incentive strength):** Policy credibility and risk-allocation mechanisms predict Announced → FID conversion better than nominal subsidy/credit rates.
+  - _Falsification:_ In time-varying competing-risks event-history models (FID vs Cancelled/Suspended vs censored), nominal incentive intensity (`$/tCO₂`) consistently outperforms credibility (statutory commitment, durability, fiscal rigidity) and risk allocation (permitting certainty, long-term liability transfer).
+
+### Methodological Pipeline
+
+```text
+Policy Mix + IAD
+  → OECD CAPMF + IG-lite
+  → Gower Distance + Clustering
+  → Network Analysis + fsQCA (k ≤ 4–5)
+  → Survival Analysis + Hierarchical Bayesian
+```
+
+### Data-Readiness Gates
+
+- **No subjective scores in models:** Do not feed editorial 0–100 `policy_analysis` scores (ceiling-compressed, e.g., `strategic` mean `87.2`) into fsQCA or Bayesian models.
+- **Polycentric jurisdiction units:** Split federal/subnational units (e.g., US federal + LA/TX/CA/WY/ND; Canada federal + AB/SK). Baseline (2026-12-25): `65` country profiles, `26` with `≥ 2` policies, `35` with `≥ 1` Operational / Under construction / FID record.
+- **Event-history queue before H3:** Build `100–200` verified commercial-scale project event histories including Cancelled/Suspended cases before running survival modeling (baseline: `1,110` facilities, `272` non-null `fid`, `877` `Planned` right-censored, `77` `Cancelled`, mostly year-granularity).
+- **fsQCA dimensionality cap:** With `N ≈ 15–25` active jurisdictions, cap truth tables at `k ≤ 4–5` conditions and pair every run with sensitivity checks, negative-case analysis, and Project Passport process tracing.
+- **Offline statistical runtime:** Run all modeling offline consuming SHA-256 locked public JSON via `manifest.json`; do not introduce a live analytics backend into the static site.
+
+### Staged Phases (`O0`–`O4`)
+
+- **O0 (Codebook & preregistration):** Policy Mix + IAD codebook, IG-lite (ADICO) template, confounder table, and preregistered falsification thresholds.
+- **O1 (`v1.3`):** CAPMF-CCUS + IG-lite anchor-backed coding for the `20` Focus Set policies and `15–25` jurisdictions (incl. key states/provinces) with inter-coder checks.
+- **O2 (`v1.3–v1.4`):** Gower distance + bootstrap-validated clustering + two-mode policy-instrument network; exploratory archetypes with uncertainty labels on `/compare/`.
+- **O3 (`v1.4`):** fsQCA mechanism tests for H1/H2 with published truth tables, calibration anchors, replication code, and Project Passport process tracing.
+- **O4 (`v1.5`):** Time-varying survival analysis + quarterly hierarchical Bayesian posterior updates testing H3, archived to Zenodo DOI.
