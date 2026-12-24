@@ -1,0 +1,325 @@
+{
+  "schema_version": "1.0.0",
+  "facility_id": "458",
+  "value_chain": {
+    "demand_source": {
+      "value": {
+        "en": "Blue ammonia / fertilizer production at CF Industries' Donaldsonville complex (LA).",
+        "zh": "CF Industries Donaldsonville（路易斯安那州）蓝氨/化肥综合基地。"
+      },
+      "state": "unverified",
+      "source_ref": "cf-2025-07-14"
+    },
+    "power_or_feedstock": {
+      "value": {
+        "en": "Natural gas reforming feedstock supplying Donaldsonville ammonia synthesis.",
+        "zh": "为 Donaldsonville 氨合成提供原料的天然气重整工艺。"
+      },
+      "state": "unverified",
+      "source_ref": "cf-2025-07-14"
+    },
+    "capture": {
+      "value": {
+        "en": "2.0 Mtpa CO2 dehydration and compression unit at the Donaldsonville complex.",
+        "zh": "Donaldsonville 基地 2.0 Mtpa 二氧化碳脱水与压缩装置。"
+      },
+      "state": "unverified",
+      "source_ref": "cf-2025-07-14"
+    },
+    "transport": {
+      "value": {
+        "en": "EnLink Midstream listed in DB/IEA partners and 2022 press release, but absent from FY2025 Form 10-K — current transport operator requires verification.",
+        "zh": "EnLink Midstream 出现在数据库/IEA 合作方及 2022 年新闻稿中，但未见于 FY2025 10-K 年报——需人工核验当前运输运营方。"
+      },
+      "state": "conflict",
+      "source_ref": "cf-fy2025-10k"
+    },
+    "storage_or_use": {
+      "value": {
+        "en": "Interim EOR sequestration via ExxonMobil pending Rose CCS (TX) TX RRC permit authorization (EPA final Class VI permits issued Oct 2025).",
+        "zh": "目前经由 ExxonMobil 进行过渡性 EOR 封存，待 Rose CCS（得克萨斯州）取得 TX RRC 最终许可（EPA 已于 2025 年 10 月签发 Class VI 最终许可）。"
+      },
+      "state": "unverified",
+      "source_ref": "cf-fy2025-10k"
+    },
+    "cross_border": {
+      "value": null,
+      "state": "not_applicable",
+      "source_ref": null
+    }
+  },
+  "unverified_direct_candidates": [
+    {
+      "policy_id": "us-45q-ira",
+      "proposed_relation_subtype": "disclosed_use",
+      "alternative_relation_subtype": null,
+      "action": "propose_new_evidence",
+      "rationale": {
+        "en": "CF Industries FY2025 Form 10-K (signed 2026-02-25) discloses ~$42 million of Section 45Q Tax Credits earned in 2025, alongside the 2025-07-14 Donaldsonville start-up release. Pending human signoff before writing to SQLite.",
+        "zh": "CF Industries FY2025 Form 10-K（2026-02-25 签署）披露 2025 年获得约 4,200 万美元第 45Q 条税收抵免，并有 2025-07-14 投运公告佐证。待人工签核后方可写入 SQLite。"
+      },
+      "source_ref": "cf-fy2025-10k",
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    }
+  ],
+  "timeline": [
+    {
+      "stage": "announced",
+      "label": {
+        "en": "General CCS strategy announced",
+        "zh": "披露总体 CCS 战略"
+      },
+      "date": "2020-10",
+      "date_precision": "month",
+      "summary": {
+        "en": "General corporate CCS strategy announced (note: the Oct 2020 Donaldsonville project announcement itself was green ammonia, distinct from blue ammonia CCS).",
+        "zh": "公司披露总体 CCS 战略（注：2020 年 10 月 Donaldsonville 具体项目公告为绿氨，与蓝氨 CCS 有别）。"
+      },
+      "source_ref": "cf-2020-annual-report",
+      "locator": "CF Industries 2020 Annual Report",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "fid",
+      "label": {
+        "en": "Board FID",
+        "zh": "董事会最终投资决策 (FID)"
+      },
+      "date": "2021-Q4",
+      "date_precision": "quarter",
+      "summary": {
+        "en": "Board final investment decision for Donaldsonville CO2 dehydration and compression.",
+        "zh": "董事会批准 Donaldsonville 二氧化碳脱水与压缩项目投资决策。"
+      },
+      "source_ref": "led-2022-08-05",
+      "locator": "Background / DB baseline 2021",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "other",
+      "label": {
+        "en": "LED $198.5M investment announcement",
+        "zh": "路易斯安那州 LED 公告 1.985 亿美元投资"
+      },
+      "date": "2022-08-05",
+      "date_precision": "day",
+      "summary": {
+        "en": "Louisiana Economic Development announced CF Industries' $198.5 million blue ammonia plan at Donaldsonville.",
+        "zh": "路易斯安那州经济发展局公告 CF Industries 在 Donaldsonville 投资 1.985 亿美元建设蓝氨项目。"
+      },
+      "source_ref": "led-2022-08-05",
+      "locator": "LED press release (2022-08-05)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "offtake_agreement",
+      "label": {
+        "en": "ExxonMobil offtake agreement",
+        "zh": "签署 ExxonMobil 承购/封存协议"
+      },
+      "date": "2022-10-12",
+      "date_precision": "day",
+      "summary": {
+        "en": "CF Industries, ExxonMobil, and EnLink Midstream announced CO2 capture, transport, and storage collaboration.",
+        "zh": "CF Industries、ExxonMobil 与 EnLink Midstream 宣布二氧化碳捕集、运输与封存合作协议。"
+      },
+      "source_ref": "cf-2022-10-12",
+      "locator": "CF Industries press release (2022-10-12)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "construction_started",
+      "label": {
+        "en": "Construction started",
+        "zh": "正式开工"
+      },
+      "date": null,
+      "date_precision": "unknown",
+      "summary": {
+        "en": "Exact construction start date pending direct primary-source fetch.",
+        "zh": "确切开工日期待直接抓取一手公告核验。"
+      },
+      "source_ref": null,
+      "locator": null,
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "operation",
+      "label": {
+        "en": "Start-up & interim EOR sequestration",
+        "zh": "投运并启动过渡性 EOR 封存"
+      },
+      "date": "2025-07-14",
+      "date_precision": "day",
+      "summary": {
+        "en": "Dehydration and compression unit started up with interim EOR sequestration via ExxonMobil.",
+        "zh": "脱水与压缩装置投运，经由 ExxonMobil 开始过渡性 EOR 封存。"
+      },
+      "source_ref": "cf-2025-07-14",
+      "locator": "CF Industries press release (2025-07-14)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "permitted",
+      "label": {
+        "en": "Rose CCS (TX) EPA final Class VI permits",
+        "zh": "Rose CCS（得克萨斯）获 EPA Class VI 最终许可"
+      },
+      "date": "2025-10",
+      "date_precision": "month",
+      "summary": {
+        "en": "EPA issued final Class VI permits for Rose CCS (TX); Texas Railroad Commission (TX RRC) permit authorization remains pending.",
+        "zh": "EPA 签发 Rose CCS（得克萨斯）Class VI 最终许可；得克萨斯州铁路委员会（TX RRC）许可仍待批复。"
+      },
+      "source_ref": "cf-fy2025-10k",
+      "locator": "CF Industries FY2025 Form 10-K",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    }
+  ],
+  "sources": [
+    {
+      "id": "cf-fy2025-10k",
+      "url": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm",
+      "tier": "official",
+      "publisher": "U.S. SEC / CF Industries",
+      "title": "CF Industries Holdings, Inc. FY2025 Form 10-K",
+      "published_at": "2026-02-25",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": "FY2025 Form 10-K (signed 2026-02-25), ~$42M Section 45Q Tax Credits earned in 2025"
+    },
+    {
+      "id": "cf-2025-07-14",
+      "url": "https://www.cfindustries.com/newsroom/2025/donaldsonvilleccs",
+      "tier": "press_release",
+      "publisher": "CF Industries",
+      "title": "CF Industries Announces Start-up of Donaldsonville Complex CO2 Dehydration and Compression Unit",
+      "published_at": "2025-07-14",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": null
+    },
+    {
+      "id": "cf-2022-10-12",
+      "url": "https://www.cfindustries.com/newsroom/2022/donaldsonville-carbon-capture",
+      "tier": "press_release",
+      "publisher": "CF Industries",
+      "title": "Landmark Emissions-Reduction Project in Louisiana Announced",
+      "published_at": "2022-10-12",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": null
+    },
+    {
+      "id": "led-2022-08-05",
+      "url": "https://www.opportunitylouisiana.gov/news/cf-industries-announces-198-5-million-plan-to-produce-blue-ammonia-at-donaldsonville-complex",
+      "tier": "official",
+      "publisher": "Louisiana Economic Development",
+      "title": "CF Industries Announces $198.5 Million Plan to Produce Blue Ammonia at Donaldsonville Complex",
+      "published_at": "2022-08-05",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": null
+    },
+    {
+      "id": "cf-2020-annual-report",
+      "url": "https://www.cfindustries.com/globalassets/cf-industries/media/documents/2020-downloads/cf-industries-2020-annual-report.pdf",
+      "tier": "reference",
+      "publisher": "CF Industries",
+      "title": "CF Industries 2020 Annual Report",
+      "published_at": "2021",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": "CCS strategy disclosure"
+    }
+  ],
+  "missing_fields": [
+    {
+      "field": "timeline.construction_started",
+      "state": "unknown",
+      "reason": {
+        "en": "Exact construction start date has not yet been verified via direct primary source fetch.",
+        "zh": "确切开工日期尚未通过一手来源直接核验。"
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "transport_operator",
+      "summary": {
+        "en": "EnLink Midstream is listed in DB/IEA partners and the 2022 press release, but is absent from CF Industries' FY2025 Form 10-K. Verify current transport operator.",
+        "zh": "EnLink Midstream 列于数据库/IEA 合作方及 2022 年公告中，但未出现在 FY2025 10-K 年报中，需核验当前运输运营方。"
+      },
+      "sources": ["cf-2022-10-12", "cf-fy2025-10k"]
+    },
+    {
+      "topic": "storage_pathway_interim_vs_target",
+      "summary": {
+        "en": "Interim sequestration is EOR via ExxonMobil pending TX RRC authorization for dedicated storage at Rose CCS (TX).",
+        "zh": "当前过渡封存方式为经 ExxonMobil 的 EOR，正等待 Rose CCS（得克萨斯）取得 TX RRC 最终许可。"
+      },
+      "sources": ["cf-2025-07-14", "cf-fy2025-10k"]
+    }
+  ],
+  "unverified_notes": [
+    {
+      "ref": "policy-note:us-obbba-45q-2025",
+      "summary": {
+        "en": "us-obbba-45q-2025 appears only as a general statutory risk-factor reference pending human decision on whether to link.",
+        "zh": "us-obbba-45q-2025 仅作为一般法规风险因素参考记录，是否建立直接关联待人工决定。"
+      }
+    },
+    {
+      "ref": "announcement:2020-green-vs-blue",
+      "summary": {
+        "en": "Oct 2020 Donaldsonville announcement covered green ammonia, whereas general corporate CCS strategy began in 2020-10.",
+        "zh": "2020 年 10 月 Donaldsonville 公告内容为绿氨，总体 CCS 战略于同期启动。"
+      }
+    }
+  ],
+  "known_limitations": [
+    {
+      "en": "Database coordinates (31.2448, -92.145) represent the Louisiana state centroid (precision: state), not the Donaldsonville plant site.",
+      "zh": "数据库坐标（31.2448, -92.145）为路易斯安那州质心（精度：state），并非 Donaldsonville 工厂精确位置。"
+    },
+    {
+      "en": "Interim storage is EOR via ExxonMobil pending Rose CCS (TX) TX RRC permit authorization.",
+      "zh": "当前过渡性封存为经由 ExxonMobil 的 EOR，待 Rose CCS（得克萨斯州）取得 TX RRC 许可。"
+    },
+    {
+      "en": "EnLink Midstream is absent from FY2025 Form 10-K — verify current transport operator.",
+      "zh": "EnLink Midstream 未见于 FY2025 Form 10-K 年报——需核验当前运输运营方。"
+    },
+    {
+      "en": "us-obbba-45q-2025 is referenced only as a general risk factor pending human decision whether to create a direct link.",
+      "zh": "us-obbba-45q-2025 仅作为一般风险因素参考，是否建链待人工裁决。"
+    },
+    {
+      "en": "direct_evidence[] is intentionally empty until human signoff promotes candidate links (us-45q-ira) into SQLite.",
+      "zh": "在人工签核将候选关联（us-45q-ira）写入 SQLite 之前，direct_evidence[] 保持为空。"
+    }
+  ]
+}

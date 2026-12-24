@@ -29,6 +29,10 @@ import {
 } from './lib/sqlite-query.mjs';
 import { catalogFiles, publishCatalog } from './lib/source-catalog.mjs';
 import { summaryFiles, publishSummaryFiles } from './lib/public-summary.mjs';
+import {
+  passportFiles,
+  publishPassportFiles,
+} from './generate-project-passports.mjs';
 import { sha256 } from './lib/crypto-utils.mjs';
 import {
   loadFocusSet,
@@ -459,6 +463,21 @@ async function generatePublicData({
     const summaryIndex = JSON.parse(summaryOutputs.get('index.json'));
     console.log(`  summary/index.json: ${summaryIndex.count} slices`);
 
+    console.log('Generating Project Passports...');
+    const passportOutputs = passportFiles(db, {
+      focusSet,
+      dataAsOf,
+      sourceDbSha256,
+    });
+    publishPassportFiles(
+      passportOutputs,
+      path.join(PUBLIC_DATA_DIR, 'passports')
+    );
+    const passportIndex = JSON.parse(passportOutputs.get('index.json'));
+    console.log(
+      `  passports/index.json: ${passportIndex.project_count} projects (${passportIndex.count} bilingual files)`
+    );
+
     // --- Generate manifest.json ---
     console.log('Generating manifest.json...');
     const manifest = {
@@ -481,6 +500,13 @@ async function generatePublicData({
           sha256: sha256(summaryOutputs.get('index.json')),
           description:
             'Compact pre-aggregated slices for AI agents: global facility distribution, policy index, and country briefs',
+        },
+        passports: {
+          file: `${BASE_URL}/data/passports/index.json`,
+          count: passportIndex.count,
+          sha256: sha256(passportOutputs.get('index.json')),
+          description:
+            'Evidence-bounded bilingual Project Passports for Focus Set facilities (strictly separates verified direct evidence, unverified candidates, and geographic context)',
         },
         discovery_catalog: {
           file: `${BASE_URL}/data/discovery/catalog.json`,
@@ -540,6 +566,7 @@ async function generatePublicData({
       },
       schemas: {
         summary: `${BASE_URL}/data/schemas/summary-index.schema.json`,
+        'project-passport': `${BASE_URL}/data/schemas/project-passport.schema.json`,
         'facilities-distribution': `${BASE_URL}/data/schemas/facilities-distribution.schema.json`,
         'policies-index': `${BASE_URL}/data/schemas/policies-index.schema.json`,
         'countries-brief': `${BASE_URL}/data/schemas/countries-brief.schema.json`,

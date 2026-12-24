@@ -8,6 +8,7 @@ import {
   consumeAgentData,
   consumeSummaryData,
   validatePolicies,
+  validatePassports,
   CORPUS_MAX_BYTES,
   httpReader,
   publicClient,
@@ -45,6 +46,9 @@ const releaseResourcePaths = () => [
         'schemas/policies-index.schema.json',
         'schemas/countries-brief.schema.json',
       ]
+    : []),
+  ...(JSON.parse(diskManifest).datasets.passports
+    ? ['passports/index.json', 'schemas/project-passport.schema.json']
     : []),
 ];
 const defaultResources = () =>
@@ -159,6 +163,12 @@ test('HTTP consumer validates all registered public contexts under a Pages base 
     assert.deepEqual(await validatePolicies(url, read), {
       policy_records: result.policy_records,
     });
+    assert.deepEqual(await validatePassports(url, read), {
+      passport_records: 6,
+      passport_projects: 3,
+    });
+    assert.equal(result.passport_records, 6);
+    assert.equal(result.passport_projects, 3);
     const summaryResult = await consumeSummaryData(url, read);
     assert.equal(summaryResult.summary_slices, 3);
     assert.ok(summaryResult.slices['facilities-distribution'].bytes > 0);

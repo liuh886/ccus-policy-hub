@@ -1,0 +1,373 @@
+{
+  "schema_version": "1.0.0",
+  "facility_id": "302",
+  "value_chain": {
+    "demand_source": {
+      "value": null,
+      "state": "not_applicable",
+      "source_ref": null
+    },
+    "power_or_feedstock": {
+      "value": {
+        "en": "Municipal waste-to-energy incineration at Klemetsrud, Oslo (heat and power).",
+        "zh": "奥斯陆 Klemetsrud 市政垃圾焚烧热电联产设施。"
+      },
+      "state": "unverified",
+      "source_ref": "gassnova-longship-2020"
+    },
+    "capture": {
+      "value": {
+        "en": "0.35 Mtpa CO2 capture plant at Hafslund Oslo Celsio's Klemetsrud facility.",
+        "zh": "Hafslund Oslo Celsio Klemetsrud 设施 0.35 Mtpa 二氧化碳捕集装置。"
+      },
+      "state": "unverified",
+      "source_ref": "hafslund-2025-01-27"
+    },
+    "transport": {
+      "value": {
+        "en": "CO2 transport from Klemetsrud to Oslo Havn (Port of Oslo) for shipment to Northern Lights.",
+        "zh": "捕集二氧化碳经运输至奥斯陆港（Oslo Havn）并装船运往 Northern Lights。"
+      },
+      "state": "unverified",
+      "source_ref": "hafslund-2025-01-27"
+    },
+    "storage_or_use": {
+      "value": {
+        "en": "Dedicated offshore geological storage via the Northern Lights hub (Norway).",
+        "zh": "通过挪威 Northern Lights 枢纽进行海上永久地质封存。"
+      },
+      "state": "unverified",
+      "source_ref": "gassnova-longship-2020"
+    },
+    "cross_border": {
+      "value": null,
+      "state": "not_applicable",
+      "source_ref": null
+    }
+  },
+  "unverified_direct_candidates": [
+    {
+      "policy_id": "norway-longship",
+      "proposed_relation_subtype": "funded_awarded",
+      "alternative_relation_subtype": "contracted",
+      "action": "propose_source_upgrade",
+      "rationale": {
+        "en": "SQLite already holds a verified norway-longship evidence link (relation_subtype: null) citing Gassnova's Nov 2020 PDF. Propose upgrading source_url to Hafslund's 2025-01-27 release confirming the signed state-support agreement and restart, with subtype funded_awarded (alt: contracted). No direct no-storage-framework or EU Innovation Fund award applies to facility 302.",
+        "zh": "SQLite 已有已核验的 norway-longship 直接证据关联（relation_subtype 为 null，引用 Gassnova 2020年11月报告）。建议将来源升级为 Hafslund 2025-01-27 官方公告（确认签署国家支持协议与重启），并提议子类型 funded_awarded（备选：contracted）。设施 302 无直接 no-storage-framework 许可或 EU Innovation Fund 授标。"
+      },
+      "source_ref": "hafslund-2025-01-27",
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    }
+  ],
+  "timeline": [
+    {
+      "stage": "announced",
+      "label": {
+        "en": "Feasibility study / announcement",
+        "zh": "可行性研究/首次披露"
+      },
+      "date": "2016",
+      "date_precision": "year",
+      "summary": {
+        "en": "Baseline DB announcement year reflecting Klemetsrud feasibility work.",
+        "zh": "数据库基线首次公开年份（对应 Klemetsrud 前期可行性研究）。"
+      },
+      "source_ref": "gassnova-longship-2020",
+      "locator": "Gassnova Developing Longship PDF (Nov 2020)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "feed",
+      "label": {
+        "en": "Longship FEED studies",
+        "zh": "Longship FEED 前端工程设计"
+      },
+      "date": "2017–2020",
+      "date_precision": "year",
+      "summary": {
+        "en": "Front-end engineering and design studies under Norway's Longship full-scale CCS programme.",
+        "zh": "挪威 Longship 全链条示范框架下的前端工程与设计研究。"
+      },
+      "source_ref": "gassnova-longship-2020",
+      "locator": "Gassnova Developing Longship PDF (Nov 2020)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "announced",
+      "label": {
+        "en": "Longship White Paper",
+        "zh": "Longship 政府白皮书"
+      },
+      "date": "2020-09-21",
+      "date_precision": "day",
+      "summary": {
+        "en": "Norwegian Government submitted Meld. St. 33 (2019–2020) proposing Longship funding.",
+        "zh": "挪威政府提交 Meld. St. 33 (2019–2020) 白皮书，提出 Longship 资助方案。"
+      },
+      "source_ref": "regjeringen-longship-wp",
+      "locator": "Meld. St. 33 (2019–2020)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "state_guarantee",
+      "label": {
+        "en": "State budget guarantee proposal",
+        "zh": "国家预算担保提案"
+      },
+      "date": "2022-05-13",
+      "date_precision": "day",
+      "summary": {
+        "en": "Revised state budget proposed guaranteeing carbon capture at Klemetsrud.",
+        "zh": "修订后国家预算案提出为 Klemetsrud 碳捕集项目提供政府担保。"
+      },
+      "source_ref": "gassnova-2022-05-13",
+      "locator": "Gassnova news release (2022-05-13)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "fid",
+      "label": {
+        "en": "Initial FID",
+        "zh": "首次最终投资决策 (FID)"
+      },
+      "date": "2022-06-28",
+      "date_precision": "day",
+      "summary": {
+        "en": "Initial investment decision preceding the subsequent cost-overrun pause.",
+        "zh": "后续成本超支暂停前的首次投资决策。"
+      },
+      "source_ref": "businesswire-2022-07-03",
+      "locator": "Technip Energies EPC release (July 2022)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "suspended",
+      "label": {
+        "en": "Project placed on hold",
+        "zh": "项目暂停"
+      },
+      "date": "2023-04-26",
+      "date_precision": "day",
+      "summary": {
+        "en": "Celsio placed the Klemetsrud CCS project on hold pending cost reduction.",
+        "zh": "Celsio 因成本上升暂停 Klemetsrud 碳捕集项目以重新控本。"
+      },
+      "source_ref": "gassnova-2023-04-26",
+      "locator": "Gassnova news release (2023-04-26)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "aid_approval",
+      "label": {
+        "en": "Storting adjusted aid approval",
+        "zh": "议会批准调整后资助"
+      },
+      "date": "2024-12-18",
+      "date_precision": "day",
+      "summary": {
+        "en": "Norwegian Parliament (Storting) approved the adjusted state-aid agreement.",
+        "zh": "挪威议会批准调整后的国家资助方案。"
+      },
+      "source_ref": "hafslund-2025-01-27",
+      "locator": "Hafslund press release (2025-01-27)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "fid",
+      "label": {
+        "en": "Final Board FID",
+        "zh": "董事会最终投资决策 (FID)"
+      },
+      "date": "2025-01-24",
+      "date_precision": "day",
+      "summary": {
+        "en": "Final Board investment decision authorizing project realization.",
+        "zh": "董事会做出批准项目实施的最终投资决策。"
+      },
+      "source_ref": "hafslund-2025-01-27",
+      "locator": "Hafslund press release (2025-01-27)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "restarted",
+      "label": {
+        "en": "State-support agreement signed / restart",
+        "zh": "签署国家支持协议并重启"
+      },
+      "date": "2025-01-27",
+      "date_precision": "day",
+      "summary": {
+        "en": "Signed state-support agreement announced; project formally restarted.",
+        "zh": "宣布签署国家支持协议，项目正式重启。"
+      },
+      "source_ref": "hafslund-2025-01-27",
+      "locator": "Hafslund press release (2025-01-27)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "construction_started",
+      "label": {
+        "en": "Construction started",
+        "zh": "正式开工"
+      },
+      "date": null,
+      "date_precision": "unknown",
+      "summary": {
+        "en": "Exact site construction start date not yet verified from a direct primary notice.",
+        "zh": "尚未从一手直接公告核验确切现场开工日期。"
+      },
+      "source_ref": null,
+      "locator": null,
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "operation",
+      "label": {
+        "en": "Target operation",
+        "zh": "预计投运"
+      },
+      "date": "2029-Q3",
+      "date_precision": "quarter",
+      "summary": {
+        "en": "Target start of commercial CO2 capture operations (Q3 2029).",
+        "zh": "计划于 2029 年第三季度投运。"
+      },
+      "source_ref": "hafslund-2025-01-27",
+      "locator": "Hafslund press release (2025-01-27)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    }
+  ],
+  "sources": [
+    {
+      "id": "gassnova-longship-2020",
+      "url": "https://gassnova.no/app/uploads/2020/11/Gassnova-Developing-Longship-FINAL-1.pdf",
+      "tier": "reference",
+      "publisher": "Gassnova",
+      "title": "Developing Longship",
+      "published_at": "2020-11",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": "p. 7 (Klemetsrud / Fortum Oslo Varme)"
+    },
+    {
+      "id": "regjeringen-longship-wp",
+      "url": "https://www.regjeringen.no/contentassets/943cb244091d4b2fb3782f395d69b05b/en-gb/pdfs/stm201920200033000engpdfs.pdf",
+      "tier": "official",
+      "publisher": "Norwegian Ministry of Petroleum and Energy",
+      "title": "Meld. St. 33 (2019–2020): Longship — Carbon capture and storage",
+      "published_at": "2020-09-21",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": "Longship White Paper"
+    },
+    {
+      "id": "gassnova-2022-05-13",
+      "url": "https://gassnova.no/en/news/revised-state-budget-government-guarantees-carbon-capture-at-klemetsrud",
+      "tier": "press_release",
+      "publisher": "Gassnova",
+      "title": "Revised state budget; proposal to guarantee carbon capture at Klemetsrud",
+      "published_at": "2022-05-13",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": null
+    },
+    {
+      "id": "businesswire-2022-07-03",
+      "url": "https://www.businesswire.com/news/home/20220703005020/en/Technip-Energies-Awarded-a-Large-EPC-Contract-by-Hafslund-Oslo-Celsio-for-a-World-First-Carbon-Capture-and-Storage-Project-at-Waste-to-Energy-Plant-in-Norway",
+      "tier": "press_release",
+      "publisher": "Business Wire / Technip Energies",
+      "title": "Technip Energies Awarded a Large EPC Contract by Hafslund Oslo Celsio",
+      "published_at": "2022-07-03",
+      "evidence_level": "secondary_report",
+      "review_status": "unverified",
+      "locator": null
+    },
+    {
+      "id": "gassnova-2023-04-26",
+      "url": "https://gassnova.no/en/news/celsio-puts-klemetsrud-carbon-capture-project-on-hold",
+      "tier": "press_release",
+      "publisher": "Gassnova",
+      "title": "Celsio puts Klemetsrud carbon capture project on hold",
+      "published_at": "2023-04-26",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": null
+    },
+    {
+      "id": "hafslund-2025-01-27",
+      "url": "https://www.hafslund.no/no/om-oss/presse/karbonfangst-i-oslo-realiseres",
+      "tier": "press_release",
+      "publisher": "Hafslund",
+      "title": "Karbonfangst i Oslo realiseres!",
+      "published_at": "2025-01-27",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": "2025-01-27 state-support agreement release"
+    }
+  ],
+  "missing_fields": [
+    {
+      "field": "timeline.construction_started",
+      "state": "unknown",
+      "reason": {
+        "en": "Exact site construction start date has not been verified from a direct primary notice.",
+        "zh": "尚未从一手直接公告核验确切现场开工日期。"
+      }
+    }
+  ],
+  "conflicts": [],
+  "unverified_notes": [
+    {
+      "ref": "norway-longship:relation_subtype",
+      "summary": {
+        "en": "SQLite direct evidence link currently stores relation_subtype=null pending human signoff (proposed: funded_awarded, alt: contracted).",
+        "zh": "SQLite 直接证据关联当前保持 relation_subtype=null 等待人工签核（提议：funded_awarded，备选：contracted）。"
+      }
+    }
+  ],
+  "known_limitations": [
+    {
+      "en": "No direct no-storage-framework permit or EU Innovation Fund award applies to Hafslund Oslo Celsio (302); those policies remain geographic context only.",
+      "zh": "Hafslund Oslo Celsio (302) 无直接 no-storage-framework 许可或 EU Innovation Fund 授标；相关政策仅作管辖区背景。"
+    },
+    {
+      "en": "All Wave 1 supplement milestones, value-chain claims, and subtype proposals remain unverified pending human signoff.",
+      "zh": "第一批护照补充的所有里程碑、价值链陈述及子类型提议均保持 unverified，等待人工签核。"
+    }
+  ]
+}

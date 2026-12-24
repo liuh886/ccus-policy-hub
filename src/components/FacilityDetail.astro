@@ -1,9 +1,14 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 import { render } from 'astro:content';
 import { SITE_BASE } from '../lib/siteBase';
 import Layout from '../layouts/Layout.astro';
 import { facilityDetailCopy } from '../i18n/detailCopy';
-import { relationshipLabel } from '../lib/relationshipTrust.mjs';
+import {
+  relationshipLabel,
+  relationSubtypeLabel,
+} from '../lib/relationshipTrust.mjs';
 import {
   getLocaleDataIndex,
   getRelationshipByPair,
@@ -158,6 +163,56 @@ const newsCount = newsGroups.reduce(
   (total: number, group: any) => total + group.items.length,
   0
 );
+
+// Conditional Project Passport (renders only for Focus Set facilities that have
+// a generated passport artifact; zero new routes, zero fabricated claims).
+const safeFacilityId = /^[A-Za-z0-9_-]+$/.test(String(entry.id))
+  ? String(entry.id)
+  : null;
+const passportFilePath = safeFacilityId
+  ? path.resolve(
+      process.cwd(),
+      'public/data/passports/projects',
+      `${safeFacilityId}.${lang}.json`
+    )
+  : null;
+const passport: any =
+  passportFilePath && fs.existsSync(passportFilePath)
+    ? JSON.parse(fs.readFileSync(passportFilePath, 'utf8'))
+    : null;
+const passportJsonUrl = safeFacilityId
+  ? `${SITE_BASE}/data/passports/projects/${safeFacilityId}.${lang}.json`
+  : null;
+const valueChainLabels: Record<string, { en: string; zh: string }> = {
+  demand_source: { en: 'Demand Source', zh: '需求端来源' },
+  power_or_feedstock: { en: 'Power / Feedstock', zh: '能源 / 原料' },
+  capture: { en: 'Capture', zh: '捕集环节' },
+  transport: { en: 'Transport', zh: '运输环节' },
+  storage_or_use: { en: 'Storage / Use', zh: '封存 / 利用' },
+  cross_border: { en: 'Cross-border', zh: '跨境属性' },
+};
+const stateLabel = (state: string) => {
+  const map: Record<string, { en: string; zh: string }> = {
+    verified: { en: 'verified', zh: '已核验' },
+    recorded_unverified: { en: 'recorded', zh: '基线记录' },
+    unverified: { en: 'unverified', zh: '待核验' },
+    draft: { en: 'draft', zh: '草稿' },
+    unknown: { en: 'unknown', zh: '未知' },
+    not_applicable: { en: 'not_applicable', zh: '不适用' },
+    not_disclosed: { en: 'not_disclosed', zh: '未披露' },
+    conflict: { en: 'conflict', zh: '存在冲突' },
+  };
+  return map[state]?.[lang] || state;
+};
+const stateBadgeClass = (state: string) => {
+  if (state === 'verified')
+    return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-800';
+  if (state === 'conflict')
+    return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/20 dark:text-rose-300 dark:border-rose-800';
+  if (state === 'unverified' || state === 'draft')
+    return 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800';
+  return 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800/60 dark:text-slate-300 dark:border-slate-700';
+};
 ---
 
 <Layout title={copy.title} description={copy.description}>
@@ -316,6 +371,277 @@ const newsCount = newsGroups.reduce(
               <Content />
             </article>
           </section>
+
+          {
+            passport && (
+              <section
+                id="project-passport"
+                class="mb-16 min-w-0 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/40 p-5 sm:p-8 space-y-8 overflow-hidden"
+              >
+                <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                      <span class="px-2.5 py-0.5 rounded text-[10px] font-black uppercase tracking-widest bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900">
+                        {isEn ? 'Project Passport' : '项目护照'}
+                      </span>
+                      <span class="px-2 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800 text-[10px] font-bold uppercase">
+                        {isEn
+                          ? `Wave ${passport.identity.passport_wave} · Focus Set`
+                          : `第 ${passport.identity.passport_wave} 批 · 重点关注集`}
+                      </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">
+                      {isEn
+                        ? 'Separates verified SQLite direct policy evidence, unverified human-review candidates, and jurisdictional context.'
+                        : '严格区分已核验的直接政策证据、待人工复核的候选关联与管辖区背景。'}
+                    </p>
+                  </div>
+                  {passportJsonUrl && (
+                    <a
+                      href={passportJsonUrl}
+                      class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-mono font-bold text-slate-700 dark:text-slate-200 hover:border-blue-500 transition-colors"
+                    >
+                      JSON &nearr;
+                    </a>
+                  )}
+                </div>
+
+                {/* 1. Typed Policy Links (3 strictly separated buckets) */}
+                <div class="space-y-6">
+                  <div>
+                    <h3 class="text-xs font-black uppercase tracking-widest text-emerald-700 dark:text-emerald-400 mb-3">
+                      {isEn
+                        ? `Direct Policy Evidence (${passport.typed_policy_links.direct_evidence.length})`
+                        : `直接政策证据（${passport.typed_policy_links.direct_evidence.length}）`}
+                    </h3>
+                    {passport.typed_policy_links.direct_evidence.length > 0 ? (
+                      <ul class="space-y-3">
+                        {passport.typed_policy_links.direct_evidence.map(
+                          (item: any) => {
+                            const subtype = relationSubtypeLabel(item, lang);
+                            return (
+                              <li class="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                  <a
+                                    href={`${SITE_BASE}/${isEn ? 'en/policy' : 'policy'}/${item.policy_id}/`}
+                                    class="font-bold text-sm text-slate-900 dark:text-white hover:text-emerald-700 break-words"
+                                  >
+                                    {item.policy_title}
+                                  </a>
+                                  <span class="px-2 py-0.5 rounded border text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-800">
+                                    {isEn ? 'verified' : '已核验'}
+                                  </span>
+                                  {subtype && (
+                                    <span class="px-2 py-0.5 rounded border text-[10px] font-mono font-bold bg-white text-emerald-700 border-emerald-200 dark:bg-slate-900 dark:text-emerald-300 dark:border-emerald-800">
+                                      {subtype}
+                                    </span>
+                                  )}
+                                </div>
+                                <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed break-words">
+                                  {item.evidence}
+                                </p>
+                                <a
+                                  href={item.source_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  class="inline-block text-[11px] font-medium text-emerald-700 dark:text-emerald-400 underline break-all"
+                                >
+                                  {item.source_url}
+                                </a>
+                              </li>
+                            );
+                          }
+                        )}
+                      </ul>
+                    ) : (
+                      <p class="text-xs text-slate-500 dark:text-slate-400 italic p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
+                        {isEn
+                          ? 'None verified in SQLite yet (direct_evidence is honestly empty).'
+                          : 'SQLite 中暂无已核验的直接政策证据（direct_evidence 保持为空）。'}
+                      </p>
+                    )}
+                  </div>
+
+                  {passport.typed_policy_links.unverified_direct_candidates
+                    .length > 0 && (
+                    <div>
+                      <h3 class="text-xs font-black uppercase tracking-widest text-amber-700 dark:text-amber-400 mb-3">
+                        {isEn
+                          ? `Pending Human Review Candidates (${passport.typed_policy_links.unverified_direct_candidates.length})`
+                          : `待人工复核候选关联（${passport.typed_policy_links.unverified_direct_candidates.length}）`}
+                      </h3>
+                      <ul class="space-y-3">
+                        {passport.typed_policy_links.unverified_direct_candidates.map(
+                          (cand: any) => (
+                            <li class="p-4 rounded-2xl border border-dashed border-amber-300 dark:border-amber-700 bg-amber-50/40 dark:bg-amber-950/20 space-y-2">
+                              <div class="flex flex-wrap items-center gap-2">
+                                <a
+                                  href={`${SITE_BASE}/${isEn ? 'en/policy' : 'policy'}/${cand.policy_id}/`}
+                                  class="font-bold text-sm text-slate-900 dark:text-white hover:text-amber-700 break-words"
+                                >
+                                  {cand.policy_title}
+                                </a>
+                                <span class="px-2 py-0.5 rounded border text-[10px] font-bold uppercase bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-900/40 dark:text-amber-200 dark:border-amber-700">
+                                  {stateLabel(cand.review_status)}
+                                </span>
+                                {cand.proposed_relation_subtype && (
+                                  <span class="px-2 py-0.5 rounded border text-[10px] font-mono bg-white text-amber-800 border-amber-200 dark:bg-slate-900 dark:text-amber-200 dark:border-amber-800">
+                                    {isEn ? 'proposed:' : '提议:'}{' '}
+                                    {cand.proposed_relation_subtype}
+                                  </span>
+                                )}
+                              </div>
+                              <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed break-words">
+                                {cand.rationale}
+                              </p>
+                              <a
+                                href={cand.source_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-block text-[11px] font-medium text-amber-800 dark:text-amber-300 underline break-all"
+                              >
+                                {cand.source_url}
+                              </a>
+                            </li>
+                          )
+                        )}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                      <h3 class="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                        {isEn
+                          ? `Geographic / Jurisdictional Context (${passport.typed_policy_links.geographic_context.length})`
+                          : `地理 / 管辖区背景（${passport.typed_policy_links.geographic_context.length}）`}
+                      </h3>
+                      <span class="px-2 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-300">
+                        jurisdictional_context_only
+                      </span>
+                    </div>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {passport.typed_policy_links.geographic_context.map(
+                        (ctx: any) => (
+                          <li class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 min-w-0">
+                            <a
+                              href={`${SITE_BASE}/${isEn ? 'en/policy' : 'policy'}/${ctx.policy_id}/`}
+                              class="block text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-blue-600 break-words"
+                            >
+                              {ctx.policy_title}
+                            </a>
+                            <span class="text-[10px] font-mono text-slate-500">
+                              {ctx.link_type}
+                            </span>
+                          </li>
+                        )
+                      )}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* 2. Value Chain */}
+                <div class="pt-6 border-t border-slate-100 dark:border-slate-800">
+                  <h3 class="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3">
+                    {isEn ? 'Value Chain Status' : '价值链环节状态'}
+                  </h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {Object.entries(passport.value_chain).map(
+                      ([key, slot]: [string, any]) => (
+                        <div class="p-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 min-w-0 space-y-1.5">
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                              {valueChainLabels[key]?.[lang] || key}
+                            </span>
+                            <span
+                              class={`px-2 py-0.5 rounded border text-[10px] font-mono font-bold ${stateBadgeClass(slot.state)}`}
+                            >
+                              {stateLabel(slot.state)}
+                            </span>
+                          </div>
+                          <p class="text-xs text-slate-600 dark:text-slate-400 leading-snug break-words">
+                            {slot.value || stateLabel(slot.state)}
+                          </p>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                {/* 3. Milestone Timeline Strip */}
+                <div class="pt-6 border-t border-slate-100 dark:border-slate-800">
+                  <h3 class="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3">
+                    {isEn ? 'Lifecycle Milestone Timeline' : '生命周期里程碑'}
+                  </h3>
+                  <ol class="space-y-2 border-l-2 border-slate-200 dark:border-slate-700 pl-4 ml-1">
+                    {passport.timeline.map((m: any) => (
+                      <li class="relative pb-2 min-w-0">
+                        <span
+                          class={`absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-950 ${m.review_status === 'verified' ? 'bg-emerald-500' : m.date_precision === 'unknown' ? 'bg-slate-300 dark:bg-slate-600' : 'bg-amber-400'}`}
+                        />
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="text-xs font-mono font-bold text-slate-800 dark:text-slate-100">
+                            {m.date || (isEn ? 'unknown' : '未知')}
+                          </span>
+                          <span class="text-xs font-bold text-slate-700 dark:text-slate-200 break-words">
+                            {m.label}
+                          </span>
+                          <span
+                            class={`px-1.5 py-0.5 rounded border text-[9px] font-mono uppercase ${stateBadgeClass(m.date_precision === 'unknown' ? 'unknown' : m.review_status)}`}
+                          >
+                            {m.date_precision === 'unknown'
+                              ? 'unknown'
+                              : m.review_status}
+                          </span>
+                        </div>
+                        {m.summary && (
+                          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 break-words">
+                            {m.summary}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                {/* 4. Uncertainty & Known Limitations */}
+                {(passport.uncertainty.missing_fields.length > 0 ||
+                  passport.uncertainty.conflicts.length > 0 ||
+                  passport.uncertainty.known_limitations.length > 0) && (
+                  <div class="pt-6 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">
+                      {isEn
+                        ? 'Uncertainty & Limitations'
+                        : '不确定性与已知局限'}
+                    </h3>
+                    <div class="flex flex-wrap gap-1.5">
+                      {passport.uncertainty.missing_fields.map((mf: any) => (
+                        <span
+                          class={`px-2 py-0.5 rounded border text-[10px] font-mono break-all ${stateBadgeClass(mf.state)}`}
+                        >
+                          {mf.field}: {mf.state}
+                        </span>
+                      ))}
+                      {passport.uncertainty.conflicts.map((cf: any) => (
+                        <span class="px-2 py-0.5 rounded border text-[10px] font-mono break-all bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/20 dark:text-rose-300 dark:border-rose-800">
+                          conflict: {cf.topic}
+                        </span>
+                      ))}
+                    </div>
+                    {passport.uncertainty.known_limitations.length > 0 && (
+                      <ul class="list-disc pl-5 space-y-1 text-xs text-slate-600 dark:text-slate-400">
+                        {passport.uncertainty.known_limitations.map(
+                          (note: string) => (
+                            <li class="break-words">{note}</li>
+                          )
+                        )}
+                      </ul>
+                    )}
+                  </div>
+                )}
+              </section>
+            )
+          }
 
           <!-- Policy Ecosystem -->
           {

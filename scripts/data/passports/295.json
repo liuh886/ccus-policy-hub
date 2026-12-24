@@ -1,0 +1,342 @@
+{
+  "schema_version": "1.0.0",
+  "facility_id": "295",
+  "value_chain": {
+    "demand_source": {
+      "value": null,
+      "state": "not_applicable",
+      "source_ref": null
+    },
+    "power_or_feedstock": {
+      "value": null,
+      "state": "not_applicable",
+      "source_ref": null
+    },
+    "capture": {
+      "value": null,
+      "state": "not_applicable",
+      "source_ref": null
+    },
+    "transport": {
+      "value": {
+        "en": "Liquid CO2 carrier shipping to Øygarden receiving terminal and subsea pipeline to offshore storage.",
+        "zh": "液态二氧化碳运输船运至 Øygarden 接收终端，再经海底管道输往海上封存场。"
+      },
+      "state": "unverified",
+      "source_ref": "equinor-2024-09-26"
+    },
+    "storage_or_use": {
+      "value": {
+        "en": "Dedicated offshore geological storage under EL001 (Phase 1 capacity: 1.5 Mtpa).",
+        "zh": "依据 EL001 许可进行海上永久地质封存（一期能力：1.5 Mtpa）。"
+      },
+      "state": "unverified",
+      "source_ref": "equinor-2025-08-25"
+    },
+    "cross_border": {
+      "value": {
+        "en": "World's first third-party cross-border CO2 transport and storage facility.",
+        "zh": "全球首个第三方跨境二氧化碳运输与封存设施。"
+      },
+      "state": "unverified",
+      "source_ref": "equinor-2025-08-25"
+    }
+  },
+  "unverified_direct_candidates": [
+    {
+      "policy_id": "no-storage-framework",
+      "proposed_relation_subtype": "permitted",
+      "alternative_relation_subtype": null,
+      "action": "propose_new_evidence",
+      "rationale": {
+        "en": "Meld. St. 33 (2019–2020) PDF p. 76 records exploitation licence EL001 awarded 2019-01-11 under Norway's CO2 Storage Regulations. Pending human signoff before writing to SQLite.",
+        "zh": "Meld. St. 33 (2019–2020) PDF 第 76 页记载项目于 2019-01-11 依据挪威二氧化碳封存法规获授 EL001 开发许可。待人工签核后方可写入 SQLite。"
+      },
+      "source_ref": "regjeringen-longship-wp",
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "policy_id": "norway-longship",
+      "proposed_relation_subtype": "funded_awarded",
+      "alternative_relation_subtype": "contracted",
+      "action": "propose_new_evidence",
+      "rationale": {
+        "en": "Gassnova's Nov 2020 Longship report covers Northern Lights Phase 1 T&S under Norway's Longship programme; Equinor 2024-09-26 and 2025-08-25 press releases record completion and first CO2 stored. Pending human signoff before writing to SQLite.",
+        "zh": "Gassnova 2020年11月报告确认 Northern Lights 一期运输与封存属于挪威 Longship 示范工程；Equinor 2024-09-26 与 2025-08-25 公告记录竣工与首次封存。待人工签核后方可写入 SQLite。"
+      },
+      "source_ref": "gassnova-longship-2020",
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    }
+  ],
+  "timeline": [
+    {
+      "stage": "announced",
+      "label": {
+        "en": "JV / feasibility study announcement",
+        "zh": "合资与研究启动"
+      },
+      "date": "2017",
+      "date_precision": "year",
+      "summary": {
+        "en": "Baseline DB announcement year for Northern Lights Phase 1 JV/study.",
+        "zh": "数据库基线首次公开年份（Northern Lights 一期研究/合作启动）。"
+      },
+      "source_ref": "gassnova-longship-2020",
+      "locator": "Gassnova Developing Longship PDF (Nov 2020)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "feed",
+      "label": {
+        "en": "FEED studies",
+        "zh": "FEED 前端工程设计"
+      },
+      "date": "2017–2020",
+      "date_precision": "year",
+      "summary": {
+        "en": "Front-end engineering and design for offshore storage and Øygarden receiving terminal.",
+        "zh": "海上封存及 Øygarden 接收终端前端工程与设计。"
+      },
+      "source_ref": "gassnova-longship-2020",
+      "locator": "Gassnova Developing Longship PDF (Nov 2020)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "permitted",
+      "label": {
+        "en": "EL001 exploitation licence awarded",
+        "zh": "获授 EL001 封存开发许可"
+      },
+      "date": "2019-01-11",
+      "date_precision": "day",
+      "summary": {
+        "en": "First CO2 exploitation licence (EL001) awarded under Norway's CO2 Storage Regulations.",
+        "zh": "依据挪威二氧化碳封存法规授予首个开发许可（EL001）。"
+      },
+      "source_ref": "regjeringen-longship-wp",
+      "locator": "Meld. St. 33 (2019–2020), PDF p. 76",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "pdo_submitted",
+      "label": {
+        "en": "PDO submitted",
+        "zh": "提交开发与运行方案 (PDO)"
+      },
+      "date": "2020-04-30",
+      "date_precision": "day",
+      "summary": {
+        "en": "Plan for Development and Operation (PDO) submitted to Norwegian authorities.",
+        "zh": "向挪威主管部门提交开发与运行方案（PDO）。"
+      },
+      "source_ref": "regjeringen-longship-wp",
+      "locator": "Meld. St. 33 (2019–2020)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "fid",
+      "label": {
+        "en": "Conditional partner FID",
+        "zh": "合作方附条件最终投资决策"
+      },
+      "date": "2020-05-06",
+      "date_precision": "day",
+      "summary": {
+        "en": "Partners announced conditional FID subject to Norwegian government funding approval.",
+        "zh": "合资方宣布附条件最终投资决策（以挪威政府资助获批为前提）。"
+      },
+      "source_ref": "gassnova-longship-2020",
+      "locator": "Gassnova Developing Longship PDF (Nov 2020)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "construction_started",
+      "label": {
+        "en": "Construction started",
+        "zh": "正式开工"
+      },
+      "date": null,
+      "date_precision": "unknown",
+      "summary": {
+        "en": "Exact construction start date pending direct primary-source fetch.",
+        "zh": "确切开工日期待直接抓取一手公告核验。"
+      },
+      "source_ref": null,
+      "locator": null,
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "commissioned",
+      "label": {
+        "en": "Completed / ready to receive CO2",
+        "zh": "竣工并具备接收条件"
+      },
+      "date": "2024-09-26",
+      "date_precision": "day",
+      "summary": {
+        "en": "Northern Lights Phase 1 facilities formally completed and opened to receive CO2.",
+        "zh": "Northern Lights 一期设施竣工并启用，具备接收二氧化碳条件。"
+      },
+      "source_ref": "equinor-2024-09-26",
+      "locator": "Equinor press release (2024-09-26)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    },
+    {
+      "stage": "operation",
+      "label": {
+        "en": "First CO2 stored offshore",
+        "zh": "首批二氧化碳海上封存"
+      },
+      "date": "2025-08-25",
+      "date_precision": "day",
+      "summary": {
+        "en": "First CO2 volumes injected and stored permanently beneath the North Sea seabed.",
+        "zh": "首批二氧化碳注入并永久封存于北海海底。"
+      },
+      "source_ref": "equinor-2025-08-25",
+      "locator": "Equinor press release (2025-08-25)",
+      "quote_excerpt": null,
+      "review_status": "unverified",
+      "reviewer": null,
+      "reviewed_at": null
+    }
+  ],
+  "sources": [
+    {
+      "id": "regjeringen-longship-wp",
+      "url": "https://www.regjeringen.no/contentassets/943cb244091d4b2fb3782f395d69b05b/en-gb/pdfs/stm201920200033000engpdfs.pdf",
+      "tier": "official",
+      "publisher": "Norwegian Ministry of Petroleum and Energy",
+      "title": "Meld. St. 33 (2019–2020): Longship — Carbon capture and storage",
+      "published_at": "2020-09-21",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": "PDF p. 76 (EL001 awarded 2019-01-11)"
+    },
+    {
+      "id": "gassnova-longship-2020",
+      "url": "https://gassnova.no/app/uploads/2020/11/Gassnova-Developing-Longship-FINAL-1.pdf",
+      "tier": "reference",
+      "publisher": "Gassnova",
+      "title": "Developing Longship",
+      "published_at": "2020-11",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": "Longship full-chain T&S overview"
+    },
+    {
+      "id": "equinor-2024-09-26",
+      "url": "https://www.equinor.com/news/20240926-northern-lights-ready-to-receive-co2",
+      "tier": "press_release",
+      "publisher": "Equinor",
+      "title": "Northern Lights is ready to receive CO2",
+      "published_at": "2024-09-26",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": null
+    },
+    {
+      "id": "totalenergies-2024-09-26",
+      "url": "https://totalenergies.com/news/press-releases/norway-northern-lights-facilities-completed-and-ready-store-co2",
+      "tier": "press_release",
+      "publisher": "TotalEnergies",
+      "title": "Norway: Northern Lights facilities completed and ready to store CO2",
+      "published_at": "2024-09-26",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": null
+    },
+    {
+      "id": "equinor-2025-08-25",
+      "url": "https://www.equinor.com/news/20250825-first-co2-volumes-stored-at-northern-lights",
+      "tier": "press_release",
+      "publisher": "Equinor",
+      "title": "First CO2 volumes stored at Northern Lights",
+      "published_at": "2025-08-25",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": null
+    },
+    {
+      "id": "totalenergies-2025-08-25",
+      "url": "https://totalenergies.com/system/files/documents/totalenergies_pr-norway-first-co2-storage-northern-lights_2025.pdf",
+      "tier": "press_release",
+      "publisher": "TotalEnergies",
+      "title": "Norway: First CO2 storage in Northern Lights",
+      "published_at": "2025-08-25",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": null
+    },
+    {
+      "id": "ec-cef-2023-12-08",
+      "url": "https://energy.ec.europa.eu/news/connecting-europe-facility-nearly-eu600-million-energy-infrastructure-contributing-decarbonisation-2023-12-08_en",
+      "tier": "official",
+      "publisher": "European Commission (Energy)",
+      "title": "Connecting Europe Facility: Nearly €600 million for energy infrastructure",
+      "published_at": "2023-12-08",
+      "evidence_level": "primary_source",
+      "review_status": "unverified",
+      "locator": "Phase 2 expansion scope caveat only — excluded from Phase 1 (295)"
+    }
+  ],
+  "missing_fields": [
+    {
+      "field": "timeline.construction_started",
+      "state": "unknown",
+      "reason": {
+        "en": "Exact construction start date has not yet been verified via direct primary source fetch.",
+        "zh": "确切开工日期尚未通过一手来源直接核验。"
+      }
+    }
+  ],
+  "conflicts": [],
+  "unverified_notes": [
+    {
+      "ref": "phase-separation:cef-131m",
+      "summary": {
+        "en": "Listed in facility_news via IEA ref, but EU CEF €131m grant funds Phase 2 expansion (>5 Mtpa), NOT Phase 1 (295, 1.5 Mtpa).",
+        "zh": "虽在 IEA 引用新闻中出现，但欧盟 CEF 1.31 亿欧元拨款资助的是二期扩建（>5 Mtpa），而非一期（295，1.5 Mtpa）。"
+      }
+    }
+  ],
+  "known_limitations": [
+    {
+      "en": "EU CEF €131m grant funds Phase 2 expansion (>5 Mtpa), NOT Phase 1 (295, 1.5 Mtpa) — do not attach CEF to facility 295.",
+      "zh": "欧盟 CEF 1.31 亿欧元拨款用于二期扩建（>5 Mtpa），而非一期（295，1.5 Mtpa）——切勿将 CEF 关联至设施 295。"
+    },
+    {
+      "en": "direct_evidence[] is intentionally empty until human signoff promotes candidate links (no-storage-framework, norway-longship) into SQLite.",
+      "zh": "在人工签核将候选关联（no-storage-framework、norway-longship）写入 SQLite 之前，direct_evidence[] 保持为空。"
+    },
+    {
+      "en": "All Wave 1 supplement milestones, value-chain claims, and candidate policy links remain unverified pending human signoff.",
+      "zh": "第一批护照补充的所有里程碑、价值链陈述与候选政策关联均保持 unverified，等待人工签核。"
+    }
+  ]
+}

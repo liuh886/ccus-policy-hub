@@ -1,0 +1,535 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://liuh886.github.io/ccus-policy-hub/data/schemas/project-passport.schema.json",
+  "title": "CCUS Policy Hub Project Passport",
+  "description": "Strict 7-section evidence-bounded Project Passport for Focus Set CCUS facilities. Separates verified direct policy evidence, unverified candidate links, and geographic context.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "data_as_of",
+    "source_db_sha256",
+    "identity",
+    "deployment",
+    "value_chain",
+    "typed_policy_links",
+    "timeline",
+    "evidence",
+    "uncertainty"
+  ],
+  "definitions": {
+    "missingState": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "not_applicable",
+        "not_disclosed",
+        "conflict",
+        "unverified"
+      ]
+    },
+    "fieldState": {
+      "type": "string",
+      "enum": [
+        "unknown",
+        "not_applicable",
+        "not_disclosed",
+        "conflict",
+        "unverified",
+        "verified",
+        "recorded_unverified"
+      ]
+    },
+    "httpUrl": {
+      "type": "string",
+      "pattern": "^https?://[^\\s/$.?#].[^\\s]*$"
+    },
+    "isoDate": {
+      "type": ["string", "null"],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "relationSubtype": {
+      "type": ["string", "null"],
+      "enum": [
+        "funded_awarded",
+        "shortlisted",
+        "contracted",
+        "permitted",
+        "disclosed_use",
+        null
+      ]
+    },
+    "deploymentNumberField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "state"],
+      "properties": {
+        "value": { "type": ["number", "null"] },
+        "state": { "$ref": "#/definitions/fieldState" }
+      }
+    },
+    "deploymentStringField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "state"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "state": { "$ref": "#/definitions/fieldState" }
+      }
+    },
+    "valueChainSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "state", "source_ref"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "state": { "$ref": "#/definitions/fieldState" },
+        "source_ref": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "data_as_of": { "type": "string", "format": "date-time" },
+    "source_db_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facility_id",
+        "name",
+        "lang",
+        "country",
+        "region",
+        "phase",
+        "hub",
+        "status",
+        "curation_tier",
+        "passport_wave",
+        "coordinates",
+        "operators_and_partners",
+        "country_governance_ref"
+      ],
+      "properties": {
+        "facility_id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "lang": { "type": "string", "enum": ["en", "zh"] },
+        "country": { "type": "string", "minLength": 1 },
+        "region": { "type": ["string", "null"] },
+        "phase": { "type": ["string", "null"] },
+        "hub": { "type": ["string", "null"] },
+        "status": { "type": ["string", "null"] },
+        "curation_tier": {
+          "type": "string",
+          "enum": ["focus_set", "baseline"]
+        },
+        "passport_wave": { "type": "integer", "enum": [1, 2] },
+        "coordinates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["lat", "lng", "precision"],
+          "properties": {
+            "lat": { "type": ["number", "null"] },
+            "lng": { "type": ["number", "null"] },
+            "precision": { "type": ["string", "null"] }
+          }
+        },
+        "operators_and_partners": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["operator", "partners"],
+          "properties": {
+            "operator": { "type": ["string", "null"] },
+            "partners": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "country_governance_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["country_id", "file", "status"],
+          "properties": {
+            "country_id": { "type": ["string", "null"] },
+            "file": { "type": ["string", "null"] },
+            "status": {
+              "type": "string",
+              "enum": ["linked", "not_available"]
+            }
+          }
+        }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "estimated_capacity_mtpa",
+        "announced_capacity_min",
+        "announced_capacity_max",
+        "announced_capacity_raw",
+        "investment_scale",
+        "facility_type",
+        "sector",
+        "fate_of_carbon",
+        "capture_technology",
+        "storage_type"
+      ],
+      "properties": {
+        "estimated_capacity_mtpa": {
+          "$ref": "#/definitions/deploymentNumberField"
+        },
+        "announced_capacity_min": {
+          "$ref": "#/definitions/deploymentNumberField"
+        },
+        "announced_capacity_max": {
+          "$ref": "#/definitions/deploymentNumberField"
+        },
+        "announced_capacity_raw": {
+          "$ref": "#/definitions/deploymentStringField"
+        },
+        "investment_scale": { "$ref": "#/definitions/deploymentStringField" },
+        "facility_type": { "$ref": "#/definitions/deploymentStringField" },
+        "sector": { "$ref": "#/definitions/deploymentStringField" },
+        "fate_of_carbon": { "$ref": "#/definitions/deploymentStringField" },
+        "capture_technology": { "$ref": "#/definitions/deploymentStringField" },
+        "storage_type": { "$ref": "#/definitions/deploymentStringField" }
+      }
+    },
+    "value_chain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "demand_source",
+        "power_or_feedstock",
+        "capture",
+        "transport",
+        "storage_or_use",
+        "cross_border"
+      ],
+      "properties": {
+        "demand_source": { "$ref": "#/definitions/valueChainSlot" },
+        "power_or_feedstock": { "$ref": "#/definitions/valueChainSlot" },
+        "capture": { "$ref": "#/definitions/valueChainSlot" },
+        "transport": { "$ref": "#/definitions/valueChainSlot" },
+        "storage_or_use": { "$ref": "#/definitions/valueChainSlot" },
+        "cross_border": { "$ref": "#/definitions/valueChainSlot" }
+      }
+    },
+    "typed_policy_links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direct_evidence",
+        "unverified_direct_candidates",
+        "geographic_context"
+      ],
+      "properties": {
+        "direct_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy_id",
+              "policy_title",
+              "link_type",
+              "relation_subtype",
+              "confidence",
+              "evidence",
+              "source_url",
+              "review_status"
+            ],
+            "properties": {
+              "policy_id": { "type": "string", "minLength": 1 },
+              "policy_title": { "type": "string", "minLength": 1 },
+              "link_type": { "const": "evidence" },
+              "relation_subtype": { "$ref": "#/definitions/relationSubtype" },
+              "confidence": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "evidence": { "type": "string", "minLength": 1 },
+              "source_url": { "$ref": "#/definitions/httpUrl" },
+              "review_status": { "const": "verified" }
+            }
+          }
+        },
+        "unverified_direct_candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy_id",
+              "policy_title",
+              "link_type",
+              "proposed_relation_subtype",
+              "alternative_relation_subtype",
+              "action",
+              "rationale",
+              "source_url",
+              "source_ref",
+              "review_status",
+              "reviewer",
+              "reviewed_at"
+            ],
+            "properties": {
+              "policy_id": { "type": "string", "minLength": 1 },
+              "policy_title": { "type": "string", "minLength": 1 },
+              "link_type": { "const": "evidence" },
+              "proposed_relation_subtype": {
+                "$ref": "#/definitions/relationSubtype"
+              },
+              "alternative_relation_subtype": {
+                "$ref": "#/definitions/relationSubtype"
+              },
+              "action": {
+                "type": "string",
+                "enum": ["propose_new_evidence", "propose_source_upgrade"]
+              },
+              "rationale": { "type": "string", "minLength": 1 },
+              "source_url": { "$ref": "#/definitions/httpUrl" },
+              "source_ref": { "type": "string", "minLength": 1 },
+              "review_status": {
+                "type": "string",
+                "enum": ["unverified", "draft"]
+              },
+              "reviewer": { "type": "null" },
+              "reviewed_at": { "type": "null" }
+            }
+          }
+        },
+        "geographic_context": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy_id",
+              "policy_title",
+              "link_type",
+              "context_disclaimer",
+              "confidence",
+              "review_status",
+              "evidence"
+            ],
+            "properties": {
+              "policy_id": { "type": "string", "minLength": 1 },
+              "policy_title": { "type": "string", "minLength": 1 },
+              "link_type": {
+                "type": "string",
+                "enum": ["country", "subnational_region", "sector"]
+              },
+              "context_disclaimer": {
+                "const": "jurisdictional_context_only"
+              },
+              "confidence": {
+                "type": ["number", "null"],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "review_status": { "type": ["string", "null"] },
+              "evidence": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "label",
+          "date",
+          "date_precision",
+          "summary",
+          "source_ref",
+          "locator",
+          "quote_excerpt",
+          "review_status",
+          "reviewer",
+          "reviewed_at"
+        ],
+        "properties": {
+          "stage": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "date": { "type": ["string", "null"] },
+          "date_precision": {
+            "type": "string",
+            "enum": ["day", "month", "quarter", "year", "season", "unknown"]
+          },
+          "summary": { "type": ["string", "null"] },
+          "source_ref": { "type": ["string", "null"] },
+          "locator": { "type": ["string", "null"] },
+          "quote_excerpt": { "type": ["string", "null"] },
+          "review_status": {
+            "type": "string",
+            "enum": ["verified", "unverified", "draft"]
+          },
+          "reviewer": { "type": ["string", "null"] },
+          "reviewed_at": { "$ref": "#/definitions/isoDate" }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": { "review_status": { "const": "verified" } },
+              "required": ["review_status"]
+            },
+            "then": {
+              "properties": {
+                "reviewer": { "type": "string", "minLength": 1 },
+                "reviewed_at": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sources", "facility_news_summary"],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "url",
+              "tier",
+              "publisher",
+              "title",
+              "published_at",
+              "evidence_level",
+              "review_status",
+              "locator"
+            ],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "url": { "$ref": "#/definitions/httpUrl" },
+              "tier": {
+                "type": "string",
+                "enum": ["official", "press_release", "media", "reference"]
+              },
+              "publisher": { "type": ["string", "null"] },
+              "title": { "type": ["string", "null"] },
+              "published_at": { "type": ["string", "null"] },
+              "evidence_level": {
+                "type": "string",
+                "enum": ["record_summary", "primary_source", "secondary_report"]
+              },
+              "review_status": {
+                "type": "string",
+                "enum": ["verified", "unverified", "draft"]
+              },
+              "locator": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "facility_news_summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total", "titled", "dated", "official", "press_release"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "titled": { "type": "integer", "minimum": 0 },
+            "dated": { "type": "integer", "minimum": 0 },
+            "official": { "type": "integer", "minimum": 0 },
+            "press_release": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "missing_fields",
+        "conflicts",
+        "unverified_items",
+        "time_semantics",
+        "known_limitations"
+      ],
+      "properties": {
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field", "state", "reason"],
+            "properties": {
+              "field": { "type": "string", "minLength": 1 },
+              "state": { "$ref": "#/definitions/missingState" },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["topic", "summary", "sources"],
+            "properties": {
+              "topic": { "type": "string", "minLength": 1 },
+              "summary": { "type": "string", "minLength": 1 },
+              "sources": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "unverified_items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "ref", "summary"],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "milestone",
+                  "value_chain",
+                  "candidate_policy_link",
+                  "coordinate",
+                  "note"
+                ]
+              },
+              "ref": { "type": "string", "minLength": 1 },
+              "summary": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "time_semantics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "published_at",
+            "last_verified_at",
+            "next_review_due",
+            "valid_from",
+            "valid_to"
+          ],
+          "properties": {
+            "published_at": { "$ref": "#/definitions/isoDate" },
+            "last_verified_at": { "$ref": "#/definitions/isoDate" },
+            "next_review_due": { "$ref": "#/definitions/isoDate" },
+            "valid_from": { "$ref": "#/definitions/isoDate" },
+            "valid_to": { "$ref": "#/definitions/isoDate" }
+          }
+        },
+        "known_limitations": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

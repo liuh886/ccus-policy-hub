@@ -165,10 +165,77 @@ export async function validatePolicies(manifestUrl, readOrClient) {
   return { policy_records: policies.count };
 }
 
+export async function validatePassports(manifestUrl, readOrClient) {
+  const { read, json, validate } =
+    typeof readOrClient === 'function'
+      ? publicClient(readOrClient)
+      : readOrClient;
+  const manifest = await json(manifestUrl);
+  check(
+    manifest.datasets?.passports?.file &&
+      manifest.schemas?.['project-passport'] &&
+      manifest.schemas?.manifest,
+    'Passports dataset or schema is not advertised by this publication.',
+    'DATASET_NOT_AVAILABLE'
+  );
+  await validate(new URL(manifest.schemas.manifest, manifestUrl), manifest);
+  const indexUrl = new URL(manifest.datasets.passports.file, manifestUrl);
+  const indexBytes = await read(indexUrl);
+  if (manifest.datasets.passports.sha256) {
+    check(
+      hash(indexBytes) === manifest.datasets.passports.sha256,
+      'Passports index hash mismatch.'
+    );
+  }
+  const index = JSON.parse(indexBytes.toString('utf8'));
+  check(
+    index &&
+      Array.isArray(index.records) &&
+      index.count === index.records.length,
+    'Passports index count mismatch.'
+  );
+  if (typeof manifest.datasets.passports.count === 'number') {
+    check(
+      manifest.datasets.passports.count === index.count,
+      'Manifest passports count mismatch.'
+    );
+  }
+  const schemaUrl = new URL(manifest.schemas['project-passport'], manifestUrl);
+  const seen = new Set();
+  for (const entry of index.records) {
+    const key = `${entry.facility_id}:${entry.lang}`;
+    check(!seen.has(key), `Duplicate passport entry: ${key}`);
+    seen.add(key);
+    const bytes = await read(new URL(entry.file, indexUrl));
+    check(
+      bytes.length === entry.bytes && hash(bytes) === entry.sha256,
+      `Passport integrity mismatch: ${entry.file}`
+    );
+    const passport = JSON.parse(bytes.toString('utf8'));
+    await validate(schemaUrl, passport);
+    check(
+      passport.identity.facility_id === entry.facility_id &&
+        passport.identity.lang === entry.lang &&
+        passport.source_db_sha256 === index.source_db_sha256 &&
+        passport.data_as_of === index.data_as_of,
+      `Passport provenance or identity mismatch: ${entry.file}`
+    );
+  }
+  return {
+    passport_records: index.count,
+    passport_projects: index.project_count,
+  };
+}
+
 export async function consumeAgentData(manifestUrl, readBytes) {
   const client = publicClient(readBytes);
   const context = await consumeContextData(manifestUrl, client);
   const policies = await validatePolicies(manifestUrl, client);
+  const manifest = await client.json(manifestUrl);
+  if (manifest.datasets?.passports) {
+    const passports = await validatePassports(manifestUrl, client);
+    return { ...context, ...policies, ...passports };
+  }
   return { ...context, ...policies };
 }
 
@@ -389,6 +456,18 @@ export async function verifyRelease(manifestUrl, read, expectedCommit) {
       if (manifest.schemas[schemaKey])
         required.push(manifest.schemas[schemaKey]);
     }
+  }
+  if (manifest.datasets.passports) {
+    check(
+      manifest.datasets.passports.file &&
+        manifest.schemas?.['project-passport'],
+      'Published manifest is missing required passports release pointers.',
+      'RELEASE_MISMATCH'
+    );
+    required.push(
+      manifest.datasets.passports.file,
+      manifest.schemas['project-passport']
+    );
   }
   for (const value of required) {
     const url = new URL(value, manifestUrl).href;

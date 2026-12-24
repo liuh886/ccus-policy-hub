@@ -47,3 +47,6 @@ public/data/discovery/
 
 # Summary slice hashes cover generator-owned bytes
 public/data/summary/
+
+# Project Passport hashes cover generator-owned bytes
+public/data/passports/

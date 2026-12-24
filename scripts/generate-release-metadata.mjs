@@ -60,6 +60,17 @@ if (
       if (parsed.schemas[schemaKey]) urls.push(parsed.schemas[schemaKey]);
     }
   }
+  if (parsed.datasets.passports) {
+    if (!parsed.schemas['project-passport']) {
+      throw new Error(
+        'Release metadata requires schemas["project-passport"] when datasets.passports is present.'
+      );
+    }
+    urls.push(
+      parsed.datasets.passports.file,
+      parsed.schemas['project-passport']
+    );
+  }
   const prefix = new URL('data/', parsed.base_url.replace(/\/$/, '') + '/');
   const resources = {};
   for (const value of urls) {

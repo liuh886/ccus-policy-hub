@@ -1,6 +1,6 @@
 # Policy original-source readiness
 
-Generated read-only as of 2026-10-30; SQLite SHA-256: a27b97452b5de5abcfa17c342ea22fc7a1a8bd14136ed35eeb84ca457eca2316.
+Generated read-only as of 2026-10-30; SQLite SHA-256: 6ba792d63424ed3bd1656c3edf248653a59d6311f7e4bd1b0efb512fd3cad129.
 No network verification or factual review date update was performed.
 
 - policy_records: 130
