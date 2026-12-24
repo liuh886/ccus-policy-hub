@@ -32,6 +32,7 @@ export interface RelationshipRecord {
   policy_id: string;
   facility_id: string;
   link_type?: string | null;
+  relation_subtype?: string | null;
   confidence?: number | null;
   evidence?: string | null;
   source_url?: string | null;

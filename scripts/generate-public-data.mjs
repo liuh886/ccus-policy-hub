@@ -226,7 +226,7 @@ async function generatePublicData({
     // policy_id) and relationships.json (ordered by policy_id, facility_id).
     const relationships = queryRows(
       db,
-      `SELECT policy_id, facility_id, link_type,
+      `SELECT policy_id, facility_id, link_type, relation_subtype,
       confidence, evidence, source_url, review_status, created_at, updated_at
       FROM policy_facility_links ORDER BY policy_id, facility_id`
     );

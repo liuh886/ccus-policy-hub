@@ -51,7 +51,7 @@ function readLinks(SQL, dbPath) {
   const db = new SQL.Database(fs.readFileSync(dbPath));
   try {
     const stmt = db.prepare(
-      'SELECT policy_id, facility_id, link_type, confidence, evidence, source_url, review_status, created_at, updated_at FROM policy_facility_links ORDER BY policy_id, facility_id'
+      'SELECT policy_id, facility_id, link_type, relation_subtype, confidence, evidence, source_url, review_status, created_at, updated_at FROM policy_facility_links ORDER BY policy_id, facility_id'
     );
     const rows = [];
     while (stmt.step()) rows.push(stmt.getAsObject());
@@ -216,6 +216,32 @@ test('rejects unknown policy/facility, non-HTTPS URL, empty evidence, invalid co
         /Duplicate/
       );
 
+      for (const nonEvidence of ['country', 'subnational_region', 'sector']) {
+        assert.throws(
+          () =>
+            applyRelationshipEvidence(db, {
+              as_of: '2026-11-21',
+              links: [
+                {
+                  ...validItem,
+                  link_type: nonEvidence,
+                  relation_subtype: 'funded_awarded',
+                },
+              ],
+            }),
+          /relation_subtype is only allowed/
+        );
+      }
+
+      assert.throws(
+        () =>
+          applyRelationshipEvidence(db, {
+            as_of: '2026-11-21',
+            links: [{ ...validItem, relation_subtype: 'unknown_subtype' }],
+          }),
+        /Invalid enum value|Invalid option/
+      );
+
       // Verify transaction rolled back completely on failure
       const rows = db.exec(
         'SELECT link_type FROM policy_facility_links WHERE policy_id="norway-longship" AND facility_id="302"'
@@ -252,6 +278,7 @@ test('enforces honest review gating and dbFixRelationships --force preserves evi
             policy_id: 'eu-innovation-fund',
             facility_id: '1461',
             link_type: 'evidence',
+            relation_subtype: 'funded_awarded',
             confidence: 0.98,
             evidence: 'Explicitly reviewed by Gatekeeper.',
             source_url: 'https://www.vicat.com/en/news/vaia',
@@ -264,19 +291,22 @@ test('enforces honest review gating and dbFixRelationships --force preserves evi
 
       assert.equal(result[0].review_status, 'draft');
       assert.equal(result[0].forced_draft, true);
+      assert.equal(result[0].relation_subtype, null);
       assert.equal(result[1].review_status, 'verified');
       assert.equal(result[1].forced_draft, false);
+      assert.equal(result[1].relation_subtype, 'funded_awarded');
 
       await dbFixRelationships(SQL, ['--force'], { db });
 
       const links = db.all(
-        'SELECT policy_id, facility_id, link_type, review_status, evidence FROM policy_facility_links ORDER BY policy_id, facility_id'
+        'SELECT policy_id, facility_id, link_type, relation_subtype, review_status, evidence FROM policy_facility_links ORDER BY policy_id, facility_id'
       );
       assert.deepEqual(links, [
         {
           policy_id: 'eu-innovation-fund',
           facility_id: '1461',
           link_type: 'evidence',
+          relation_subtype: 'funded_awarded',
           review_status: 'verified',
           evidence: 'Explicitly reviewed by Gatekeeper.',
         },
@@ -284,6 +314,7 @@ test('enforces honest review gating and dbFixRelationships --force preserves evi
           policy_id: 'norway-longship',
           facility_id: '302',
           link_type: 'evidence',
+          relation_subtype: null,
           review_status: 'draft',
           evidence: 'Verified reviewer missing -> forced draft.',
         },

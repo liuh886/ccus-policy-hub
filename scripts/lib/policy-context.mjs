@@ -320,11 +320,23 @@ export function buildPolicyContext(
       source_refs,
     };
   });
-  const links = queryRows(
+  const hasRelationSubtype = queryRows(
     db,
-    `SELECT policy_id, facility_id, link_type, confidence, evidence, source_url, review_status FROM policy_facility_links WHERE policy_id IN (${placeholders}) ORDER BY policy_id, facility_id`,
+    'PRAGMA table_info(policy_facility_links)'
+  ).some((col) => col.name === 'relation_subtype');
+  const rawLinks = queryRows(
+    db,
+    `SELECT policy_id, facility_id, link_type${hasRelationSubtype ? ', relation_subtype' : ''}, confidence, evidence, source_url, review_status FROM policy_facility_links WHERE policy_id IN (${placeholders}) ORDER BY policy_id, facility_id`,
     target.policy_ids
   );
+  // Omit null relation_subtype so existing context bundles remain byte-identical.
+  const links = rawLinks.map((row) => {
+    if (row.relation_subtype == null) {
+      const { relation_subtype: _omit, ...rest } = row;
+      return rest;
+    }
+    return row;
+  });
   const by_type = {};
   for (const link of links)
     by_type[link.link_type || 'unknown'] =

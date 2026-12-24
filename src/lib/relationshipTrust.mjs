@@ -7,8 +7,29 @@ export const relationshipCopy = {
   unknown: { zh: '类型待确认', en: 'Unclassified association' },
 };
 
+export const RELATION_SUBTYPES = Object.freeze([
+  'funded_awarded',
+  'shortlisted',
+  'contracted',
+  'permitted',
+  'disclosed_use',
+]);
+
+export const relationSubtypeCopy = {
+  funded_awarded: { zh: '已获资助/授标', en: 'Funded / awarded' },
+  shortlisted: { zh: '入围/备选名单', en: 'Shortlisted' },
+  contracted: { zh: '已签署合同', en: 'Contracted' },
+  permitted: { zh: '已获行政许可', en: 'Permitted' },
+  disclosed_use: { zh: '披露实际享受/使用', en: 'Disclosed use' },
+};
+
 export function relationshipLabel(link, lang = 'en') {
   return (relationshipCopy[link?.link_type] || relationshipCopy.unknown)[lang];
+}
+
+export function relationSubtypeLabel(link, lang = 'en') {
+  if (link?.link_type !== 'evidence' || !link?.relation_subtype) return null;
+  return relationSubtypeCopy[link.relation_subtype]?.[lang] ?? null;
 }
 
 export function isVerifiedProjectEvidence(link) {

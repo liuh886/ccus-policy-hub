@@ -16,6 +16,18 @@
       "type": "string",
       "description": "country, subnational_region and sector are contextual matches; evidence is project-specific"
     },
+    "relation_subtype": {
+      "type": ["string", "null"],
+      "enum": [
+        "funded_awarded",
+        "shortlisted",
+        "contracted",
+        "permitted",
+        "disclosed_use",
+        null
+      ],
+      "description": "Optional evidentiary subtype for link_type='evidence'; must be null for country, subnational_region, and sector"
+    },
     "confidence": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
     "evidence": { "type": ["string", "null"] },
     "source_url": { "type": ["string", "null"] },
@@ -25,5 +37,20 @@
     },
     "created_at": { "type": ["string", "null"] },
     "updated_at": { "type": ["string", "null"] }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "link_type": { "const": "evidence" }
+        },
+        "required": ["link_type"]
+      },
+      "else": {
+        "properties": {
+          "relation_subtype": { "type": "null" }
+        }
+      }
+    }
+  ]
 }

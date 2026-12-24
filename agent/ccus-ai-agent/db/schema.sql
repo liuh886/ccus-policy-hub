@@ -233,6 +233,19 @@ CREATE TABLE IF NOT EXISTS policy_facility_links (
   policy_id TEXT NOT NULL,
   facility_id TEXT NOT NULL,
   link_type TEXT DEFAULT 'country',
+  relation_subtype TEXT
+    CHECK (
+      relation_subtype IS NULL OR (
+        link_type = 'evidence' AND
+        relation_subtype IN (
+          'funded_awarded',
+          'shortlisted',
+          'contracted',
+          'permitted',
+          'disclosed_use'
+        )
+      )
+    ),
   confidence REAL DEFAULT 0.3,
   evidence TEXT,
   source_url TEXT,

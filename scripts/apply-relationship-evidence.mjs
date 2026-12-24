@@ -10,6 +10,7 @@ import initSqlJs from 'sql.js';
 import { z } from 'astro/zod';
 import { acquireDbLock, atomicWriteDb } from './lib/db-write.mjs';
 import { queryRows } from './lib/sqlite-query.mjs';
+import { RELATION_SUBTYPES } from '../src/lib/relationshipTrust.mjs';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -20,6 +21,7 @@ export const RelationshipEvidenceLinkSchema = z.object({
     .trim()
     .min(1, 'facility_id must be a non-empty string'),
   link_type: z.literal('evidence'),
+  relation_subtype: z.enum(RELATION_SUBTYPES).nullable().optional(),
   confidence: z
     .number()
     .finite()
@@ -67,6 +69,15 @@ export function resolveEffectiveReviewStatus(item) {
 }
 
 export function validateRelationshipEvidenceInput(rawInput) {
+  if (Array.isArray(rawInput?.links)) {
+    for (const item of rawInput.links) {
+      if (item?.relation_subtype != null && item?.link_type !== 'evidence') {
+        throw new Error(
+          `relation_subtype is only allowed when link_type='evidence' (got link_type=${JSON.stringify(item?.link_type)}, relation_subtype=${JSON.stringify(item?.relation_subtype)})`
+        );
+      }
+    }
+  }
   const parsed = RelationshipEvidenceInputSchema.parse(rawInput);
   const seen = new Set();
   for (const link of parsed.links) {
@@ -115,12 +126,15 @@ export function applyRelationshipEvidence(db, rawInput) {
       const forcedDraft =
         item.review_status === 'verified' && effectiveReviewStatus === 'draft';
 
+      const relationSubtype = item.relation_subtype ?? null;
+
       db.run(
         `INSERT INTO policy_facility_links (
-          policy_id, facility_id, link_type, confidence, evidence, source_url, review_status, created_at, updated_at
-        ) VALUES (?, ?, 'evidence', ?, ?, ?, ?, ?, ?)
+          policy_id, facility_id, link_type, relation_subtype, confidence, evidence, source_url, review_status, created_at, updated_at
+        ) VALUES (?, ?, 'evidence', ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(policy_id, facility_id) DO UPDATE SET
           link_type = 'evidence',
+          relation_subtype = excluded.relation_subtype,
           confidence = excluded.confidence,
           evidence = excluded.evidence,
           source_url = excluded.source_url,
@@ -129,6 +143,7 @@ export function applyRelationshipEvidence(db, rawInput) {
         [
           item.policy_id,
           item.facility_id,
+          relationSubtype,
           item.confidence,
           item.evidence.trim(),
           item.source_url.trim(),
@@ -143,6 +158,7 @@ export function applyRelationshipEvidence(db, rawInput) {
         facility_id: item.facility_id,
         action: existing ? 'update' : 'insert',
         previous_link_type: existing ? existing.link_type : null,
+        relation_subtype: relationSubtype,
         requested_review_status: item.review_status,
         review_status: effectiveReviewStatus,
         forced_draft: forcedDraft,
