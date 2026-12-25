@@ -5,10 +5,17 @@ import tailwindcss from '@tailwindcss/vite';
 
 import sitemap from '@astrojs/sitemap';
 
+const siteUrl = process.env.SITE_URL || 'https://liuh886.github.io';
+const rawBase =
+  process.env.SITE_BASE !== undefined
+    ? process.env.SITE_BASE
+    : '/ccus-policy-hub';
+const siteBase = rawBase === '/' ? '' : rawBase.replace(/\/+$/, '');
+
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://liuh886.github.io',
-  base: '/ccus-policy-hub',
+  site: siteUrl,
+  base: siteBase || '/',
   trailingSlash: 'always',
   server: {
     host: '127.0.0.1',

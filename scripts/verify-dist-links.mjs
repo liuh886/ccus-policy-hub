@@ -72,8 +72,9 @@ function validateInternalPathname({
   }
 
   if (
-    pathname === `${siteBase}${siteBase}` ||
-    pathname.startsWith(`${siteBase}${siteBase}/`)
+    siteBase &&
+    (pathname === `${siteBase}${siteBase}` ||
+      pathname.startsWith(`${siteBase}${siteBase}/`))
   ) {
     return {
       type: `${prefix}double-base`,
@@ -209,12 +210,30 @@ function validateRelativeTarget({ rawUrl, pathname, fileRel, line, distRoot }) {
   };
 }
 
+function normalizeSiteBase(siteBase) {
+  return siteBase === '/' ? '' : String(siteBase ?? '').replace(/\/+$/, '');
+}
+
+function normalizeSiteOrigin(siteOrigin) {
+  const raw = String(siteOrigin ?? '').trim();
+  if (!raw) return DEFAULT_SITE_ORIGIN;
+  return new URL(raw).origin;
+}
+
+function readCliFlag(args, flag) {
+  const idx = args.indexOf(flag);
+  if (idx === -1 || idx + 1 >= args.length) return undefined;
+  return args[idx + 1];
+}
+
 export function verifyHtmlContent(
   html,
   fileRel,
   distRoot,
   { siteBase = DEFAULT_SITE_BASE, siteOrigin = DEFAULT_SITE_ORIGIN } = {}
 ) {
+  const normalizedBase = normalizeSiteBase(siteBase);
+  const normalizedOrigin = normalizeSiteOrigin(siteOrigin);
   const errors = [];
   const masked = stripNonDomBlocks(html);
 
@@ -287,14 +306,14 @@ export function verifyHtmlContent(
         });
         continue;
       }
-      if (parsed.origin !== siteOrigin) continue;
+      if (parsed.origin !== normalizedOrigin) continue;
       const issue = validateInternalPathname({
         pathname: parsed.pathname,
         rawUrl: rawHref,
         fileRel,
         line,
         distRoot,
-        siteBase,
+        siteBase: normalizedBase,
       });
       if (issue) errors.push(issue);
       continue;
@@ -310,7 +329,7 @@ export function verifyHtmlContent(
         fileRel,
         line,
         distRoot,
-        siteBase,
+        siteBase: normalizedBase,
       });
       if (issue) errors.push(issue);
     } else {
@@ -334,6 +353,8 @@ export function verifyRssContent(
   distRoot,
   { siteBase = DEFAULT_SITE_BASE, siteOrigin = DEFAULT_SITE_ORIGIN } = {}
 ) {
+  const normalizedBase = normalizeSiteBase(siteBase);
+  const normalizedOrigin = normalizeSiteOrigin(siteOrigin);
   const errors = [];
   const tagRe = /<(link|guid)(?:\s+[^>]*)?>([^<]+)<\/\1>/gi;
   for (const match of xml.matchAll(tagRe)) {
@@ -354,14 +375,14 @@ export function verifyRssContent(
         });
         continue;
       }
-      if (parsed.origin !== siteOrigin) continue;
+      if (parsed.origin !== normalizedOrigin) continue;
       const issue = validateInternalPathname({
         pathname: parsed.pathname,
         rawUrl,
         fileRel,
         line,
         distRoot,
-        siteBase,
+        siteBase: normalizedBase,
         isRss: true,
       });
       if (issue) errors.push(issue);
@@ -372,7 +393,7 @@ export function verifyRssContent(
         fileRel,
         line,
         distRoot,
-        siteBase,
+        siteBase: normalizedBase,
         isRss: true,
       });
       if (issue) errors.push(issue);
@@ -399,6 +420,8 @@ export function verifyDistLinks({
   siteOrigin = DEFAULT_SITE_ORIGIN,
   requireRss = true,
 } = {}) {
+  const normalizedBase = normalizeSiteBase(siteBase);
+  const normalizedOrigin = normalizeSiteOrigin(siteOrigin);
   const resolvedDist = path.resolve(distRoot);
   if (!fs.existsSync(resolvedDist)) {
     throw new Error(`dist directory does not exist: ${resolvedDist}`);
@@ -414,7 +437,10 @@ export function verifyDistLinks({
     const rel = path.relative(resolvedDist, filePath).replace(/\\/g, '/');
     const html = fs.readFileSync(filePath, 'utf8');
     errors.push(
-      ...verifyHtmlContent(html, rel, resolvedDist, { siteBase, siteOrigin })
+      ...verifyHtmlContent(html, rel, resolvedDist, {
+        siteBase: normalizedBase,
+        siteOrigin: normalizedOrigin,
+      })
     );
   }
 
@@ -425,8 +451,8 @@ export function verifyDistLinks({
     const xml = fs.readFileSync(rssPath, 'utf8');
     errors.push(
       ...verifyRssContent(xml, 'rss.xml', resolvedDist, {
-        siteBase,
-        siteOrigin,
+        siteBase: normalizedBase,
+        siteOrigin: normalizedOrigin,
       })
     );
   } else if (requireRss) {
@@ -452,13 +478,24 @@ if (
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   const args = process.argv.slice(2);
-  const rootArgIdx = args.indexOf('--root');
-  const distRoot =
-    rootArgIdx !== -1 && args[rootArgIdx + 1]
-      ? path.resolve(args[rootArgIdx + 1])
-      : path.resolve('dist');
+  const rootArg = readCliFlag(args, '--root');
+  const distRoot = rootArg ? path.resolve(rootArg) : path.resolve('dist');
+  const baseArg = readCliFlag(args, '--base');
+  const siteBase = normalizeSiteBase(
+    baseArg !== undefined
+      ? baseArg
+      : process.env.SITE_BASE !== undefined
+        ? process.env.SITE_BASE
+        : DEFAULT_SITE_BASE
+  );
+  const originArg = readCliFlag(args, '--origin');
+  const siteOrigin = normalizeSiteOrigin(
+    originArg !== undefined
+      ? originArg
+      : process.env.SITE_URL || DEFAULT_SITE_ORIGIN
+  );
 
-  const result = verifyDistLinks({ distRoot });
+  const result = verifyDistLinks({ distRoot, siteBase, siteOrigin });
   const counts = {};
   for (const err of result.errors) {
     counts[err.type] = (counts[err.type] || 0) + 1;

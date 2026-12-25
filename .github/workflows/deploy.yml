@@ -224,3 +224,97 @@ jobs:
           done
           echo "::error::Live Pages verification failed for $EXPECTED_COMMIT at $MANIFEST_URL."
           exit 1
+
+  deploy-cloudflare:
+    needs: [check, package]
+    if: needs.check.outputs.should_deploy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check Cloudflare deployment secrets
+        id: gate
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "Cloudflare secrets not configured; skipping Cloudflare mirror deploy."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "enabled=true" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout deployed commit
+        if: steps.gate.outputs.enabled == 'true'
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.package.outputs.expected_commit }}
+
+      - name: Install pnpm
+        if: steps.gate.outputs.enabled == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Use Node.js
+        if: steps.gate.outputs.enabled == 'true'
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Build and verify Cloudflare root-base bundle
+        if: steps.gate.outputs.enabled == 'true'
+        shell: bash
+        env:
+          EXPECTED_COMMIT: ${{ needs.package.outputs.expected_commit }}
+          RAW_SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL || 'https://ccus-policy-hub.ccus-policy-hub.workers.dev' }}
+          PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN || '' }}
+        run: |
+          SITE_URL="${RAW_SITE_URL%/}"
+          pnpm install --frozen-lockfile
+          pnpm gen
+          SITE_BASE="" SITE_URL="$SITE_URL" pnpm build
+          node scripts/verify-dist-links.mjs --root dist --base "" --origin "$SITE_URL"
+          pnpm data:consume --root dist --expect-commit "$EXPECTED_COMMIT"
+          pnpm evidence:consume --root dist --expect-commit "$EXPECTED_COMMIT"
+          pnpm catalog:consume --root dist --expect-commit "$EXPECTED_COMMIT"
+
+      - name: Deploy static assets to Cloudflare Workers
+        if: steps.gate.outputs.enabled == 'true'
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_HIDE_BANNER: 'true'
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4.177.0 deploy
+
+      - name: Smoke check live Cloudflare deployment
+        if: steps.gate.outputs.enabled == 'true'
+        shell: bash
+        env:
+          EXPECTED_COMMIT: ${{ needs.package.outputs.expected_commit }}
+          RAW_SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL || 'https://ccus-policy-hub.ccus-policy-hub.workers.dev' }}
+        run: |
+          SITE_URL="${RAW_SITE_URL%/}"
+          MANIFEST_URL="${SITE_URL}/data/manifest.json"
+          RELEASE_URL="${SITE_URL}/data/release.json"
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsSL --max-time 15 "$MANIFEST_URL" >/dev/null \
+              && live_commit=$(curl -fsSL --max-time 15 "$RELEASE_URL" | jq -er '.commit') \
+              && [[ "$live_commit" == "$EXPECTED_COMMIT" ]]; then
+              echo "Live Cloudflare smoke check passed for $EXPECTED_COMMIT at $MANIFEST_URL."
+              exit 0
+            fi
+            if (( attempt < 6 )); then
+              delay=$((attempt * 10))
+              echo "Live Cloudflare not yet converged (attempt $attempt/6); retrying in ${delay}s..."
+              sleep "$delay"
+            fi
+          done
+          echo "::error::Live Cloudflare smoke check failed for $EXPECTED_COMMIT at $MANIFEST_URL."
+          exit 1

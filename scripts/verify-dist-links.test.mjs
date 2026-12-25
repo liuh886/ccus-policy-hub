@@ -1,14 +1,20 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import {
   verifyDistLinks,
   verifyHtmlContent,
   verifyRssContent,
 } from './verify-dist-links.mjs';
+
+const SCRIPT_PATH = fileURLToPath(
+  new URL('./verify-dist-links.mjs', import.meta.url)
+);
 
 function withTempDist(files, fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ccus-dist-links-'));
@@ -136,6 +142,63 @@ test('verifyDistLinks validates complete temp dist directory', () => {
       assert.equal(result.htmlFiles, 3);
       assert.equal(result.rssChecked, true);
       assert.deepEqual(result.errors, []);
+    }
+  );
+});
+
+test('verifyDistLinks supports empty siteBase without false double-base errors', () => {
+  const cfOrigin = 'https://ccus-policy-hub.example.workers.dev';
+  withTempDist(
+    {
+      'index.html': `<html><head><link rel="canonical" href="${cfOrigin}/" /><link rel="alternate" hreflang="en" href="${cfOrigin}/en/" /></head><body><a href="/policy/">Policies</a><a href="/en/">EN</a></body></html>`,
+      'en/index.html': `<html><head><link rel="canonical" href="${cfOrigin}/en/" /><link rel="alternate" hreflang="zh-CN" href="${cfOrigin}/" /></head><body><a href="/">ZH</a></body></html>`,
+      '404.html': `<html><head><link rel="canonical" href="${cfOrigin}/404/" /></head><body>Not found</body></html>`,
+      'policy/index.html':
+        '<html><body><a href="/">Home</a><a href="../reports/2601_ESG30/paper_draft.pdf">PDF</a></body></html>',
+      'reports/2601_ESG30/paper_draft.pdf': '%PDF-1.4',
+      'rss.xml': `<rss><channel><link>${cfOrigin}/</link><item><link>${cfOrigin}/policy/</link><guid isPermaLink="true">${cfOrigin}/policy/</guid></item></channel></rss>`,
+    },
+    (distRoot) => {
+      const result = verifyDistLinks({
+        distRoot,
+        siteBase: '',
+        siteOrigin: cfOrigin,
+      });
+      assert.equal(result.htmlFiles, 4);
+      assert.equal(result.rssChecked, true);
+      assert.deepEqual(result.errors, []);
+
+      const stdout = execFileSync(
+        process.execPath,
+        [SCRIPT_PATH, '--root', distRoot, '--base', '', '--origin', cfOrigin],
+        { encoding: 'utf8' }
+      );
+      const summary = JSON.parse(stdout.trim());
+      assert.equal(summary.errorCount, 0);
+    }
+  );
+});
+
+test('verifyHtmlContent catches leaked subpath links when siteBase is empty', () => {
+  withTempDist(
+    {
+      'index.html': '<html><body>Home</body></html>',
+      'reports/2601_ESG30/index.html': '<html><body>Report</body></html>',
+    },
+    (distRoot) => {
+      const errors = verifyHtmlContent(
+        '<html><body><a href="/ccus-policy-hub/reports/2601_ESG30/">Leaked</a></body></html>',
+        'index.html',
+        distRoot,
+        {
+          siteBase: '',
+          siteOrigin: 'https://ccus-policy-hub.example.workers.dev',
+        }
+      );
+      assert.deepEqual(
+        errors.map((e) => e.type),
+        ['broken-link']
+      );
     }
   );
 });

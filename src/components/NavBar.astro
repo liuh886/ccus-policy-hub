@@ -22,7 +22,7 @@ const navItems = [
   const homePath = prefix.replace(/\/$/, '');
   const active =
     normalizedHref === homePath
-      ? currentPath === homePath
+      ? currentPath === (homePath || '/')
       : currentPath === normalizedHref ||
         currentPath.startsWith(`${normalizedHref}/`);
   return { ...item, active };

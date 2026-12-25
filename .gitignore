@@ -88,6 +88,7 @@ node_modules/
 dist/
 artifacts/
 .astro/
+.wrangler/
 .vscode/
 
 # --- Absolute Entry Points (Must be tracked) ---

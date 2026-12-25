@@ -31,8 +31,9 @@
 </div>
 
 <script>
-  const PAGEFIND_CSS_HREF = `${import.meta.env.BASE_URL}/pagefind/pagefind-ui.css`;
-  const PAGEFIND_JS_SRC = `${import.meta.env.BASE_URL}/pagefind/pagefind-ui.js`;
+  const PAGEFIND_BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const PAGEFIND_CSS_HREF = `${PAGEFIND_BASE}/pagefind/pagefind-ui.css`;
+  const PAGEFIND_JS_SRC = `${PAGEFIND_BASE}/pagefind/pagefind-ui.js`;
 
   function initSearch() {
     const searchContainer = document.getElementById('search');
