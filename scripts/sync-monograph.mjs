@@ -4,6 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveMonographUrl } from '../src/lib/monograph.ts';
+import {
+  HUB_POLICIES_FILENAME,
+  HUB_POLICIES_HEADER,
+} from './export-hub-policies-table.mjs';
 
 const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -181,10 +185,124 @@ function validateRouteHref(href, label, validHashes, errors) {
   }
 }
 
+export function validateHubPoliciesTable(hubPoliciesPath) {
+  const errors = [];
+
+  if (!fs.existsSync(hubPoliciesPath)) {
+    return {
+      ok: false,
+      errors: [`Missing hub policies table: ${hubPoliciesPath}`],
+      policyCount: null,
+      generatedAt: null,
+      source: null,
+    };
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(fs.readFileSync(hubPoliciesPath, 'utf8'));
+  } catch (err) {
+    return {
+      ok: false,
+      errors: [`Invalid JSON in ${hubPoliciesPath}: ${err.message}`],
+      policyCount: null,
+      generatedAt: null,
+      source: null,
+    };
+  }
+
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return {
+      ok: false,
+      errors: [
+        `hub-policies-table.json must be a JSON object: ${hubPoliciesPath}`,
+      ],
+      policyCount: null,
+      generatedAt: null,
+      source: null,
+    };
+  }
+
+  if (typeof payload.name !== 'string' || !payload.name.trim()) {
+    errors.push('hub-policies-table.json name must be a non-empty string');
+  }
+
+  if (!Array.isArray(payload.rows) || payload.rows.length < 2) {
+    errors.push(
+      'hub-policies-table.json rows must be an array with at least 2 rows (header + data)'
+    );
+    return {
+      ok: false,
+      errors,
+      policyCount: null,
+      generatedAt:
+        typeof payload.generated_at === 'string' ? payload.generated_at : null,
+      source: typeof payload.source === 'string' ? payload.source : null,
+    };
+  }
+
+  const expectedCols = HUB_POLICIES_HEADER.length;
+  const header = payload.rows[0];
+  if (
+    !Array.isArray(header) ||
+    header.length !== expectedCols ||
+    !HUB_POLICIES_HEADER.every((col, idx) => header[idx] === col)
+  ) {
+    errors.push(
+      `hub-policies-table.json header must exactly match ${JSON.stringify(HUB_POLICIES_HEADER)}`
+    );
+  }
+
+  const seenIds = new Set();
+  payload.rows.forEach((row, rowIdx) => {
+    if (!Array.isArray(row)) {
+      errors.push(`hub-policies-table.json rows[${rowIdx}] must be an array`);
+      return;
+    }
+    if (row.length !== expectedCols) {
+      errors.push(
+        `hub-policies-table.json rows[${rowIdx}] column count (${row.length}) must equal ${expectedCols}`
+      );
+    }
+    row.forEach((cell, colIdx) => {
+      if (typeof cell !== 'string') {
+        errors.push(
+          `hub-policies-table.json rows[${rowIdx}][${colIdx}] must be a string (got ${cell === null ? 'null' : typeof cell})`
+        );
+      }
+    });
+    if (rowIdx >= 1 && typeof row[0] === 'string') {
+      const policyId = row[0].trim();
+      if (!policyId) {
+        errors.push(
+          `hub-policies-table.json rows[${rowIdx}][0] policy ID must be non-empty`
+        );
+      } else if (seenIds.has(policyId)) {
+        errors.push(
+          `hub-policies-table.json duplicate policy ID "${policyId}" at rows[${rowIdx}]`
+        );
+      } else {
+        seenIds.add(policyId);
+      }
+    }
+  });
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    policyCount: payload.rows.length - 1,
+    generatedAt:
+      typeof payload.generated_at === 'string' ? payload.generated_at : null,
+    source: typeof payload.source === 'string' ? payload.source : null,
+  };
+}
+
 export function validateMonograph({
   outDir = DEFAULT_OUT_DIR,
   htmlPath = path.join(outDir, HTML_FILENAME),
   manifestPath = path.join(outDir, MANIFEST_FILENAME),
+  hubPoliciesPath = path.join(outDir, HUB_POLICIES_FILENAME),
+  requireHubPolicies = false,
 } = {}) {
   const errors = [];
 
@@ -367,12 +485,26 @@ export function validateMonograph({
     });
   }
 
+  let hubPolicies = null;
+  if (requireHubPolicies || fs.existsSync(hubPoliciesPath)) {
+    const hubCheck = validateHubPoliciesTable(hubPoliciesPath);
+    if (!hubCheck.ok) {
+      errors.push(...hubCheck.errors);
+    }
+    hubPolicies = {
+      policy_count: hubCheck.policyCount,
+      generated_at: hubCheck.generatedAt,
+      source: hubCheck.source,
+    };
+  }
+
   return {
     ok: errors.length === 0,
     errors,
     stats: parsed.stats,
     sha256: actualSha,
     date: parsed.date,
+    hubPolicies,
   };
 }
 
@@ -499,7 +631,7 @@ if (
 
   try {
     if (checkMode) {
-      const result = validateMonograph({ outDir });
+      const result = validateMonograph({ outDir, requireHubPolicies: true });
       if (!result.ok) {
         console.error('[monograph:check] FAILED');
         for (const err of result.errors) {
@@ -513,6 +645,7 @@ if (
           sha256: result.sha256,
           stats: result.stats,
           date: result.date,
+          hub_policies: result.hubPolicies,
         })
       );
     } else {

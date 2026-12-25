@@ -9,9 +9,11 @@
  * 3. Quality metrics (`src/data/quality_metrics.generated.json`)
  * 4. Public API/context/evidence/catalog payloads (`public/data/**`)
  * 5. Policy-link projection verification (`syncPolicyLinkProjections` check)
+ * 6. Read-only monograph Table 04 snapshot (`public/monograph/hub-policies-table.json`)
  */
 
 import fs from 'fs';
+import path from 'path';
 import { pathToFileURL } from 'url';
 import initSqlJs from 'sql.js';
 import { dbExportI18n } from '../agent/ccus-ai-agent/logic/commands/export.mjs';
@@ -21,6 +23,7 @@ import { runCleanExportSync } from './export-md-clean-sync.mjs';
 import { generateMetrics } from './generate-quality-metrics.mjs';
 import { generatePublicData } from './generate-public-data.mjs';
 import { syncPolicyLinkProjections } from './sync-policy-link-projections.mjs';
+import { exportHubPoliciesTable } from './export-hub-policies-table.mjs';
 
 export async function runGen() {
   if (!fs.existsSync(DB_PATH)) {
@@ -49,6 +52,11 @@ export async function runGen() {
       }
       console.log(
         `Policy-link projections verified (${linkCheck.facilitiesWithLinks} facilities with links, 0 mismatches).`
+      );
+
+      const hubTable = await exportHubPoliciesTable({ db: db.db });
+      console.log(
+        `Exported monograph Table 04 snapshot (${hubTable.policyCount} policies, as of ${hubTable.payload.generated_at}) -> ${path.relative(process.cwd(), hubTable.outPath)}`
       );
     } finally {
       db.close();

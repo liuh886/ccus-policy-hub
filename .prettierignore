@@ -53,3 +53,4 @@ public/data/passports/
 
 # Upstream standalone monograph HTML must keep exact source bytes & SHA-256
 public/monograph/ccs-handbook.html
+public/monograph/hub-policies-table.json

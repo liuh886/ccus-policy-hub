@@ -230,7 +230,7 @@ jobs:
       - name: Verify byte-identical regeneration
         run: |
           hash_trees() {
-            find src/content/policies src/content/facilities src/content/countries public/data src/data/dataset_versions.json src/data/i18n_dictionary.json src/data/quality_metrics.generated.json -type f | sort | xargs sha256sum
+            find src/content/policies src/content/facilities src/content/countries public/data public/monograph/hub-policies-table.json src/data/dataset_versions.json src/data/i18n_dictionary.json src/data/quality_metrics.generated.json -type f | sort | xargs sha256sum
           }
           hash_trees > /tmp/gen-a.txt
           pnpm gen > /dev/null
