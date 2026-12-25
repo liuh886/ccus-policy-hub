@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fig. 3.1 — Decoupled Source–Transport–Storage CCS Hub &amp; Cluster Topology</title>
+<style>
+  :root {
+    --bg: #f7faf9;
+    --ink: #0f2428;
+    --muted: #455e63;
+    --teal: #0c5c56;
+    --amber: #b86b1d;
+    --slate: #3a4f59;
+    --line: #cfdcdb;
+    --card: rgba(255, 255, 255, 0.93);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    font-family: "Inter", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage {
+    transform-origin: center center;
+    flex-shrink: 0;
+    position: relative; width: 1600px; height: 960px;
+    margin: 0 auto; background: var(--bg); overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  .header {
+    position: absolute; top: 26px; left: 34px; z-index: 20; pointer-events: none;
+  }
+  .fig-kicker {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--teal); border-bottom: 2px solid var(--teal);
+    padding-bottom: 2px; margin-bottom: 6px;
+  }
+  .fig-title { font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .fig-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .hint {
+    position: absolute; right: 30px; top: 28px; font-size: 10.5px; color: var(--muted);
+    background: rgba(255,255,255,0.78); border: 1px solid var(--line);
+    border-radius: 3px; padding: 4px 8px; z-index: 20;
+  }
+  #leaders {
+    position: absolute; inset: 0; width: 1600px; height: 960px;
+    pointer-events: none; z-index: 12;
+  }
+  .callout {
+    position: absolute; z-index: 15; width: 252px;
+    background: var(--card); border: 1px solid var(--line);
+    border-left: 3px solid var(--teal); border-radius: 3px;
+    padding: 6px 9px; box-shadow: 0 2px 8px rgba(15, 36, 40, 0.06);
+    pointer-events: none; transform: translateY(-50%);
+  }
+  .callout.amber { border-left-color: var(--amber); }
+  .callout.slate { border-left-color: var(--slate); }
+  .callout .en { font-size: 11.5px; font-weight: 700; color: var(--ink); line-height: 1.22; }
+  .callout .zh { font-size: 10.5px; font-weight: 500; color: var(--teal); margin-top: 1px; line-height: 1.22; }
+  .callout.amber .zh { color: var(--amber); }
+  .callout.slate .zh { color: var(--slate); }
+  .callout .spec { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+
+  .chain-bar {
+    position: absolute; left: 34px; right: 34px; bottom: 22px;
+    display: grid; grid-template-columns: 1fr 1.25fr 1fr;
+    gap: 12px; z-index: 20; pointer-events: none;
+  }
+  .chain-box {
+    background: var(--card); border: 1px solid var(--line);
+    border-top: 3px solid var(--slate); border-radius: 4px;
+    padding: 8px 12px; font-size: 11px;
+  }
+  .chain-box.mid { border-top-color: var(--amber); }
+  .chain-box.end { border-top-color: var(--teal); }
+  .chain-box .t { font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+  .chain-box .d { font-size: 10px; color: var(--muted); line-height: 1.3; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <div class="header">
+    <div class="fig-kicker">Chapter 03 · Figure 3.1 · Commercial &amp; Infrastructure Topology</div>
+    <div class="fig-title">Decoupled Source–Transport–Storage (T&amp;S) CCS Hub &amp; Cluster <span class="fig-provenance-badge" style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;letter-spacing:0.03em;background:#e6f2ef;color:#0f5132;border:1px solid #b6dcd2;vertical-align:middle;">Conceptual Illustration</span></div>
+    <div class="fig-sub">源-运-储解耦 CCS 枢纽与集群架构（多行业排放源 · 共享汇集管汇与压缩中心 · 管道/液化船双通道 · 海上多井模板封存）</div>
+  </div>
+  <div class="hint">Interactive 3D · Drag to orbit · Scroll to zoom · <button id="resetViewBtn" style="border:none;background:#0c5c56;color:#fff;font-size:10px;padding:2px 7px;border-radius:3px;cursor:pointer;margin-left:4px;">Reset View</button></div>
+
+  <svg id="leaders" viewBox="0 0 1600 960"></svg>
+  <div id="labels"></div>
+
+  <div class="chain-bar">
+    <div class="chain-box">
+      <div class="t">1. Capture Domain (Emitter Risk) · 捕集端</div>
+      <div class="d">Independent industrial emitters (cement, steel, power/AIDC) pay tariff to enter shared manifold; no subsurface liability.</div>
+    </div>
+    <div class="chain-box mid">
+      <div class="t">2. Shared T&amp;S Transport Hub (Regulated Utility) · 共享输运端</div>
+      <div class="d">CO₂ spec: ≥99% purity, H₂O &lt;30 ppm. Dual routing: dense-phase trunk pipeline (10–15 MPa) + LCO₂ carrier (−26 °C / 1.5–1.8 MPa).</div>
+    </div>
+    <div class="chain-box end">
+      <div class="t">3. Offshore Storage Hub (Long-Term Stewardship) · 封存端</div>
+      <div class="d">Shared multi-well subsea template injecting into deep saline aquifer with pooled MMV and post-closure liability transfer.</div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const W = 1600, H = 960;
+const stage = document.getElementById('stage');
+const labelsEl = document.getElementById('labels');
+const leadersSvg = document.getElementById('leaders');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0xf7faf9, 1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement, leadersSvg);
+
+const scene = new THREE.Scene();
+const aspect = W / H;
+const frustum = 11.8;
+const camera = new THREE.OrthographicCamera(
+  -frustum * aspect / 2, frustum * aspect / 2,
+  frustum / 2, -frustum / 2,
+  0.1, 140
+);
+camera.position.set(14.5, 11.8, 17.5);
+camera.lookAt(0.2, -0.2, 0.0);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.target.set(0.2, -0.2, 0.0);
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc7d5d2, 1.15));
+const key = new THREE.DirectionalLight(0xfffaf0, 1.25);
+key.position.set(14, 22, 16);
+key.castShadow = true;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xcfe4e2, 0.55);
+fill.position.set(-14, 6, -8);
+scene.add(fill);
+
+function addEdges(mesh, color = 0x0f2428, opacity = 0.25) {
+  mesh.add(new THREE.LineSegments(
+    new THREE.EdgesGeometry(mesh.geometry, 28),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+  ));
+  return mesh;
+}
+
+// Terrain: Onshore land slab (left) + Offshore ocean/seabed slab (right)
+const land = new THREE.Mesh(
+  new THREE.BoxGeometry(8.8, 1.1, 7.6),
+  new THREE.MeshStandardMaterial({ color: 0xd9d2c3, roughness: 0.92 })
+);
+land.position.set(-3.2, -0.55, 0);
+land.receiveShadow = true;
+addEdges(land, 0x0f2428, 0.26);
+scene.add(land);
+
+// Subsurface geological base beneath seabed
+const seabedBase = new THREE.Mesh(
+  new THREE.BoxGeometry(6.8, 1.6, 7.6),
+  new THREE.MeshStandardMaterial({ color: 0xd9c7a8, roughness: 0.88, transparent: true, opacity: 0.42 })
+);
+seabedBase.position.set(4.6, -1.65, 0);
+addEdges(seabedBase, 0x0f2428, 0.25);
+scene.add(seabedBase);
+
+const caprockSlice = new THREE.Mesh(
+  new THREE.BoxGeometry(6.8, 0.36, 7.6),
+  new THREE.MeshStandardMaterial({ color: 0x3a4f59, roughness: 0.85, transparent: true, opacity: 0.72 })
+);
+caprockSlice.position.set(4.6, -0.68, 0);
+addEdges(caprockSlice, 0x0f2428, 0.28);
+scene.add(caprockSlice);
+
+// Offshore water surface
+const sea = new THREE.Mesh(
+  new THREE.BoxGeometry(6.8, 0.50, 7.6),
+  new THREE.MeshStandardMaterial({ color: 0x4b94a6, roughness: 0.35, transparent: true, opacity: 0.40 })
+);
+sea.position.set(4.6, -0.25, 0);
+addEdges(sea, 0x2f7d8f, 0.30);
+scene.add(sea);
+
+// Commercial Boundary dashed lines on top plane
+function addBoundaryZ(x, color = 0xb86b1d) {
+  const pts = [new THREE.Vector3(x, 0.04, -3.7), new THREE.Vector3(x, 0.04, 3.7)];
+  const l = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineDashedMaterial({ color, dashSize: 0.25, gapSize: 0.16 })
+  );
+  l.computeLineDistances();
+  scene.add(l);
+}
+addBoundaryZ(-4.05, 0x3a4f59);
+addBoundaryZ(1.20, 0xb86b1d);
+
+// Helper: create pipe tube between 3D points
+function addPipe(points, radius = 0.065, color = 0x0c5c56) {
+  const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.12);
+  const mesh = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 32, radius, 10, false),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.38, metalness: 0.3 })
+  );
+  scene.add(mesh);
+  return mesh;
+}
+
+// --- 1. Industrial Emitters (x = -6.0) ---
+const bMat = new THREE.MeshStandardMaterial({ color: 0x768082, roughness: 0.72 });
+const capMat = new THREE.MeshStandardMaterial({ color: 0x0c5c56, roughness: 0.42, metalness: 0.2 });
+
+// Emitter A: Cement Plant (z = -2.4)
+const cem = new THREE.Group();
+const kiln = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.35, 14), bMat);
+kiln.rotation.z = Math.PI / 2; kiln.rotation.y = 0.15; kiln.position.set(0, 0.32, 0);
+addEdges(kiln, 0x0f2428, 0.25); cem.add(kiln);
+const tower = new THREE.Mesh(new THREE.BoxGeometry(0.52, 1.35, 0.52), bMat);
+tower.position.set(-0.55, 0.68, -0.1); addEdges(tower, 0x0f2428, 0.28); cem.add(tower);
+const cemAbs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.05, 12), capMat);
+cemAbs.position.set(0.62, 0.52, 0.22); addEdges(cemAbs, 0x0f2428, 0.22); cem.add(cemAbs);
+cem.position.set(-6.0, 0, -2.35);
+scene.add(cem);
+
+// Emitter B: Steel Plant (z = 0.0)
+const stl = new THREE.Group();
+const bf = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 1.45, 16), new THREE.MeshStandardMaterial({ color: 0x5c686b, roughness: 0.6 }));
+bf.position.set(-0.35, 0.72, 0); addEdges(bf, 0x0f2428, 0.28); stl.add(bf);
+const hall = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.58, 0.95), bMat);
+hall.position.set(0.15, 0.29, -0.2); addEdges(hall, 0x0f2428, 0.25); stl.add(hall);
+const stlAbs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.05, 12), capMat);
+stlAbs.position.set(0.68, 0.52, 0.28); addEdges(stlAbs, 0x0f2428, 0.22); stl.add(stlAbs);
+stl.position.set(-6.0, 0, 0.0);
+scene.add(stl);
+
+// Emitter C: Power / AIDC Gas Turbine (z = +2.35)
+const pwr = new THREE.Group();
+const turb = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.62, 0.78), new THREE.MeshStandardMaterial({ color: 0x8c7a6b, roughness: 0.75 }));
+turb.position.set(-0.15, 0.31, 0); addEdges(turb, 0x0f2428, 0.28); pwr.add(turb);
+const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 1.38, 12), new THREE.MeshStandardMaterial({ color: 0xb86b1d, roughness: 0.5 }));
+stack.position.set(-0.38, 0.95, -0.15); addEdges(stack, 0x0f2428, 0.24); pwr.add(stack);
+const pwrAbs = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.05, 12), capMat);
+pwrAbs.position.set(0.62, 0.52, 0.15); addEdges(pwrAbs, 0x0f2428, 0.22); pwr.add(pwrAbs);
+pwr.position.set(-6.0, 0, 2.35);
+scene.add(pwr);
+
+// --- 2. Shared Gathering Manifold & Onshore Compression Hub ---
+const manifold = new THREE.Mesh(
+  new THREE.BoxGeometry(0.65, 0.42, 2.55),
+  new THREE.MeshStandardMaterial({ color: 0x3a4f59, roughness: 0.45, metalness: 0.3 })
+);
+manifold.position.set(-3.15, 0.21, 0);
+addEdges(manifold, 0x0f2428, 0.32);
+scene.add(manifold);
+
+const compHub = new THREE.Mesh(
+  new THREE.BoxGeometry(1.45, 0.85, 1.65),
+  new THREE.MeshStandardMaterial({ color: 0x0c5c56, roughness: 0.42, metalness: 0.25 })
+);
+compHub.position.set(-1.35, 0.42, -0.75);
+addEdges(compHub, 0x0f2428, 0.3);
+scene.add(compHub);
+
+// Tie-in pipelines from emitters to gathering manifold
+addPipe([new THREE.Vector3(-5.35, 0.26, -2.15), new THREE.Vector3(-4.2, 0.26, -2.15), new THREE.Vector3(-3.45, 0.26, -0.95)], 0.055, 0x0c5c56);
+addPipe([new THREE.Vector3(-5.30, 0.26, 0.28), new THREE.Vector3(-3.45, 0.26, 0.0)], 0.055, 0x0c5c56);
+addPipe([new THREE.Vector3(-5.35, 0.26, 2.48), new THREE.Vector3(-4.2, 0.26, 2.48), new THREE.Vector3(-3.45, 0.26, 0.95)], 0.055, 0x0c5c56);
+// Manifold -> Compression Hub
+addPipe([new THREE.Vector3(-2.82, 0.28, -0.75), new THREE.Vector3(-2.08, 0.28, -0.75)], 0.085, 0x0c5c56);
+
+// --- 3. Dual Transport Routes ---
+// Route A: Trunk Pipeline (dense-phase supercritical/liquid CO2, 10-15 MPa)
+addPipe([
+  new THREE.Vector3(-0.62, 0.22, -1.15),
+  new THREE.Vector3(1.15, 0.22, -1.15),
+  new THREE.Vector3(1.65, -0.45, -1.15),
+  new THREE.Vector3(4.85, -0.45, -1.15)
+], 0.095, 0x0c5c56);
+
+// Route B: LCO2 Liquefaction Terminal, Spherical Tanks & Carrier Vessel
+const termPad = new THREE.Mesh(
+  new THREE.BoxGeometry(2.15, 0.14, 2.05),
+  new THREE.MeshStandardMaterial({ color: 0x6b7778, roughness: 0.78 })
+);
+termPad.position.set(0.05, 0.07, 1.95);
+addEdges(termPad, 0x0f2428, 0.28);
+scene.add(termPad);
+
+// Spherical LCO2 insulated storage tanks
+const tankMat = new THREE.MeshStandardMaterial({ color: 0xf4f7f6, roughness: 0.3, metalness: 0.15 });
+[-0.45, 0.45].forEach(dx => {
+  const tank = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 16), tankMat);
+  tank.position.set(0.05 + dx, 0.56, 1.95);
+  addEdges(tank, 0x0c5c56, 0.22);
+  scene.add(tank);
+});
+// Feeder pipe compression hub -> LCO2 terminal
+addPipe([
+  new THREE.Vector3(-1.35, 0.24, 0.08),
+  new THREE.Vector3(-1.35, 0.24, 1.95),
+  new THREE.Vector3(-0.42, 0.24, 1.95)
+], 0.068, 0xb86b1d);
+
+// Jetty arm extending into water
+const jetty = new THREE.Mesh(
+  new THREE.BoxGeometry(1.15, 0.12, 0.36),
+  new THREE.MeshStandardMaterial({ color: 0x5c686b, roughness: 0.7 })
+);
+jetty.position.set(1.55, 0.06, 1.95);
+addEdges(jetty, 0x0f2428, 0.25);
+scene.add(jetty);
+
+// LCO2 Carrier Ship sailing toward offshore hub
+const ship = new THREE.Group();
+const hull = new THREE.Mesh(
+  new THREE.BoxGeometry(1.65, 0.26, 0.56),
+  new THREE.MeshStandardMaterial({ color: 0x0f2428, roughness: 0.45 })
+);
+hull.position.set(0, 0.13, 0); ship.add(hull);
+[-0.38, 0.12].forEach(cx => {
+  const cyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.20, 0.20, 0.42, 14),
+    new THREE.MeshStandardMaterial({ color: 0xf4f7f6, roughness: 0.32 })
+  );
+  cyl.rotation.z = Math.PI / 2; cyl.position.set(cx, 0.34, 0);
+  ship.add(cyl);
+});
+const bridge = new THREE.Mesh(
+  new THREE.BoxGeometry(0.32, 0.34, 0.42),
+  new THREE.MeshStandardMaterial({ color: 0xb86b1d, roughness: 0.45 })
+);
+bridge.position.set(-0.65, 0.38, 0); ship.add(bridge);
+ship.position.set(3.45, 0.02, 1.95);
+scene.add(ship);
+
+// Shipping route dashed arrow
+const shipPts = [new THREE.Vector3(2.15, 0.03, 1.95), new THREE.Vector3(5.35, 0.03, 1.45), new THREE.Vector3(5.35, 0.03, 0.35)];
+const shipRoute = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(shipPts),
+  new THREE.LineDashedMaterial({ color: 0xb86b1d, dashSize: 0.22, gapSize: 0.14 })
+);
+shipRoute.computeLineDistances();
+scene.add(shipRoute);
+
+// --- 4. Offshore Shared T&S Storage Hub (Multi-well Template) ---
+const template = new THREE.Mesh(
+  new THREE.BoxGeometry(1.55, 0.28, 1.35),
+  new THREE.MeshStandardMaterial({ color: 0x0c5c56, roughness: 0.4, metalness: 0.32 })
+);
+template.position.set(5.25, -0.36, -0.45);
+addEdges(template, 0x0f2428, 0.35);
+scene.add(template);
+
+// Multi-well directional injectors going into deep saline aquifer
+const wellOffsets = [[-0.4, -0.35], [0.4, -0.35], [0.0, 0.38]];
+wellOffsets.forEach(([ox, oz]) => {
+  const well = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.065, 0.065, 1.75, 10),
+    new THREE.MeshStandardMaterial({ color: 0x0c5c56, roughness: 0.35 })
+  );
+  well.position.set(5.25 + ox, -1.28, -0.45 + oz);
+  scene.add(well);
+  const head = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.22, 0.24),
+    new THREE.MeshStandardMaterial({ color: 0xb86b1d, roughness: 0.45 })
+  );
+  head.position.set(5.25 + ox, -0.15, -0.45 + oz);
+  scene.add(head);
+});
+
+// Shared CO2 storage plume inside offshore aquifer
+const plume = new THREE.Mesh(
+  new THREE.SphereGeometry(1.35, 28, 16),
+  new THREE.MeshStandardMaterial({ color: 0x0c5c56, roughness: 0.36, transparent: true, opacity: 0.78 })
+);
+plume.scale.set(1.45, 0.38, 1.35);
+plume.position.set(5.25, -1.48, -0.35);
+scene.add(plume);
+
+// Callouts
+const callouts = [
+  {
+    anchor: new THREE.Vector3(-6.0, 1.25, -2.35),
+    pos: { x: 38, y: 185 }, align: 'left', cls: 'slate',
+    en: 'Cement Plant Capture', zh: '水泥厂捕集源',
+    spec: 'Hard-to-abate CaCO₃ process emissions'
+  },
+  {
+    anchor: new THREE.Vector3(-6.0, 1.35, 0.0),
+    pos: { x: 38, y: 315 }, align: 'left', cls: 'slate',
+    en: 'Steel Plant Capture', zh: '钢铁厂捕集源',
+    spec: 'BF / DRI flue-gas CO₂ capture'
+  },
+  {
+    anchor: new THREE.Vector3(-6.0, 1.55, 2.35),
+    pos: { x: 38, y: 455 }, align: 'left', cls: 'amber',
+    en: 'Power / AIDC Gas Turbine', zh: '燃气电厂 / AIDC 供电捕集源',
+    spec: 'Dispatchable baseload decarbonization'
+  },
+  {
+    anchor: new THREE.Vector3(-3.15, 0.45, -0.4),
+    pos: { x: 38, y: 605 }, align: 'left', cls: '',
+    en: 'Shared Gathering Manifold', zh: '共享汇集管汇与计量站',
+    spec: 'Fiscal metering · ≥99% purity spec'
+  },
+  {
+    anchor: new THREE.Vector3(-1.35, 0.85, -0.75),
+    pos: { x: 560, y: 145 }, align: 'left', cls: '',
+    en: 'Onshore Compression Hub', zh: '陆上集中压缩与脱水中心',
+    spec: 'Conditions CO₂ to 10–15 MPa dense phase'
+  },
+  {
+    anchor: new THREE.Vector3(2.8, -0.35, -1.15),
+    pos: { x: 1300, y: 195 }, align: 'right', cls: '',
+    en: 'Subsea Trunk Pipeline', zh: '海底主干管道（连续高通量）',
+    spec: 'Dense-phase supercritical transport'
+  },
+  {
+    anchor: new THREE.Vector3(5.25, -0.15, -0.45),
+    pos: { x: 1300, y: 350 }, align: 'right', cls: '',
+    en: 'Offshore Multi-Well Template', zh: '海上共享 T&S 多井模板',
+    spec: '3× directional injectors into saline aquifer'
+  },
+  {
+    anchor: new THREE.Vector3(3.45, 0.45, 1.95),
+    pos: { x: 1300, y: 520 }, align: 'right', cls: 'amber',
+    en: 'LCO₂ Carrier Vessel', zh: '液化 CO₂ 运输船（灵活航线）',
+    spec: '−26 °C / 1.5–1.8 MPa insulated tanks'
+  },
+  {
+    anchor: new THREE.Vector3(0.15, 0.92, 1.95),
+    pos: { x: 560, y: 745 }, align: 'left', cls: 'amber',
+    en: 'LCO₂ Liquefaction Terminal', zh: 'LCO₂ 液化与球罐储运站',
+    spec: 'Shoreline buffer storage & loading jetty'
+  }
+];
+
+callouts.forEach(c => {
+  const el = document.createElement('div');
+  el.className = `callout ${c.cls}`;
+  el.style.left = c.pos.x + 'px';
+  el.style.top = c.pos.y + 'px';
+  el.innerHTML = `<div class="en">${c.en}</div><div class="zh">${c.zh}</div><div class="spec">${c.spec}</div>`;
+  labelsEl.appendChild(el);
+});
+
+function project(v) {
+  const p = v.clone().project(camera);
+  return { x: (p.x * 0.5 + 0.5) * W, y: (-p.y * 0.5 + 0.5) * H };
+}
+
+function updateLeaders() {
+  let svg = '';
+  callouts.forEach(c => {
+    const pt = project(c.anchor);
+    const cardW = 252;
+    const isLeft = c.align === 'left';
+    const targetX = isLeft ? c.pos.x + cardW : c.pos.x;
+    const targetY = c.pos.y;
+    const elbowX = isLeft ? targetX + 26 : targetX - 26;
+    const stroke = c.cls === 'amber' ? '#b86b1d' : (c.cls === 'slate' ? '#3a4f59' : '#0c5c56');
+    svg += `<polyline points="${pt.x.toFixed(1)},${pt.y.toFixed(1)} ${elbowX.toFixed(1)},${targetY.toFixed(1)} ${targetX.toFixed(1)},${targetY.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="1.35" opacity="0.86"/>`;
+    svg += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.0" fill="${stroke}" stroke="#ffffff" stroke-width="1.4"/>`;
+  });
+  leadersSvg.innerHTML = svg;
+}
+
+function renderOnce() {
+  renderer.render(scene, camera);
+  updateLeaders();
+}
+controls.addEventListener('change', renderOnce);
+controls.update();
+renderOnce();
+
+let frames = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+  updateLeaders();
+  if (++frames === 3) window.__READY__ = true;
+}
+animate();
+
+// Responsive viewport scaling (preserves exact 1600x960 orthographic & SVG leader geometry)
+const stageEl = document.getElementById('stage');
+function fitStage() {
+  if (!stageEl) return;
+  const s = Math.min(window.innerWidth / 1600, window.innerHeight / 960);
+  stageEl.style.transform = `scale(${s})`;
+}
+fitStage();
+window.addEventListener('resize', fitStage);
+
+const _initCamPos = camera.position.clone();
+const _initCamZoom = camera.zoom;
+const _initTarget = controls.target.clone();
+const _resetBtn = document.getElementById('resetViewBtn');
+if (_resetBtn) {
+  _resetBtn.addEventListener('click', () => {
+    camera.position.copy(_initCamPos);
+    camera.zoom = _initCamZoom;
+    camera.updateProjectionMatrix();
+    controls.target.copy(_initTarget);
+    controls.update();
+    renderOnce();
+  });
+}
+
+</script>
+</body>
+</html>

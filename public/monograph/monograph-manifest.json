@@ -8,13 +8,13 @@
   "version": "2026.12.25",
   "updated_at": "2026-12-25",
   "entry_url": "monograph/ccs-handbook.html",
-  "source_html_sha256": "a3efcd3ba1371d213421b67e172d81550c2b09847193c06e5f7d75d0d94f0779",
+  "source_html_sha256": "153d5f50dd6fc09b57ade57a9ffda050b524755bbb7f6138f77fc055444648a0",
   "policy_source": "hub_snapshot",
   "stats": {
     "chapters": 18,
-    "sections": 99,
+    "sections": 106,
     "parts": 6,
-    "ledger_entries": 218,
+    "ledger_entries": 279,
     "projects": 11,
     "policies": 130
   },
@@ -160,7 +160,7 @@
       "title": "注采井筒工程与浅水过渡带枢纽",
       "question": "注气井防腐固井、老井完整性与 <20m 浅水过渡带如何工程落地？",
       "summary": "井筒是地下封存复合体中最薄弱的人造潜在泄漏通道。湿 CO₂ 腐蚀、热应力循环与历史老井水泥环失效，决定了井筒工程与浅水过渡带枢纽设计必须前置治理。",
-      "section_count": 5,
+      "section_count": 6,
       "tables": []
     },
     {
@@ -170,7 +170,7 @@
       "title": "地球物理监测与MMV技术栈",
       "question": "4D 时移地震（岩石物理/NRMS）、OBN、DAS-VSP、微地震如何组合与控本？",
       "summary": "MMV（监测、测量与核查）的核心矛盾是“监管/金融要求高置信度”与“商业运营要求低 OPEX”的冲突。必须按羽流尺度、水深工况与风险等级设计分层、按需触发的地球物理监测组合。",
-      "section_count": 5,
+      "section_count": 6,
       "tables": [2]
     },
     {
@@ -190,7 +190,7 @@
       "title": "数字碳核查dMRV与净封存量核算",
       "question": "如何按 ISO 27914/IPCC 将物理观测转化为可核查、可融资的碳资产？",
       "summary": "物理上把 CO₂ 注入地下只是前半程；只有通过透明、可审计的定量核算与数字碳核查（dMRV），把地下物理证据转化为不可篡改的信用凭证，CCS 才能接入绿色金融与国际碳市场。",
-      "section_count": 5,
+      "section_count": 6,
       "tables": [2]
     },
     {
@@ -200,7 +200,7 @@
       "title": "物理信息AI与工业智能体在CCS中的应用",
       "question": "PINN、AI 羽流/压力代理模型与工业 Agent 如何在选址、MMV 与合规中落地？",
       "summary": "传统全物理数值模拟算一次要数天，难以支撑实时注入优化与海量不确定性评估；物理信息神经网络（PINN/FNO）与工业 AI Agent 正在重构 CCS 的模拟加速、监测解释与合规审计工作流。",
-      "section_count": 5,
+      "section_count": 6,
       "tables": []
     },
     {
@@ -210,7 +210,7 @@
       "title": "全球CCS政策法规与标准体系",
       "question": "挪威/欧/美 45Q/加/澳/巴西/东南亚/中国法规与 ISO/DNV 标准如何对齐？",
       "summary": "CCS 是典型的政策与监管驱动型产业。跨国开发或投标前，必须先摸清目标国的孔隙权归属、海上/陆上许可路径、财税激励强度、碳市衔接与长期责任制度。",
-      "section_count": 7,
+      "section_count": 8,
       "tables": [4, 1, 2]
     },
     {
@@ -230,7 +230,7 @@
       "title": "政治经济学与社会许可（SLO）",
       "question": "为什么技术可行的 CCS 会卡在公众反对与政商博弈？如何建立社会许可？",
       "summary": "历史证明，Barendrecht 等多个技术完备的陆上 CCS 项目最终折戟于社区反对与政治摇摆。早期透明沟通、公正转型叙事与海上封存选址策略，是降低社会摩擦的关键变量。",
-      "section_count": 5,
+      "section_count": 6,
       "tables": []
     },
     {
@@ -250,7 +250,7 @@
       "title": "文献证据库、术语表与手册维护规范",
       "question": "归档原件与五大国际经典如何统一编号溯源？新资料如何增量消化并重建手册？",
       "summary": "本手册以 Markdown 为唯一事实源、JSON 表格为结构化证据索引、`_资料/CCUS/` 为只读原始件。每新增一条结论，必须保留证据编号、日期、适用边界与待核缺口。",
-      "section_count": 6,
+      "section_count": 7,
       "tables": [1, 2]
     }
   ]

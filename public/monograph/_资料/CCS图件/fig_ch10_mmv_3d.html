@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fig. 10.1 — Offshore 3-Layer CCS MMV Geophysical Architecture</title>
+<style>
+  :root {
+    --bg: #f7faf9;
+    --ink: #0f2428;
+    --muted: #455e63;
+    --teal: #0c5c56;
+    --amber: #b86b1d;
+    --sea: #2f7d8f;
+    --line: #cfdcdb;
+    --card: rgba(255, 255, 255, 0.92);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    font-family: "Inter", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage {
+    transform-origin: center center;
+    flex-shrink: 0;
+    position: relative;
+    width: 1600px;
+    height: 960px;
+    margin: 0 auto;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  .header {
+    position: absolute; top: 26px; left: 34px; z-index: 20; pointer-events: none;
+  }
+  .fig-kicker {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--teal); border-bottom: 2px solid var(--teal);
+    padding-bottom: 2px; margin-bottom: 6px;
+  }
+  .fig-title { font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .fig-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .hint {
+    position: absolute; right: 30px; top: 28px; font-size: 10.5px; color: var(--muted);
+    background: rgba(255,255,255,0.78); border: 1px solid var(--line);
+    border-radius: 3px; padding: 4px 8px; z-index: 20;
+  }
+  #leaders {
+    position: absolute; inset: 0; width: 1600px; height: 960px;
+    pointer-events: none; z-index: 12;
+  }
+  .callout {
+    position: absolute; z-index: 15; width: 290px;
+    background: var(--card); border: 1px solid var(--line);
+    border-left: 3px solid var(--teal); border-radius: 3px;
+    padding: 6px 10px; box-shadow: 0 2px 8px rgba(15, 36, 40, 0.06);
+    pointer-events: none; transform: translateY(-50%);
+  }
+  .callout.amber { border-left-color: var(--amber); }
+  .callout.sea { border-left-color: var(--sea); }
+  .callout.slate { border-left-color: #3a4f59; }
+  .callout .en { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+  .callout .zh { font-size: 11px; font-weight: 500; color: var(--teal); margin-top: 1px; line-height: 1.25; }
+  .callout.amber .zh { color: var(--amber); }
+  .callout.sea .zh { color: var(--sea); }
+  .callout.slate .zh { color: #3a4f59; }
+  .callout .spec { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+
+  .legend-bar {
+    position: absolute; left: 34px; right: 34px; bottom: 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--card); border: 1px solid var(--line);
+    border-top: 3px solid var(--teal); border-radius: 4px;
+    padding: 9px 16px; z-index: 20; font-size: 11px;
+  }
+  .legend-items { display: flex; gap: 20px; align-items: center; }
+  .li { display: flex; align-items: center; gap: 7px; color: var(--ink); }
+  .swatch { width: 13px; height: 13px; border-radius: 2px; border: 1px solid rgba(15,36,40,0.25); }
+  .note { font-size: 10.5px; color: var(--muted); }
+  .note strong { color: var(--amber); }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <div class="header">
+    <div class="fig-kicker">Chapter 10 · Figure 10.1 · Measurement, Monitoring &amp; Verification (MMV)</div>
+    <div class="fig-title">Offshore 3-Layer CCS MMV Geophysical Architecture <span class="fig-provenance-badge" style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;letter-spacing:0.03em;background:#e6f2ef;color:#0f5132;border:1px solid #b6dcd2;vertical-align:middle;">Engineering Schematic</span></div>
+    <div class="fig-sub">海上 CCS 三层地球物理监测架构（海面 4D 地震 · 海底 OBN 与化学/声学传感 · 井筒 DAS-VSP 与压力前缘）</div>
+  </div>
+  <div class="hint">Interactive 3D · Drag to orbit · Scroll to zoom · <button id="resetViewBtn" style="border:none;background:#0c5c56;color:#fff;font-size:10px;padding:2px 7px;border-radius:3px;cursor:pointer;margin-left:4px;">Reset View</button></div>
+
+  <svg id="leaders" viewBox="0 0 1600 960"></svg>
+  <div id="labels"></div>
+
+  <div class="legend-bar">
+    <div class="legend-items">
+      <div class="li"><span class="swatch" style="background:#56a3b5;"></span>L1: Sea Surface &amp; Water Column</div>
+      <div class="li"><span class="swatch" style="background:#b9ab90;"></span>L2: Seabed &amp; Shallow AZMI</div>
+      <div class="li"><span class="swatch" style="background:#0c5c56;"></span>L3: scCO₂ Saturation Plume</div>
+      <div class="li"><span class="swatch" style="background:rgba(184,107,29,0.55);border-style:dashed;border-color:#b86b1d;"></span>Pressure Front (ΔP &gt; Plume)</div>
+      <div class="li"><span class="swatch" style="background:#e09b4a;"></span>DAS-VSP Fiber Optic Cable</div>
+    </div>
+    <div class="note"><strong>Key Physics:</strong> Pressure perturbation front extends 2–5× farther laterally than physical CO₂ saturation plume.</div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const W = 1600, H = 960;
+const stage = document.getElementById('stage');
+const labelsEl = document.getElementById('labels');
+const leadersSvg = document.getElementById('leaders');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0xf7faf9, 1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement, leadersSvg);
+
+const scene = new THREE.Scene();
+const aspect = W / H;
+const frustum = 12.2;
+const camera = new THREE.OrthographicCamera(
+  -frustum * aspect / 2, frustum * aspect / 2,
+  frustum / 2, -frustum / 2,
+  0.1, 140
+);
+camera.position.set(17.5, 11.8, 18.2);
+camera.lookAt(0, -0.35, 0);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.target.set(0, -0.35, 0);
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc3d5d8, 1.15));
+const key = new THREE.DirectionalLight(0xfffaf0, 1.25);
+key.position.set(13, 22, 15);
+key.castShadow = true;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xcfe4e2, 0.55);
+fill.position.set(-14, 7, -10);
+scene.add(fill);
+
+function addEdges(mesh, color = 0x0f2428, opacity = 0.24) {
+  mesh.add(new THREE.LineSegments(
+    new THREE.EdgesGeometry(mesh.geometry, 28),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+  ));
+  return mesh;
+}
+
+const bw = 9.4, bd = 6.2;
+function makeLayer(yBot, h, color, op = 1.0, edgeOp = 0.26) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(bw, h, bd),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.03, transparent: op < 1, opacity: op })
+  );
+  m.position.y = yBot + h / 2;
+  m.receiveShadow = true;
+  addEdges(m, 0x0f2428, edgeOp);
+  scene.add(m);
+  return m;
+}
+
+// Subsurface layers (bottom -> top)
+makeLayer(-3.8, 0.72, 0x314149, 1.0, 0.30);   // Basement
+makeLayer(-3.08, 1.85, 0xd9c7a8, 0.30, 0.32); // Saline reservoir (translucent front)
+makeLayer(-1.23, 0.62, 0x3a4f59, 0.90, 0.34); // Caprock seal (800-900m)
+makeLayer(-0.61, 0.95, 0x8c7a6b, 0.80, 0.24); // Lower overburden
+makeLayer(0.34, 0.56, 0xa8be9f, 0.84, 0.26);  // AZMI (Above Zone Monitoring Interval)
+makeLayer(0.90, 0.62, 0xb9ab90, 0.94, 0.28);  // Seabed sediments
+// Ocean water column
+makeLayer(1.52, 1.55, 0x4b94a6, 0.28, 0.22);
+
+// Solid back wall for reservoir depth contrast
+const resBack = new THREE.Mesh(
+  new THREE.BoxGeometry(bw, 1.85, 0.14),
+  new THREE.MeshStandardMaterial({ color: 0xcfbb99, roughness: 0.9 })
+);
+resBack.position.set(0, -2.155, -bd / 2 + 0.07);
+scene.add(resBack);
+
+// Layer 1: Sea surface 4D seismic survey vessel & streamer cables
+const vessel = new THREE.Group();
+const hull = new THREE.Mesh(
+  new THREE.BoxGeometry(1.75, 0.28, 0.58),
+  new THREE.MeshStandardMaterial({ color: 0x0f2428, roughness: 0.45, metalness: 0.25 })
+);
+hull.position.set(0, 0.14, 0);
+addEdges(hull, 0xffffff, 0.18);
+vessel.add(hull);
+const bow = new THREE.Mesh(
+  new THREE.ConeGeometry(0.41, 0.55, 4),
+  new THREE.MeshStandardMaterial({ color: 0x0f2428, roughness: 0.45 })
+);
+bow.rotation.z = -Math.PI / 2;
+bow.rotation.x = Math.PI / 4;
+bow.position.set(1.15, 0.14, 0);
+vessel.add(bow);
+const bridge = new THREE.Mesh(
+  new THREE.BoxGeometry(0.46, 0.36, 0.44),
+  new THREE.MeshStandardMaterial({ color: 0xf0f5f4, roughness: 0.6 })
+);
+bridge.position.set(0.35, 0.44, 0);
+addEdges(bridge, 0x0f2428, 0.3);
+vessel.add(bridge);
+const mast = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.025, 0.03, 0.38, 8),
+  new THREE.MeshStandardMaterial({ color: 0xb86b1d })
+);
+mast.position.set(0.35, 0.78, 0);
+vessel.add(mast);
+vessel.position.set(1.35, 3.06, -0.55);
+scene.add(vessel);
+
+// Streamers trailing behind vessel on sea surface
+const streamerMat = new THREE.LineBasicMaterial({ color: 0x0c5c56, linewidth: 2 });
+[-0.45, 0.0, 0.45].forEach(zOff => {
+  const pts = [
+    new THREE.Vector3(0.48, 3.12, -0.55 + zOff * 0.25),
+    new THREE.Vector3(-3.8, 3.12, -0.55 + zOff * 1.15)
+  ];
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), streamerMat));
+  // Towed hydrophone markers
+  for (let i = 1; i <= 4; i++) {
+    const t = i / 5;
+    const hMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.045, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xb86b1d })
+    );
+    hMesh.position.set(0.48 - t * 4.2, 3.12, -0.55 + zOff * (0.25 + t * 0.9));
+    scene.add(hMesh);
+  }
+});
+
+// Acoustic ray paths from airgun down through water to reservoir & back
+const rayMat = new THREE.LineDashedMaterial({ color: 0x1e6070, dashSize: 0.18, gapSize: 0.12, transparent: true, opacity: 0.55 });
+[
+  [new THREE.Vector3(0.55, 3.04, -0.55), new THREE.Vector3(-0.3, -1.55, -0.1), new THREE.Vector3(-1.45, 3.08, -0.55)],
+  [new THREE.Vector3(0.55, 3.04, -0.55), new THREE.Vector3(0.95, -1.60, 0.2), new THREE.Vector3(-2.6, 3.08, -0.1)]
+].forEach(pts => {
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), rayMat);
+  line.computeLineDistances();
+  scene.add(line);
+});
+
+// Layer 2: Seabed OBN (Ocean Bottom Nodes) grid + Chemical/Acoustic benthic sensors
+const obnGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.08, 12);
+const obnMat = new THREE.MeshStandardMaterial({ color: 0xb86b1d, roughness: 0.4, metalness: 0.25 });
+for (let ix = -3; ix <= 3; ix += 1.5) {
+  for (let iz = -1.8; iz <= 1.8; iz += 1.8) {
+    if (Math.abs(ix) < 0.2 && iz === 0) continue;
+    const node = new THREE.Mesh(obnGeo, obnMat);
+    node.position.set(ix, 1.56, iz);
+    addEdges(node, 0x0f2428, 0.3);
+    scene.add(node);
+  }
+}
+// Seabed acoustic / chemical lander
+const lander = new THREE.Mesh(
+  new THREE.BoxGeometry(0.32, 0.26, 0.32),
+  new THREE.MeshStandardMaterial({ color: 0x0c5c56, roughness: 0.4 })
+);
+lander.position.set(2.5, 1.66, 1.55);
+addEdges(lander, 0x0f2428, 0.3);
+scene.add(lander);
+
+// Layer 3: Injection well (left) & Monitoring well with DAS-VSP fiber cable (right)
+const injX = -1.8, monX = 1.65, wz = 0.25;
+function addSubseaWell(x, isInj) {
+  // Xmas tree on seabed
+  const xt = new THREE.Mesh(
+    new THREE.BoxGeometry(0.56, 0.48, 0.52),
+    new THREE.MeshStandardMaterial({ color: isInj ? 0x0c5c56 : 0x3a4f59, roughness: 0.4, metalness: 0.3 })
+  );
+  xt.position.set(x, 1.76, wz);
+  addEdges(xt, 0x0f2428, 0.35);
+  scene.add(xt);
+  // Wellbore casing
+  const pipe = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.085, 0.085, 4.15, 14),
+    new THREE.MeshStandardMaterial({ color: isInj ? 0x0c5c56 : 0x526970, roughness: 0.35, metalness: 0.4 })
+  );
+  pipe.position.set(x, -0.52, wz);
+  scene.add(pipe);
+}
+addSubseaWell(injX, true);
+addSubseaWell(monX, false);
+
+// DAS-VSP fiber-optic cable clamped alongside monitoring well
+const dasPts = [
+  new THREE.Vector3(monX + 0.14, 1.76, wz + 0.08),
+  new THREE.Vector3(monX + 0.14, -2.65, wz + 0.08)
+];
+scene.add(new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(dasPts),
+  new THREE.LineBasicMaterial({ color: 0xe09b4a, linewidth: 2 })
+));
+// Fiber node dots along DAS cable
+for (let y = 1.3; y >= -2.5; y -= 0.48) {
+  const dot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.042, 8, 8),
+    new THREE.MeshBasicMaterial({ color: 0xb86b1d })
+  );
+  dot.position.set(monX + 0.14, y, wz + 0.08);
+  scene.add(dot);
+}
+
+// Physical CO2 Saturation Plume (smaller, inner deep teal)
+const plumeGeo = new THREE.SphereGeometry(1.15, 28, 18);
+const plume = new THREE.Mesh(
+  plumeGeo,
+  new THREE.MeshStandardMaterial({ color: 0x0c5c56, roughness: 0.35, transparent: true, opacity: 0.88 })
+);
+plume.scale.set(1.65, 0.42, 1.15);
+plume.position.set(injX + 0.55, -1.62, wz);
+scene.add(plume);
+
+// Pressure Front (ΔP) — significantly larger than physical CO2 plume!
+const pFrontGeo = new THREE.CylinderGeometry(3.85, 4.15, 0.82, 48, 1, true);
+const pFront = new THREE.Mesh(
+  pFrontGeo,
+  new THREE.MeshStandardMaterial({
+    color: 0xb86b1d,
+    roughness: 0.6,
+    transparent: true,
+    opacity: 0.22,
+    side: THREE.DoubleSide
+  })
+);
+pFront.scale.set(1.0, 1.0, 0.64);
+pFront.position.set(0.0, -1.95, wz);
+scene.add(pFront);
+
+// Dashed pressure contour ring on top of reservoir for unmistakable clarity
+const ringPts = [];
+for (let i = 0; i <= 64; i++) {
+  const a = (i / 64) * Math.PI * 2;
+  ringPts.push(new THREE.Vector3(Math.cos(a) * 3.85, -1.48, wz + Math.sin(a) * 2.45));
+}
+const pRing = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(ringPts),
+  new THREE.LineDashedMaterial({ color: 0xb86b1d, dashSize: 0.22, gapSize: 0.14 })
+);
+pRing.computeLineDistances();
+scene.add(pRing);
+
+// Depth markers on right side
+const depthX = bw / 2 + 0.32, depthZ = bd / 2;
+const ticks = [
+  { y: 3.07, label: '0 m (Sea Surface)' },
+  { y: 1.52, label: '150 m (Seabed)' },
+  { y: 0.62, label: '680 m (AZMI)' },
+  { y: -0.61, label: '800 m (Caprock)' },
+  { y: -3.08, label: '1,050 m (Base)' }
+];
+scene.add(new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(depthX, 3.07, depthZ),
+    new THREE.Vector3(depthX, -3.08, depthZ)
+  ]),
+  new THREE.LineBasicMaterial({ color: 0x0f2428, opacity: 0.6, transparent: true })
+));
+
+const callouts = [
+  {
+    anchor: new THREE.Vector3(1.15, 3.35, -0.55),
+    pos: { x: 1270, y: 175 },
+    align: 'right',
+    cls: 'sea',
+    en: 'L1 · 4D Seismic Vessel & Streamer',
+    zh: '4D 时移地震勘探船与拖缆阵列',
+    spec: 'Time-lapse ΔV_p / impedance imaging'
+  },
+  {
+    anchor: new THREE.Vector3(2.5, 1.72, 1.55),
+    pos: { x: 1270, y: 310 },
+    align: 'right',
+    cls: 'amber',
+    en: 'L2 · OBN & Benthic Sensors',
+    zh: '海底节点 (OBN) 与化学/声学传感',
+    spec: 'pH / dissolved CO₂ / microseismic array'
+  },
+  {
+    anchor: new THREE.Vector3(monX + 0.14, 0.05, wz + 0.08),
+    pos: { x: 1270, y: 465 },
+    align: 'right',
+    cls: 'amber',
+    en: 'Monitoring Well + DAS-VSP',
+    zh: '监测井与分布式光纤 (DAS-VSP)',
+    spec: 'Continuous casing-clamped acoustic sensing'
+  },
+  {
+    anchor: new THREE.Vector3(3.35, -1.55, 1.45),
+    pos: { x: 1270, y: 635 },
+    align: 'right',
+    cls: 'amber',
+    en: 'Pressure Front (ΔP Envelope)',
+    zh: '储层孔隙压力传播前缘',
+    spec: '2–5× wider radius than physical CO₂ plume'
+  },
+  {
+    anchor: new THREE.Vector3(-1.8, 1.88, wz),
+    pos: { x: 40, y: 215 },
+    align: 'left',
+    cls: '',
+    en: 'Subsea Injection Wellhead',
+    zh: '海底注入井口采油树 (Xmas Tree)',
+    spec: 'Connected to trunkline / manifold'
+  },
+  {
+    anchor: new THREE.Vector3(-4.2, 0.62, 1.8),
+    pos: { x: 40, y: 355 },
+    align: 'left',
+    cls: 'slate',
+    en: 'AZMI Overburden Zone',
+    zh: '盖层上方监测层位 (AZMI)',
+    spec: 'Early-warning pore P & brine sampling'
+  },
+  {
+    anchor: new THREE.Vector3(-4.1, -0.92, 2.2),
+    pos: { x: 40, y: 495 },
+    align: 'left',
+    cls: 'slate',
+    en: 'Mudstone Caprock Seal',
+    zh: '泥岩盖层完整密封带',
+    spec: 'Primary containment verification barrier'
+  },
+  {
+    anchor: new THREE.Vector3(-1.15, -1.62, 0.9),
+    pos: { x: 40, y: 640 },
+    align: 'left',
+    cls: '',
+    en: 'L3 · Physical scCO₂ Plume',
+    zh: '超临界 CO₂ 物理饱和羽流',
+    spec: 'Tracked by 4D seismic + DAS-VSP'
+  }
+];
+
+callouts.forEach(c => {
+  const el = document.createElement('div');
+  el.className = `callout ${c.cls}`;
+  el.style.left = c.pos.x + 'px';
+  el.style.top = c.pos.y + 'px';
+  el.innerHTML = `<div class="en">${c.en}</div><div class="zh">${c.zh}</div><div class="spec">${c.spec}</div>`;
+  labelsEl.appendChild(el);
+});
+
+function project(v) {
+  const p = v.clone().project(camera);
+  return { x: (p.x * 0.5 + 0.5) * W, y: (-p.y * 0.5 + 0.5) * H };
+}
+
+function updateLeaders() {
+  let svg = '';
+  callouts.forEach(c => {
+    const pt = project(c.anchor);
+    const cardW = 290;
+    const isLeft = c.align === 'left';
+    const targetX = isLeft ? c.pos.x + cardW : c.pos.x;
+    const targetY = c.pos.y;
+    const elbowX = isLeft ? targetX + 34 : targetX - 34;
+    const stroke = c.cls === 'amber' ? '#b86b1d' : (c.cls === 'sea' ? '#2f7d8f' : (c.cls === 'slate' ? '#3a4f59' : '#0c5c56'));
+    svg += `<polyline points="${pt.x.toFixed(1)},${pt.y.toFixed(1)} ${elbowX.toFixed(1)},${targetY.toFixed(1)} ${targetX.toFixed(1)},${targetY.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="1.4" opacity="0.86"/>`;
+    svg += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.2" fill="${stroke}" stroke="#ffffff" stroke-width="1.5"/>`;
+  });
+  ticks.forEach(t => {
+    const p = project(new THREE.Vector3(depthX + 0.14, t.y, depthZ));
+    svg += `<text x="${(p.x + 2).toFixed(1)}" y="${(p.y + 3).toFixed(1)}" font-size="9.5" font-weight="600" fill="#0f2428">${t.label}</text>`;
+  });
+  leadersSvg.innerHTML = svg;
+}
+
+function renderOnce() {
+  renderer.render(scene, camera);
+  updateLeaders();
+}
+controls.addEventListener('change', renderOnce);
+controls.update();
+renderOnce();
+
+let frames = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+  updateLeaders();
+  if (++frames === 3) window.__READY__ = true;
+}
+animate();
+
+// Responsive viewport scaling (preserves exact 1600x960 orthographic & SVG leader geometry)
+const stageEl = document.getElementById('stage');
+function fitStage() {
+  if (!stageEl) return;
+  const s = Math.min(window.innerWidth / 1600, window.innerHeight / 960);
+  stageEl.style.transform = `scale(${s})`;
+}
+fitStage();
+window.addEventListener('resize', fitStage);
+
+const _initCamPos = camera.position.clone();
+const _initCamZoom = camera.zoom;
+const _initTarget = controls.target.clone();
+const _resetBtn = document.getElementById('resetViewBtn');
+if (_resetBtn) {
+  _resetBtn.addEventListener('click', () => {
+    camera.position.copy(_initCamPos);
+    camera.zoom = _initCamZoom;
+    camera.updateProjectionMatrix();
+    controls.target.copy(_initTarget);
+    controls.update();
+    renderOnce();
+  });
+}
+
+</script>
+</body>
+</html>

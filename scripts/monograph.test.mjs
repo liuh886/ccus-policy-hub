@@ -60,9 +60,9 @@ describe('monograph integration contract', () => {
     const parsed = JSON.parse(res.stdout);
     assert.equal(parsed.status, 'ok');
     assert.equal(parsed.stats.chapters, 18);
-    assert.equal(parsed.stats.sections, 99);
+    assert.equal(parsed.stats.sections, 106);
     assert.equal(parsed.stats.parts, 6);
-    assert.equal(parsed.stats.ledger_entries, 218);
+    assert.equal(parsed.stats.ledger_entries, 279);
     assert.equal(parsed.stats.projects, 11);
     assert.equal(parsed.stats.policies, 130);
     assert.equal(parsed.hub_policies.policy_count, 130);

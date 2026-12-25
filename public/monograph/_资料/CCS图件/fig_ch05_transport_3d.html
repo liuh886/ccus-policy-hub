@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fig. 5.1 — Dense-Phase Pipeline vs. Liquefied CO₂ Ship Transport &amp; P–T Windows</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f7faf9;
+      --ink: #0f2428;
+      --muted: #455e63;
+      --teal: #0c5c56;
+      --amber: #b86b1d;
+      --slate: #3a4f59;
+      --line: #cfdcdb;
+      --card: rgba(255, 255, 255, 0.93);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #e6efed;
+      font-family: "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+    }
+
+    #stage {
+      position: relative;
+      width: 1600px;
+      height: 960px;
+      flex: 0 0 auto;
+      background:
+        radial-gradient(circle at 46% 52%, rgba(255,255,255,0.72) 0%, rgba(247,250,249,0.96) 72%),
+        linear-gradient(to right, rgba(207,220,219,0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(207,220,219,0.28) 1px, transparent 1px),
+        var(--bg);
+      background-size: 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+      overflow: hidden;
+      transform-origin: center center;
+      box-shadow: 0 18px 56px rgba(15, 36, 40, 0.14);
+      border: 1px solid var(--line);
+    }
+
+    #viewport {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 960px;
+      display: block;
+      cursor: grab;
+    }
+    #viewport:active { cursor: grabbing; }
+
+    #leaders {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 960px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .header {
+      position: absolute;
+      top: 24px;
+      left: 32px;
+      z-index: 6;
+      max-width: 980px;
+      pointer-events: none;
+    }
+    .fig-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+    .fig-title {
+      font-size: 21px;
+      font-weight: 750;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .fig-sub {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .hint {
+      position: absolute;
+      top: 24px;
+      right: 28px;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 6px 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      backdrop-filter: blur(6px);
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--teal);
+      background: #ffffff;
+      color: var(--teal);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--teal); color: #fff; }
+    .btn-ghost { border-color: var(--line); color: var(--slate); }
+    .btn-ghost:hover { background: var(--slate); border-color: var(--slate); color: #fff; }
+
+    .callout {
+      position: absolute;
+      z-index: 6;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 3.5px solid var(--teal);
+      border-radius: 5px;
+      padding: 8px 11px;
+      box-shadow: 0 4px 14px rgba(15, 36, 40, 0.06);
+      backdrop-filter: blur(5px);
+      line-height: 1.3;
+    }
+    .callout.amber { border-left-color: var(--amber); background: rgba(255, 251, 245, 0.95); }
+    .callout.slate { border-left-color: var(--slate); }
+    .callout .c-en {
+      font-size: 11.6px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .callout .c-zh { font-size: 10.6px; font-weight: 600; color: var(--teal); margin-top: 1px; }
+    .callout.amber .c-zh { color: var(--amber); }
+    .callout.slate .c-zh { color: var(--slate); }
+    .callout .c-detail { font-size: 10.2px; color: var(--muted); margin-top: 3px; }
+    .callout .tag {
+      font-size: 9.8px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(12, 92, 86, 0.1);
+      color: var(--teal);
+      white-space: nowrap;
+    }
+    .callout.amber .tag { background: rgba(184, 107, 29, 0.14); color: var(--amber); }
+
+    /* Inline SVG CO2 P-T Phase Diagram Card */
+    .inset-card {
+      position: absolute;
+      right: 28px;
+      bottom: 68px;
+      width: 404px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--teal);
+      border-radius: 6px;
+      padding: 10px 12px 8px;
+      box-shadow: 0 8px 24px rgba(15, 36, 40, 0.08);
+      z-index: 7;
+    }
+    .inset-title {
+      font-size: 11.5px;
+      font-weight: 750;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .inset-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .footer-bar {
+      position: absolute;
+      left: 32px;
+      right: 28px;
+      bottom: 18px;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .legend-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 11px;
+      color: var(--muted);
+      backdrop-filter: blur(5px);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .swatch { width: 14px; height: 8px; border-radius: 2px; display: inline-block; }
+    .param-strip {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 10.8px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .param-strip span { color: var(--muted); margin-right: 12px; }
+    .param-strip strong { color: var(--teal); }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="viewport"></canvas>
+    <svg id="leaders" viewBox="0 0 1600 960" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="header">
+      <div class="fig-kicker">Chapter 05 · Fig. 5.1 · 214_CCS Monograph</div>
+      <div class="fig-title">Dense-Phase Pipeline vs. Liquefied CO₂ Ship Transport &amp; P–T Operating Windows <span class="fig-provenance-badge" style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;letter-spacing:0.03em;background:#e6f2ef;color:#0f5132;border:1px solid #b6dcd2;vertical-align:middle;">Engineering Schematic</span></div>
+      <div class="fig-sub">超临界/密相管道与液化 CO₂ 船运双通道及相态窗口图 &nbsp;|&nbsp;Corridor A (High-Volume Point-to-Point) vs. Corridor B (Flexible Hub-to-Sink)</div>
+    </div>
+
+    <div class="hint">
+      <span>Drag to orbit · Scroll to zoom</span>
+      <button class="btn btn-ghost" id="toggleAnimBtn">Pause Flow</button>
+      <button class="btn" id="resetBtn">Reset View</button>
+    </div>
+
+    <!-- Left Perimeter Callouts -->
+    <div class="callout" id="c-booster" style="left:32px; top:140px; width:268px;">
+      <div class="c-en"><span>A1. Pipeline Booster Station</span><span class="tag">10–15 MPa</span></div>
+      <div class="c-zh">密相管道加压泵站</div>
+      <div class="c-detail">Re-pressurizes CO₂ along onshore/trunk routes to keep pressure well above critical point (7.38 MPa) and prevent two-phase flow.</div>
+    </div>
+
+    <div class="callout slate" id="c-liq" style="left:32px; top:384px; width:268px;">
+      <div class="c-en"><span>B1. Liquefaction &amp; Buffer Tanks</span><span class="tag">−28 to −50 °C</span></div>
+      <div class="c-zh">液化制冷终端与球罐/卧罐缓存</div>
+      <div class="c-detail">Batch liquefaction smooths capture variability into insulated intermediate storage before jetty loading.</div>
+    </div>
+
+    <div class="callout slate" id="c-jetty" style="left:32px; top:616px; width:268px;">
+      <div class="c-en"><span>B2. Marine Loading Jetty</span><span class="tag">Shuttle</span></div>
+      <div class="c-zh">低温液化 CO₂ 装船码头</div>
+      <div class="c-detail">Articulated cryogenic loading arms transfer LCO₂ + vapor-return line to carrier manifold during port call.</div>
+    </div>
+
+    <!-- Top / Mid / Right Callouts -->
+    <div class="callout" id="c-crack" style="left:590px; top:108px; width:300px;">
+      <div class="c-en"><span>A2. Dense-Phase Pipe &amp; Crack Arrestor</span><span class="tag">ρ 750–900 kg/m³</span></div>
+      <div class="c-zh">厚壁 X65/X70 管道与止裂环剖面</div>
+      <div class="c-detail">Subsea concrete weight coating; periodic steel arrestor rings stop running ductile fracture during rapid depressurization.</div>
+    </div>
+
+    <div class="callout amber" id="c-ship" style="left:980px; top:108px; width:292px;">
+      <div class="c-en"><span>B3. LCO₂ Carrier Cargo Tanks</span><span class="tag">MP / LP</span></div>
+      <div class="c-zh">液化 CO₂ 运输船圆筒形压力舱</div>
+      <div class="c-detail"><strong>MP:</strong> 15 bar / −28 °C (shorter/mid voyages) &nbsp;·&nbsp; <strong>LP:</strong> 7 bar / −50 °C (large-scale long haul).</div>
+    </div>
+
+    <div class="callout amber" id="c-buoy" style="left:1294px; top:284px; width:278px;">
+      <div class="c-en"><span>B4. Offshore Receiving Buoy</span><span class="tag">Direct Inject</span></div>
+      <div class="c-zh">海上单点系泊卸货浮筒与立管</div>
+      <div class="c-detail">SPM buoy + flexible catenary riser offloads &amp; warms/pressurizes LCO₂ directly into subsea injection manifold.</div>
+    </div>
+
+    <!-- Inline SVG CO2 P-T Phase Diagram -->
+    <div class="inset-card">
+      <div class="inset-title">
+        <span>CO₂ P–T Phase Diagram &amp; Operating Windows</span>
+        <span style="color:var(--teal);">log₁₀ P vs T</span>
+      </div>
+      <div class="inset-sub">CO₂ 相态图：密相管道窗口（青）与液化船运窗口（琥珀）</div>
+      <svg viewBox="0 0 380 250" width="380" height="250" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+        <!-- Plot area: x in [48..366] maps T in [-80..60 °C], y in [14..210] maps log10(P MPa) in [-1..2] (0.1 to 100 MPa) -->
+        <!-- x(T) = 48 + (T + 80) * (318 / 140) = 48 + (T + 80)*2.2714 -->
+        <!-- y(P) = 210 - (log10(P) + 1) * (196 / 3) = 210 - (log10(P)+1)*65.333 -->
+        <rect x="48" y="14" width="318" height="196" fill="#f9fcfb" stroke="#cfdcdb" stroke-width="1"/>
+
+        <!-- Region tints -->
+        <!-- Solid region (left of sublimation + melting curve) -->
+        <path d="M 48,14 L 105,14 L 102,163 L 48,210 Z" fill="#e6eef0" opacity="0.72"/>
+        <!-- Supercritical region (T > 31.1 -> x > 300.4, P > 7.38 -> y < 88.0) -->
+        <rect x="300.4" y="14" width="65.6" height="74" fill="#d9efec" opacity="0.82"/>
+        <!-- Liquid region (between melting curve, saturation curve, and critical P) -->
+        <path d="M 105,14 L 300.4,14 L 300.4,88.0 L 101.0,163.2 Z" fill="#eef6f5" opacity="0.65"/>
+        <!-- Vapor region -->
+        <path d="M 48,210 L 101.0,163.2 L 300.4,88.0 L 366,88.0 L 366,210 Z" fill="#fffaf3" opacity="0.55"/>
+
+        <!-- Grid lines -->
+        <g stroke="#dce6e5" stroke-width="0.75" stroke-dasharray="2,3">
+          <!-- P = 1 MPa -> y=144.7, 10 MPa -> y=79.3 -->
+          <line x1="48" y1="144.7" x2="366" y2="144.7"/>
+          <line x1="48" y1="79.3" x2="366" y2="79.3"/>
+          <!-- T = -40 -> x=138.9, 0 -> x=229.7, 30 -> x=297.9 -->
+          <line x1="138.9" y1="14" x2="138.9" y2="210"/>
+          <line x1="229.7" y1="14" x2="229.7" y2="210"/>
+          <line x1="300.4" y1="14" x2="300.4" y2="210"/>
+        </g>
+
+        <!-- Phase boundaries -->
+        <!-- Sublimation curve: (-78.5, 0.1) -> (51.4, 210) to Triple (-56.6, 0.518) -> (101.2, 163.3) -->
+        <path d="M 51.4,210 Q 74,183 101.2,163.3" fill="none" stroke="#3a4f59" stroke-width="1.8"/>
+        <!-- Melting curve: (-56.6, 0.518) up steeply to (~ -53, 100) -->
+        <path d="M 101.2,163.3 L 109.5,14" fill="none" stroke="#3a4f59" stroke-width="1.8"/>
+        <!-- Vapor-liquid saturation curve: (-56.6,0.52) -> (101.2,163.3), (-50,0.68)->(116.1,155.6), (-28,1.5)->(166.1,133.2), (0,3.49)->(229.7,109.2), (31.1,7.38)->(300.4,88.0) -->
+        <path d="M 101.2,163.3 Q 186,120 300.4,88.0" fill="none" stroke="#0f2428" stroke-width="2.0"/>
+
+        <!-- Critical lines -->
+        <line x1="300.4" y1="88.0" x2="366" y2="88.0" stroke="#0c5c56" stroke-width="1" stroke-dasharray="4,3"/>
+        <line x1="300.4" y1="88.0" x2="300.4" y2="14" stroke="#0c5c56" stroke-width="1" stroke-dasharray="4,3"/>
+
+        <!-- Operating Window 1: Pipeline Dense-Phase (10-30 °C, 10-15 MPa) -->
+        <!-- x: 252.4 to 297.9, y: 67.8 to 79.3 -->
+        <rect x="252.4" y="64" width="45.5" height="17" rx="2" fill="rgba(12,92,86,0.28)" stroke="#0c5c56" stroke-width="1.6"/>
+        <text x="275" y="57" font-size="8.7" font-weight="700" fill="#0c5c56" text-anchor="middle">Pipeline</text>
+        <text x="275" y="47" font-size="7.8" fill="#0c5c56" text-anchor="middle">10–15 MPa</text>
+
+        <!-- Operating Window 2: Ship Liquid (-50 to -28 °C, 0.7-1.5 MPa) -->
+        <!-- x: 116.1 to 166.1, y: 133.2 to 154.8 -->
+        <rect x="116.1" y="131" width="50.0" height="22" rx="2" fill="rgba(184,107,29,0.26)" stroke="#b86b1d" stroke-width="1.6"/>
+        <text x="141" y="124" font-size="8.6" font-weight="700" fill="#b86b1d" text-anchor="middle">LCO₂ Ship</text>
+        <text x="141" y="114" font-size="7.6" fill="#b86b1d" text-anchor="middle">7–15 bar</text>
+
+        <!-- Triple Point dot (-56.6 °C, 0.52 MPa) -->
+        <circle cx="101.2" cy="163.3" r="4" fill="#3a4f59" stroke="#fff" stroke-width="1.2"/>
+        <text x="108" y="177" font-size="8.1" font-weight="700" fill="#3a4f59">TP (−56.6 °C, 0.52 MPa)</text>
+
+        <!-- Critical Point dot (31.1 °C, 7.38 MPa) -->
+        <circle cx="300.4" cy="88.0" r="4.5" fill="#b86b1d" stroke="#fff" stroke-width="1.3"/>
+        <text x="307" y="102" font-size="8.1" font-weight="700" fill="#b86b1d">CP (31.1 °C,</text>
+        <text x="307" y="112" font-size="8.1" font-weight="700" fill="#b86b1d">7.38 MPa)</text>
+
+        <!-- Region Labels -->
+        <text x="74" y="96" font-size="9.5" font-weight="700" fill="#526970" text-anchor="middle">SOLID</text>
+        <text x="74" y="107" font-size="8" fill="#526970" text-anchor="middle">固相</text>
+        <text x="195" y="64" font-size="9.5" font-weight="700" fill="#0c5c56" text-anchor="middle">LIQUID / DENSE</text>
+        <text x="195" y="75" font-size="8" fill="#0c5c56" text-anchor="middle">液相 / 密相</text>
+        <text x="333" y="42" font-size="8.7" font-weight="700" fill="#0c5c56" text-anchor="middle">SUPER-</text>
+        <text x="333" y="52" font-size="8.7" font-weight="700" fill="#0c5c56" text-anchor="middle">CRITICAL</text>
+        <text x="235" y="182" font-size="9.5" font-weight="700" fill="#6b6457" text-anchor="middle">VAPOR / GAS 气相</text>
+
+        <!-- Axes & Ticks -->
+        <text x="207" y="242" font-size="9.6" font-weight="700" fill="#0f2428" text-anchor="middle">Temperature T (°C)</text>
+        <text x="13" y="114" font-size="9.6" font-weight="700" fill="#0f2428" text-anchor="middle" transform="rotate(-90 13 114)">Pressure P (MPa, log)</text>
+
+        <g font-size="8.4" fill="#455e63" text-anchor="middle">
+          <text x="48" y="224">−80</text>
+          <text x="138.9" y="224">−40</text>
+          <text x="229.7" y="224">0</text>
+          <text x="300.4" y="224">31</text>
+          <text x="366" y="224">60</text>
+        </g>
+        <g font-size="8.4" fill="#455e63" text-anchor="end">
+          <text x="43" y="213">0.1</text>
+          <text x="43" y="148">1</text>
+          <text x="43" y="82">10</text>
+          <text x="43" y="20">100</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Bottom Legend -->
+    <div class="footer-bar">
+      <div class="legend-card">
+        <div class="legend-item"><span class="swatch" style="background:#0c5c56;"></span>Dense-Phase Pipeline / 密相管道</div>
+        <div class="legend-item"><span class="swatch" style="background:#b86b1d;"></span>LCO₂ Ship &amp; SPM Buoy / 液化船运</div>
+        <div class="legend-item"><span class="swatch" style="background:#4b9aa8; opacity:0.65;"></span>Offshore Water Column / 海域</div>
+        <div class="legend-item"><span class="swatch" style="background:#6f7f82;"></span>Crack Arrestor / 止裂环</div>
+      </div>
+      <div class="param-strip">
+        <span><strong>Pipeline</strong>: 10–15 MPa · 10–30 °C · &lt;150–400 km sweet spot</span>
+        <span><strong>Ship (MP)</strong>: 15 bar / −28 °C</span>
+        <span style="margin-right:0;"><strong>Ship (LP)</strong>: 7 bar / −50 °C · &gt;300–500 km hub scale</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const stageEl = document.getElementById('stage');
+    function fitStage() {
+      const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 960);
+      stageEl.style.transform = `scale(${scale})`;
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
+
+    const canvas = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(1600, 960, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+
+    const scene = new THREE.Scene();
+
+    const frustum = 9.4;
+    const aspect = 1600 / 960;
+    const camera = new THREE.OrthographicCamera(
+      (-frustum * aspect) / 2,
+      (frustum * aspect) / 2,
+      frustum / 2,
+      -frustum / 2,
+      0.1,
+      100
+    );
+    const INITIAL_CAM = new THREE.Vector3(3.8, 6.2, 13.8);
+    const INITIAL_TARGET = new THREE.Vector3(0.45, -0.35, 0.3);
+    camera.position.copy(INITIAL_CAM);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(INITIAL_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minZoom = 0.65;
+    controls.maxZoom = 2.6;
+    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.update();
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xf6fbfa, 0xc3d0ce, 1.08));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+    keyLight.position.set(8, 14, 10);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.left = -10;
+    keyLight.shadow.camera.right = 10;
+    keyLight.shadow.camera.top = 10;
+    keyLight.shadow.camera.bottom = -10;
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xd9ebe8, 0.55);
+    fillLight.position.set(-9, 6, 7);
+    scene.add(fillLight);
+
+    // Materials
+    const matLand = new THREE.MeshStandardMaterial({ color: 0xdfe6e1, roughness: 0.88 });
+    const matSeabed = new THREE.MeshStandardMaterial({ color: 0xc2cbc6, roughness: 0.9 });
+    const matWater = new THREE.MeshPhysicalMaterial({
+      color: 0x5aa6b3,
+      transparent: true,
+      opacity: 0.30,
+      roughness: 0.14,
+      metalness: 0.05
+    });
+    const matSteel = new THREE.MeshStandardMaterial({ color: 0xc8d4d2, metalness: 0.45, roughness: 0.36 });
+    const matDark = new THREE.MeshStandardMaterial({ color: 0x3a4f59, metalness: 0.42, roughness: 0.42 });
+    const matTeal = new THREE.MeshStandardMaterial({ color: 0x0c5c56, metalness: 0.28, roughness: 0.34 });
+    const matAmber = new THREE.MeshStandardMaterial({ color: 0xb86b1d, metalness: 0.32, roughness: 0.34 });
+    const matHull = new THREE.MeshStandardMaterial({ color: 0x2d434c, metalness: 0.32, roughness: 0.44 });
+    const matEdge = new THREE.LineBasicMaterial({ color: 0x1d353a, transparent: true, opacity: 0.38 });
+
+    function addEdges(mesh, th = 22) {
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, th), matEdge));
+    }
+
+    // =========================================================================
+    // TERRAIN: ONSHORE LAND + SEABED + WATER VOLUME
+    // =========================================================================
+    // Onshore industrial coast (x: -6.4 to -1.6)
+    const onshore = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.35, 6.2), matLand);
+    onshore.position.set(-4.0, -0.82, 0.0);
+    onshore.receiveShadow = true;
+    addEdges(onshore);
+    scene.add(onshore);
+
+    // Coastal slope transition
+    const slope = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.85, 6.2), matSeabed);
+    slope.position.set(-1.35, -1.16, 0.0);
+    slope.rotation.z = -0.35;
+    slope.receiveShadow = true;
+    scene.add(slope);
+
+    // Offshore seabed (x: -1.6 to 6.4)
+    const seabed = new THREE.Mesh(new THREE.BoxGeometry(7.9, 0.52, 6.2), matSeabed);
+    seabed.position.set(2.35, -1.28, 0.0);
+    seabed.receiveShadow = true;
+    addEdges(seabed);
+    scene.add(seabed);
+
+    // Translucent water slab
+    const water = new THREE.Mesh(new THREE.BoxGeometry(7.85, 0.94, 6.14), matWater);
+    water.position.set(2.35, -0.55, 0.0);
+    scene.add(water);
+
+    // Subtle corridor divider line
+    const divPts = [new THREE.Vector3(-6.4, -0.13, -0.05), new THREE.Vector3(6.3, -0.13, -0.05)];
+    scene.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(divPts),
+      new THREE.LineBasicMaterial({ color: 0x0c5c56, transparent: true, opacity: 0.25 })
+    ));
+
+    // =========================================================================
+    // CORRIDOR A (BACK, z = -1.75): DENSE-PHASE CO₂ PIPELINE
+    // =========================================================================
+    const pipeZ = -1.75;
+
+    // Onshore Booster / Pump Station
+    const boostGroup = new THREE.Group();
+    boostGroup.position.set(-4.35, -0.14, pipeZ);
+    const boostPad = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.14, 1.35), matDark);
+    boostPad.position.y = 0.07;
+    boostGroup.add(boostPad);
+    const boostHall = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.62, 0.92), matSteel);
+    boostHall.position.set(-0.18, 0.45, 0);
+    boostHall.castShadow = true;
+    addEdges(boostHall);
+    boostGroup.add(boostHall);
+    const pumpCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.52, 20), matTeal);
+    pumpCyl.rotation.z = Math.PI / 2;
+    pumpCyl.position.set(0.62, 0.34, 0);
+    boostGroup.add(pumpCyl);
+    scene.add(boostGroup);
+
+    // Pipeline trajectory: onshore -> slope -> subsea -> sink riser
+    const pipelineCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-3.55, 0.22, pipeZ),
+      new THREE.Vector3(-1.95, 0.22, pipeZ),
+      new THREE.Vector3(-0.75, -0.78, pipeZ),
+      new THREE.Vector3(0.45, -0.84, pipeZ),
+      new THREE.Vector3(5.40, -0.84, pipeZ),
+      new THREE.Vector3(6.05, -1.28, pipeZ)
+    ], false, 'catmullrom', 0.12);
+
+    const mainPipe = new THREE.Mesh(new THREE.TubeGeometry(pipelineCurve, 80, 0.16, 18, false), matSteel);
+    mainPipe.castShadow = true;
+    scene.add(mainPipe);
+
+    // Highlighted Pipe Cutaway Section on seabed (x: 0.95 to 3.05) showing wall + dense CO2 core + crack arrestors
+    const cutX = 2.0;
+    const cutY = -0.84;
+    const outerCut = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.28, 2.05, 28, 1, true, Math.PI * 0.25, Math.PI * 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x5d7276, metalness: 0.5, roughness: 0.35, side: THREE.DoubleSide })
+    );
+    outerCut.rotation.z = Math.PI / 2;
+    outerCut.position.set(cutX, cutY, pipeZ);
+    scene.add(outerCut);
+
+    // Glowing dense-phase CO2 core inside cutaway
+    const co2Core = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.20, 0.20, 2.08, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0c5c56, emissive: 0x063532, emissiveIntensity: 0.28, roughness: 0.22 })
+    );
+    co2Core.rotation.z = Math.PI / 2;
+    co2Core.position.set(cutX, cutY, pipeZ);
+    scene.add(co2Core);
+
+    // Crack arrestor steel rings spaced along cutaway
+    [-0.78, 0.0, 0.78].forEach((dx) => {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.305, 0.048, 12, 28), matAmber);
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(cutX + dx, cutY, pipeZ);
+      scene.add(ring);
+    });
+
+    // Subsea flange collars along pipeline
+    [3.8, 4.7].forEach((fx) => {
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.032, 10, 22), matDark);
+      collar.rotation.y = Math.PI / 2;
+      collar.position.set(fx, -0.84, pipeZ);
+      scene.add(collar);
+    });
+
+    // Subsea injection manifold at end of pipeline
+    const manA = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.42, 0.58), matTeal);
+    manA.position.set(5.95, -0.94, pipeZ);
+    addEdges(manA);
+    scene.add(manA);
+
+    // =========================================================================
+    // CORRIDOR B (FRONT, z = +1.55): LIQUEFACTION + LCO₂ CARRIER + SPM BUOY
+    // =========================================================================
+    const shipZ = 1.55;
+
+    // Onshore Liquefaction Plant & Storage Spheres
+    const liqGroup = new THREE.Group();
+    liqGroup.position.set(-4.45, -0.14, shipZ);
+
+    const liqPad = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.12, 2.0), matDark);
+    liqPad.position.y = 0.06;
+    liqGroup.add(liqPad);
+
+    const liqHall = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.72, 1.15), matSteel);
+    liqHall.position.set(-0.68, 0.48, -0.2);
+    liqHall.castShadow = true;
+    addEdges(liqHall);
+    liqGroup.add(liqHall);
+
+    // Two spherical insulated LCO₂ buffer tanks
+    [-0.18, 0.72].forEach((sx, idx) => {
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 18), matSteel);
+      sphere.position.set(sx, 0.56, idx === 0 ? 0.35 : -0.22);
+      sphere.castShadow = true;
+      liqGroup.add(sphere);
+
+      const belt = new THREE.Mesh(new THREE.TorusGeometry(0.365, 0.025, 8, 24), matTeal);
+      belt.rotation.x = Math.PI / 2;
+      belt.position.set(sx, 0.56, idx === 0 ? 0.35 : -0.22);
+      liqGroup.add(belt);
+    });
+    scene.add(liqGroup);
+
+    // Marine Loading Jetty & Pier extending into water
+    const jetty = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.16, 0.65), matDark);
+    jetty.position.set(-1.35, -0.02, shipZ - 0.15);
+    addEdges(jetty);
+    scene.add(jetty);
+
+    [-2.0, -1.2, -0.45].forEach((px) => {
+      const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.15, 10), matDark);
+      pile.position.set(px, -0.60, shipZ - 0.15);
+      scene.add(pile);
+    });
+
+    // Loading arm
+    const armPipe = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.65, 0.12, shipZ - 0.15),
+        new THREE.Vector3(-0.25, 0.65, shipZ + 0.02),
+        new THREE.Vector3(0.35, 0.38, shipZ + 0.12)
+      ]), 24, 0.045, 10, false),
+      matAmber
+    );
+    scene.add(armPipe);
+
+    // LCO₂ Carrier Ship (floating at waterline y = -0.08)
+    const shipGroup = new THREE.Group();
+    shipGroup.position.set(2.05, -0.08, shipZ);
+
+    // Hull base
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(3.45, 0.52, 1.16), matHull);
+    hull.position.set(0, 0.08, 0);
+    hull.castShadow = true;
+    addEdges(hull);
+    shipGroup.add(hull);
+
+    // Pointed bow wedge
+    const bow = new THREE.Mesh(new THREE.ConeGeometry(0.82, 0.92, 4), matHull);
+    bow.rotation.z = -Math.PI / 2;
+    bow.rotation.x = Math.PI / 4;
+    bow.scale.set(1.0, 1.0, 0.48);
+    bow.position.set(2.12, 0.08, 0);
+    bow.castShadow = true;
+    shipGroup.add(bow);
+
+    // Deck rim around cutaway cargo bay
+    const deckBack = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.12, 0.18), matSteel);
+    deckBack.position.set(-0.08, 0.36, -0.49);
+    shipGroup.add(deckBack);
+    const deckFront = new THREE.Mesh(new THREE.BoxGeometry(2.55, 0.08, 0.12), matSteel);
+    deckFront.position.set(-0.08, 0.34, 0.52);
+    shipGroup.add(deckFront);
+
+    // 4 Cylindrical Insulated Pressurized LCO₂ Cargo Tanks (exposed in deck cutaway!)
+    [-0.95, -0.34, 0.27, 0.88].forEach((tx) => {
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.82, 24), matAmber);
+      tank.rotation.x = Math.PI / 2;
+      tank.position.set(tx, 0.44, 0);
+      tank.castShadow = true;
+      shipGroup.add(tank);
+
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.02, 8, 22), matSteel);
+      band.position.set(tx, 0.44, 0.41);
+      shipGroup.add(band);
+    });
+
+    // Stern bridge / superstructure
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.88, 0.96), new THREE.MeshStandardMaterial({ color: 0xf1f6f5, roughness: 0.4 }));
+    bridge.position.set(-1.38, 0.72, 0);
+    bridge.castShadow = true;
+    addEdges(bridge);
+    shipGroup.add(bridge);
+
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.72), matDark);
+    win.position.set(-1.06, 0.98, 0);
+    shipGroup.add(win);
+
+    const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.34, 14), matTeal);
+    funnel.position.set(-1.55, 1.28, 0);
+    shipGroup.add(funnel);
+
+    scene.add(shipGroup);
+
+    // Offshore Single-Point Mooring (SPM) Receiving Buoy & Flexible Riser
+    const buoyGroup = new THREE.Group();
+    buoyGroup.position.set(5.32, -0.06, shipZ);
+
+    const buoyBody = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.36, 24), matAmber);
+    buoyBody.castShadow = true;
+    buoyGroup.add(buoyBody);
+
+    const buoyMast = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.46, 12), matDark);
+    buoyMast.position.y = 0.36;
+    buoyGroup.add(buoyMast);
+
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffc857 }));
+    beacon.position.y = 0.62;
+    buoyGroup.add(beacon);
+
+    scene.add(buoyGroup);
+
+    // Catenary riser down to subsea manifold
+    const riserCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(5.32, -0.22, shipZ),
+      new THREE.Vector3(5.05, -0.68, shipZ),
+      new THREE.Vector3(5.65, -0.98, shipZ),
+      new THREE.Vector3(6.10, -1.04, shipZ)
+    ]);
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(riserCurve, 36, 0.065, 12, false), matAmber));
+
+    const manB = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.38, 0.54), matAmber);
+    manB.position.set(6.08, -0.95, shipZ);
+    addEdges(manB);
+    scene.add(manB);
+
+    // Subtle floating mooring line between ship bow & SPM buoy
+    const moorPts = [new THREE.Vector3(4.2, 0.14, shipZ), new THREE.Vector3(4.96, 0.04, shipZ)];
+    scene.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(moorPts),
+      new THREE.LineBasicMaterial({ color: 0xb86b1d, transparent: true, opacity: 0.72 })
+    ));
+
+    // =========================================================================
+    // ANIMATED FLOW PARTICLES
+    // =========================================================================
+    const flowDots = [];
+    for (let i = 0; i < 8; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 10), new THREE.MeshBasicMaterial({ color: 0x35c4b8 }));
+      scene.add(m);
+      flowDots.push({ mesh: m, curve: pipelineCurve, t: i / 8, speed: 0.11 });
+    }
+    for (let i = 0; i < 4; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshBasicMaterial({ color: 0xe69c46 }));
+      scene.add(m);
+      flowDots.push({ mesh: m, curve: riserCurve, t: i / 4, speed: 0.18 });
+    }
+
+    // =========================================================================
+    // 3D -> 2D PROJECTED SVG LEADER LINES
+    // =========================================================================
+    const leadersSvg = document.getElementById('leaders');
+    const CALLOUT_ANCHORS = [
+      { id: 'c-booster', side: 'right', anchor: new THREE.Vector3(-4.20,  0.48, pipeZ), color: '#0c5c56' },
+      { id: 'c-liq',     side: 'right', anchor: new THREE.Vector3(-4.20,  0.58, shipZ + 0.3), color: '#3a4f59' },
+      { id: 'c-jetty',   side: 'right', anchor: new THREE.Vector3(-1.35,  0.04, shipZ - 0.15), color: '#3a4f59' },
+      { id: 'c-crack',   side: 'bottom', anchor: new THREE.Vector3(2.05, -0.58, pipeZ), color: '#0c5c56' },
+      { id: 'c-ship',    side: 'bottom', anchor: new THREE.Vector3(2.32,  0.55, shipZ), color: '#b86b1d' },
+      { id: 'c-buoy',    side: 'left',   anchor: new THREE.Vector3(5.32,  0.22, shipZ), color: '#b86b1d' }
+    ];
+
+    const tempVec = new THREE.Vector3();
+    function updateLeaders() {
+      let svgHtml = '';
+      for (const item of CALLOUT_ANCHORS) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const left = parseFloat(el.style.left);
+        const top = parseFloat(el.style.top);
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+
+        tempVec.copy(item.anchor).project(camera);
+        const ax = (tempVec.x * 0.5 + 0.5) * 1600;
+        const ay = (-tempVec.y * 0.5 + 0.5) * 960;
+
+        let sxCard, syCard, points;
+        if (item.side === 'right') {
+          sxCard = left + w;
+          syCard = top + h * 0.5;
+          const elbowX = Math.max(sxCard + 26, ax - 30);
+          points = `${sxCard.toFixed(1)},${syCard.toFixed(1)} ${elbowX.toFixed(1)},${syCard.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)}`;
+        } else if (item.side === 'left') {
+          sxCard = left;
+          syCard = top + h * 0.5;
+          const elbowX = Math.min(sxCard - 26, ax + 30);
+          points = `${sxCard.toFixed(1)},${syCard.toFixed(1)} ${elbowX.toFixed(1)},${syCard.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)}`;
+        } else {
+          sxCard = left + w * 0.5;
+          syCard = top + h;
+          const elbowY = Math.min(syCard + 36, (syCard + ay) * 0.5);
+          points = `${sxCard.toFixed(1)},${syCard.toFixed(1)} ${sxCard.toFixed(1)},${elbowY.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)}`;
+        }
+
+        svgHtml += `<polyline points="${points}" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="3.4" stroke-linejoin="round"/>`;
+        svgHtml += `<polyline points="${points}" fill="none" stroke="${item.color}" stroke-width="1.35" stroke-linejoin="round"/>`;
+        svgHtml += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4.5" fill="#ffffff" stroke="${item.color}" stroke-width="2"/>`;
+        svgHtml += `<circle cx="${sxCard.toFixed(1)}" cy="${syCard.toFixed(1)}" r="2.8" fill="${item.color}"/>`;
+      }
+      leadersSvg.innerHTML = svgHtml;
+    }
+
+    let animRunning = true;
+    document.getElementById('toggleAnimBtn').addEventListener('click', (e) => {
+      animRunning = !animRunning;
+      e.target.textContent = animRunning ? 'Pause Flow' : 'Play Flow';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      camera.position.copy(INITIAL_CAM);
+      camera.zoom = 1;
+      camera.updateProjectionMatrix();
+      controls.target.copy(INITIAL_TARGET);
+      controls.update();
+    });
+
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+      lastTime = now;
+
+      if (animRunning) {
+        for (const d of flowDots) {
+          d.t = (d.t + d.speed * dt) % 1;
+          d.curve.getPointAt(d.t, d.mesh.position);
+        }
+        // Very subtle ship bobbing on water
+        shipGroup.position.y = -0.08 + Math.sin(now * 0.0014) * 0.025;
+        buoyGroup.position.y = -0.06 + Math.sin(now * 0.0018 + 1.1) * 0.022;
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      updateLeaders();
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

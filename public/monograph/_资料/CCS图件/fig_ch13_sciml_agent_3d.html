@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fig. 13.1 — Physics-Informed AI (PINN/FNO) &amp; Industrial Agent Closed-Loop CCS Architecture</title>
+<style>
+  :root {
+    --bg: #f7faf9;
+    --ink: #0f2428;
+    --muted: #455e63;
+    --teal: #0c5c56;
+    --amber: #b86b1d;
+    --slate: #3a4f59;
+    --line: #cfdcdb;
+    --card: rgba(255, 255, 255, 0.93);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    font-family: "Inter", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage {
+    transform-origin: center center;
+    flex-shrink: 0;
+    position: relative; width: 1600px; height: 960px;
+    margin: 0 auto; background: var(--bg); overflow: hidden;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  .header {
+    position: absolute; top: 26px; left: 34px; z-index: 20; pointer-events: none;
+  }
+  .fig-kicker {
+    display: inline-block; font-size: 11px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--teal); border-bottom: 2px solid var(--teal);
+    padding-bottom: 2px; margin-bottom: 6px;
+  }
+  .fig-title { font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+  .fig-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+  .hint {
+    position: absolute; right: 30px; top: 28px; font-size: 10.5px; color: var(--muted);
+    background: rgba(255,255,255,0.78); border: 1px solid var(--line);
+    border-radius: 3px; padding: 4px 8px; z-index: 20;
+  }
+  #leaders {
+    position: absolute; inset: 0; width: 1600px; height: 960px;
+    pointer-events: none; z-index: 12;
+  }
+  .callout {
+    position: absolute; z-index: 15; width: 315px;
+    background: var(--card); border: 1px solid var(--line);
+    border-left: 3px solid var(--teal); border-radius: 3px;
+    padding: 7px 11px; box-shadow: 0 2px 8px rgba(15, 36, 40, 0.06);
+    pointer-events: none; transform: translateY(-50%);
+  }
+  .callout.amber { border-left-color: var(--amber); }
+  .callout.slate { border-left-color: var(--slate); }
+  .callout .tier-tag {
+    display: inline-block; font-size: 9.5px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: #fff; background: var(--teal); padding: 1px 5px;
+    border-radius: 2px; margin-bottom: 3px;
+  }
+  .callout.amber .tier-tag { background: var(--amber); }
+  .callout.slate .tier-tag { background: var(--slate); }
+  .callout .en { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+  .callout .zh { font-size: 11px; font-weight: 500; color: var(--teal); margin-top: 1px; line-height: 1.25; }
+  .callout.amber .zh { color: var(--amber); }
+  .callout.slate .zh { color: var(--slate); }
+  .callout .spec { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+
+  .kpi-strip {
+    position: absolute; left: 34px; right: 34px; bottom: 22px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    z-index: 20; pointer-events: none;
+  }
+  .kpi {
+    background: var(--card); border: 1px solid var(--line);
+    border-top: 3px solid var(--teal); border-radius: 4px;
+    padding: 8px 12px;
+  }
+  .kpi.amber { border-top-color: var(--amber); }
+  .kpi .k { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi .v { font-size: 14px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+  .kpi .s { font-size: 10px; color: var(--muted); margin-top: 1px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <div class="header">
+    <div class="fig-kicker">Chapter 13 · Figure 13.1 · SciML &amp; Industrial Agent Control</div>
+    <div class="fig-title">Physics-Informed AI (PINN/FNO) &amp; Safety-Bounded Closed-Loop CCS <span class="fig-provenance-badge" style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;letter-spacing:0.03em;background:#e6f2ef;color:#0f5132;border:1px solid #b6dcd2;vertical-align:middle;">Conceptual Illustration</span></div>
+    <div class="fig-sub">物理信息人工智能与工业智能体闭环 CCS 架构（地下传感 → FNO/PINN 代理引擎 → 安全边界与 dMRV 审计门 → 人在回路注气调控）</div>
+  </div>
+  <div class="hint">Interactive 3D · Drag to orbit · Scroll to zoom · <button id="resetViewBtn" style="border:none;background:#0c5c56;color:#fff;font-size:10px;padding:2px 7px;border-radius:3px;cursor:pointer;margin-left:4px;">Reset View</button></div>
+
+  <svg id="leaders" viewBox="0 0 1600 960"></svg>
+  <div id="labels"></div>
+
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="k">Surrogate Latency · 代理推理</div>
+      <div class="v">&lt; 1.0 s / 3D Step</div>
+      <div class="s">vs. hours for full-physics CMG / Eclipse</div>
+    </div>
+    <div class="kpi amber">
+      <div class="k">Hard Safety Envelope · 安全红线</div>
+      <div class="v">BHP &lt; 0.85 × P<sub>frac</sub></div>
+      <div class="s">Deterministic caprock integrity shield</div>
+    </div>
+    <div class="kpi">
+      <div class="k">Physics Constraint · 物理约束</div>
+      <div class="v">∇·(ρu) = q · Loss</div>
+      <div class="s">Mass-balance &amp; Darcy PDE residual check</div>
+    </div>
+    <div class="kpi amber">
+      <div class="k">Audit &amp; Control · 审计与闭环</div>
+      <div class="v">dMRV + HITL Gate</div>
+      <div class="s">Cryptographic ledger before valve actuation</div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const W = 1600, H = 960;
+const stage = document.getElementById('stage');
+const labelsEl = document.getElementById('labels');
+const leadersSvg = document.getElementById('leaders');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0xf7faf9, 1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement, leadersSvg);
+
+const scene = new THREE.Scene();
+const aspect = W / H;
+const frustum = 12.6;
+const camera = new THREE.OrthographicCamera(
+  -frustum * aspect / 2, frustum * aspect / 2,
+  frustum / 2, -frustum / 2,
+  0.1, 140
+);
+camera.position.set(16.2, 10.6, 17.5);
+camera.lookAt(0, 0.35, 0);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.target.set(0, 0.35, 0);
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc7d5d2, 1.15));
+const key = new THREE.DirectionalLight(0xfffaf0, 1.2);
+key.position.set(14, 24, 15);
+key.castShadow = true;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xcfe4e2, 0.55);
+fill.position.set(-14, 6, -10);
+scene.add(fill);
+
+function addEdges(mesh, color = 0x0f2428, opacity = 0.32) {
+  mesh.add(new THREE.LineSegments(
+    new THREE.EdgesGeometry(mesh.geometry, 28),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+  ));
+  return mesh;
+}
+
+const slabW = 6.2, slabD = 4.4;
+function makeSlab(y, h, color, op = 0.90, edgeColor = 0x0f2428, edgeOp = 0.34) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(slabW, h, slabD),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.05, transparent: op < 1, opacity: op })
+  );
+  m.position.y = y;
+  m.receiveShadow = true;
+  addEdges(m, edgeColor, edgeOp);
+  scene.add(m);
+  return m;
+}
+
+// --- Tier 1 (Bottom, y = -2.6): Physical Subsurface & Well Sensors ---
+makeSlab(-2.85, 0.78, 0xd9c7a8, 0.60, 0x3a4f59, 0.35);
+makeSlab(-2.36, 0.20, 0x3a4f59, 0.92, 0x0f2428, 0.38);
+
+// Mini CO2 plume + pressure ring inside Tier 1
+const t1Plume = new THREE.Mesh(
+  new THREE.SphereGeometry(0.95, 22, 14),
+  new THREE.MeshStandardMaterial({ color: 0x0c5c56, roughness: 0.35, transparent: true, opacity: 0.88 })
+);
+t1Plume.scale.set(1.45, 0.32, 1.05);
+t1Plume.position.set(-0.3, -2.68, 0);
+scene.add(t1Plume);
+
+const t1RingPts = [];
+for (let i = 0; i <= 48; i++) {
+  const a = (i / 48) * Math.PI * 2;
+  t1RingPts.push(new THREE.Vector3(Math.cos(a) * 2.25, -2.66, Math.sin(a) * 1.45));
+}
+const t1Ring = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(t1RingPts),
+  new THREE.LineDashedMaterial({ color: 0xb86b1d, dashSize: 0.16, gapSize: 0.10 })
+);
+t1Ring.computeLineDistances();
+scene.add(t1Ring);
+
+// Injection well & sensor well
+[-1.15, 1.35].forEach((x, idx) => {
+  const w = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.065, 0.065, 1.15, 12),
+    new THREE.MeshStandardMaterial({ color: idx === 0 ? 0x0c5c56 : 0xb86b1d, roughness: 0.35 })
+  );
+  w.position.set(x, -2.42, 0.15);
+  scene.add(w);
+  const head = new THREE.Mesh(
+    new THREE.BoxGeometry(0.32, 0.22, 0.32),
+    new THREE.MeshStandardMaterial({ color: idx === 0 ? 0x0c5c56 : 0x3a4f59 })
+  );
+  head.position.set(x, -1.92, 0.15);
+  addEdges(head, 0x0f2428, 0.3);
+  scene.add(head);
+});
+
+// --- Tier 2 (y = -0.55): Real-time SciML Surrogate Engine (FNO / PINN) ---
+makeSlab(-0.72, 0.24, 0xdfecea, 0.78, 0x0c5c56, 0.42);
+
+// 3D voxel / neural field grid representing FNO/PINN 3D plume & pressure tensor
+const gridGroup = new THREE.Group();
+const cols = 7, rows = 5;
+for (let ix = 0; ix < cols; ix++) {
+  for (let iz = 0; iz < rows; iz++) {
+    const dx = (ix - (cols - 1) / 2) * 0.72;
+    const dz = (iz - (rows - 1) / 2) * 0.68;
+    const dist = Math.hypot(dx * 0.9, dz * 1.1);
+    const val = Math.max(0.08, 1.0 - dist / 2.65);
+    const color = val > 0.62 ? 0x0c5c56 : (val > 0.36 ? 0x2d8b82 : 0xb86b1d);
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(0.56, 0.12 + val * 0.68, 0.52),
+      new THREE.MeshStandardMaterial({
+        color, roughness: 0.35, transparent: true, opacity: 0.28 + val * 0.56
+      })
+    );
+    box.position.set(dx, -0.54 + (0.12 + val * 0.68) / 2, dz);
+    addEdges(box, 0x0c5c56, 0.24);
+    gridGroup.add(box);
+  }
+}
+scene.add(gridGroup);
+
+// --- Tier 3 (y = +1.35): Safety-Bounded Industrial Agent & dMRV Audit Gate ---
+makeSlab(1.28, 0.24, 0xf6efe6, 0.88, 0xb86b1d, 0.45);
+
+// Central Agent Core
+const agentCore = new THREE.Mesh(
+  new THREE.OctahedronGeometry(0.46, 0),
+  new THREE.MeshStandardMaterial({ color: 0x0c5c56, roughness: 0.28, metalness: 0.25 })
+);
+agentCore.position.set(-0.95, 1.88, 0);
+addEdges(agentCore, 0xffffff, 0.35);
+scene.add(agentCore);
+
+// Safety-Bound Shield Wireframe Envelope around Agent
+const shield = new THREE.Mesh(
+  new THREE.BoxGeometry(1.55, 1.02, 1.55),
+  new THREE.MeshStandardMaterial({ color: 0xb86b1d, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
+);
+shield.position.set(-0.95, 1.88, 0);
+addEdges(shield, 0xb86b1d, 0.78);
+scene.add(shield);
+
+// dMRV Cryptographic Audit Gate blocks
+[0.65, 1.35, 2.05].forEach((x, i) => {
+  const block = new THREE.Mesh(
+    new THREE.BoxGeometry(0.46, 0.52 + (i % 2) * 0.14, 0.85),
+    new THREE.MeshStandardMaterial({ color: i === 2 ? 0xb86b1d : 0x3a4f59, roughness: 0.42 })
+  );
+  block.position.set(x, 1.66 + (i % 2) * 0.07, 0);
+  addEdges(block, 0x0f2428, 0.32);
+  scene.add(block);
+});
+// Gate connector bar
+const gateBar = new THREE.Mesh(
+  new THREE.BoxGeometry(1.9, 0.10, 0.16),
+  new THREE.MeshStandardMaterial({ color: 0x0c5c56 })
+);
+gateBar.position.set(1.35, 1.66, 0);
+scene.add(gateBar);
+
+// --- Tier 4 (Top, y = +3.35): Human-in-the-Loop Injection Control ---
+makeSlab(3.22, 0.24, 0xeef3f2, 0.94, 0x0f2428, 0.36);
+
+// Operator console / supervisory screens
+[-1.35, 0.0, 1.35].forEach((x, i) => {
+  const stand = new THREE.Mesh(
+    new THREE.BoxGeometry(1.02, 0.68, 0.14),
+    new THREE.MeshStandardMaterial({ color: 0x0f2428, roughness: 0.4 })
+  );
+  stand.position.set(x, 3.74, -0.45);
+  addEdges(stand, 0xffffff, 0.22);
+  scene.add(stand);
+  // Screen accent panel
+  const scr = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.86, 0.48),
+    new THREE.MeshBasicMaterial({ color: i === 1 ? 0x0c5c56 : (i === 2 ? 0xb86b1d : 0x2d8b82) })
+  );
+  scr.position.set(x, 3.74, -0.375);
+  scene.add(scr);
+});
+
+// Approval / Override button deck
+const desk = new THREE.Mesh(
+  new THREE.BoxGeometry(3.8, 0.22, 0.72),
+  new THREE.MeshStandardMaterial({ color: 0x5c6f73, roughness: 0.65 })
+);
+desk.position.set(0, 3.45, 0.75);
+addEdges(desk, 0x0f2428, 0.3);
+scene.add(desk);
+
+// --- Vertical Upward Data-Bus Pillars (Sensor -> SciML -> Agent/dMRV -> HITL) ---
+function addVerticalBus(x, z, y1, y2, color = 0x0c5c56) {
+  const h = y2 - y1;
+  const tube = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.048, 0.048, h, 10),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.35, transparent: true, opacity: 0.85 })
+  );
+  tube.position.set(x, (y1 + y2) / 2, z);
+  scene.add(tube);
+  const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, y2 - 0.32, z), 0.32, color, 0.22, 0.14);
+  scene.add(arrow);
+}
+addVerticalBus(1.35, 0.15, -1.80, -0.78, 0xb86b1d);  // Well sensor -> SciML
+addVerticalBus(-0.35, 0.65, -0.10, 1.20, 0x0c5c56);  // SciML -> Agent
+addVerticalBus(1.35, 0.15, -0.30, 1.20, 0x0c5c56);   // SciML -> dMRV
+addVerticalBus(1.35, 0.15, 2.02, 3.16, 0x0c5c56);    // dMRV -> HITL
+addVerticalBus(-0.95, 0.0, 2.40, 3.16, 0xb86b1d);    // Agent proposal -> HITL
+
+// --- Closed-Loop Actuation Return Path (Top HITL -> Wellhead Choke Valve in Tier 1) ---
+const loopPts = [
+  new THREE.Vector3(-3.10, 3.22, 0.15),
+  new THREE.Vector3(-4.15, 3.22, 0.15),
+  new THREE.Vector3(-4.15, -1.92, 0.15),
+  new THREE.Vector3(-1.32, -1.92, 0.15)
+];
+const loopCurve = new THREE.CatmullRomCurve3(loopPts, false, 'catmullrom', 0.06);
+const loopTube = new THREE.Mesh(
+  new THREE.TubeGeometry(loopCurve, 48, 0.068, 10, false),
+  new THREE.MeshStandardMaterial({ color: 0xb86b1d, roughness: 0.35, metalness: 0.2 })
+);
+scene.add(loopTube);
+// Actuation arrow tip at wellhead
+scene.add(new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-2.15, -1.92, 0.15), 0.78, 0xb86b1d, 0.28, 0.18));
+
+// Callout cards (4 left/right clean layout)
+const callouts = [
+  {
+    anchor: new THREE.Vector3(2.8, 3.34, 0.2),
+    pos: { x: 1245, y: 175 }, align: 'right', cls: '',
+    tag: 'Tier 4 · Human Gate',
+    en: 'Human-in-the-Loop Injection Control',
+    zh: '人在回路注气调控与审批台',
+    spec: 'Approve / Override / Hold before setpoint update'
+  },
+  {
+    anchor: new THREE.Vector3(2.15, 1.66, 0.25),
+    pos: { x: 1245, y: 345 }, align: 'right', cls: 'amber',
+    tag: 'Tier 3 · Audit & Policy',
+    en: 'dMRV Cryptographic Audit Gate',
+    zh: 'dMRV 数字化审计门与安全边界',
+    spec: 'Automated mass-balance & anomaly check ledger'
+  },
+  {
+    anchor: new THREE.Vector3(2.65, -0.45, 0.3),
+    pos: { x: 1245, y: 520 }, align: 'right', cls: '',
+    tag: 'Tier 2 · SciML Core',
+    en: 'FNO / PINN Surrogate Engine',
+    zh: '实时 SciML 代理引擎 (3D 场预测)',
+    spec: 'Predicts plume saturation & ΔP field in < 1 s'
+  },
+  {
+    anchor: new THREE.Vector3(2.65, -2.55, 0.3),
+    pos: { x: 1245, y: 695 }, align: 'right', cls: 'slate',
+    tag: 'Tier 1 · Physical Asset',
+    en: 'Subsurface & Well Sensors',
+    zh: '物理储层与井筒传感层',
+    spec: 'DAS/DTS, downhole P/T, OBN & 4D seismic feeds'
+  },
+  {
+    anchor: new THREE.Vector3(-4.15, 0.65, 0.15),
+    pos: { x: 40, y: 405 }, align: 'left', cls: 'amber',
+    tag: 'Closed-Loop Feedback',
+    en: 'Actuation Control Loop',
+    zh: '闭环注气调控反馈指令',
+    spec: 'Updates choke valve & injection rate within P_frac limit'
+  },
+  {
+    anchor: new THREE.Vector3(-1.72, 1.92, 0.2),
+    pos: { x: 40, y: 245 }, align: 'left', cls: 'amber',
+    tag: 'Safety Shield',
+    en: 'Deterministic Agent Envelope',
+    zh: '确定性安全包络护栏',
+    spec: 'Hard constraint: BHP < 0.85 × P_frac'
+  }
+];
+
+callouts.forEach(c => {
+  const el = document.createElement('div');
+  el.className = `callout ${c.cls}`;
+  el.style.left = c.pos.x + 'px';
+  el.style.top = c.pos.y + 'px';
+  el.innerHTML = `<div class="tier-tag">${c.tag}</div><div class="en">${c.en}</div><div class="zh">${c.zh}</div><div class="spec">${c.spec}</div>`;
+  labelsEl.appendChild(el);
+});
+
+function project(v) {
+  const p = v.clone().project(camera);
+  return { x: (p.x * 0.5 + 0.5) * W, y: (-p.y * 0.5 + 0.5) * H };
+}
+
+function updateLeaders() {
+  let svg = '';
+  callouts.forEach(c => {
+    const pt = project(c.anchor);
+    const cardW = 315;
+    const isLeft = c.align === 'left';
+    const targetX = isLeft ? c.pos.x + cardW : c.pos.x;
+    const targetY = c.pos.y;
+    const elbowX = isLeft ? targetX + 34 : targetX - 34;
+    const stroke = c.cls === 'amber' ? '#b86b1d' : (c.cls === 'slate' ? '#3a4f59' : '#0c5c56');
+    svg += `<polyline points="${pt.x.toFixed(1)},${pt.y.toFixed(1)} ${elbowX.toFixed(1)},${targetY.toFixed(1)} ${targetX.toFixed(1)},${targetY.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="1.45" opacity="0.86"/>`;
+    svg += `<circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="4.2" fill="${stroke}" stroke="#ffffff" stroke-width="1.5"/>`;
+  });
+  leadersSvg.innerHTML = svg;
+}
+
+function renderOnce() {
+  renderer.render(scene, camera);
+  updateLeaders();
+}
+controls.addEventListener('change', renderOnce);
+controls.update();
+renderOnce();
+
+let frames = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+  updateLeaders();
+  if (++frames === 3) window.__READY__ = true;
+}
+animate();
+
+// Responsive viewport scaling (preserves exact 1600x960 orthographic & SVG leader geometry)
+const stageEl = document.getElementById('stage');
+function fitStage() {
+  if (!stageEl) return;
+  const s = Math.min(window.innerWidth / 1600, window.innerHeight / 960);
+  stageEl.style.transform = `scale(${s})`;
+}
+fitStage();
+window.addEventListener('resize', fitStage);
+
+const _initCamPos = camera.position.clone();
+const _initCamZoom = camera.zoom;
+const _initTarget = controls.target.clone();
+const _resetBtn = document.getElementById('resetViewBtn');
+if (_resetBtn) {
+  _resetBtn.addEventListener('click', () => {
+    camera.position.copy(_initCamPos);
+    camera.zoom = _initCamZoom;
+    camera.updateProjectionMatrix();
+    controls.target.copy(_initTarget);
+    controls.update();
+    renderOnce();
+  });
+}
+
+</script>
+</body>
+</html>

@@ -51,6 +51,7 @@ public/data/summary/
 # Project Passport hashes cover generator-owned bytes
 public/data/passports/
 
-# Upstream standalone monograph HTML must keep exact source bytes & SHA-256
+# Upstream standalone monograph HTML & vendored 3D figures must keep exact source bytes & SHA-256
 public/monograph/ccs-handbook.html
 public/monograph/hub-policies-table.json
+public/monograph/_资料/

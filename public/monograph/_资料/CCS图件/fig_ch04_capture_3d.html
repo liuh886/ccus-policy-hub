@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fig. 4.1 — Post-Combustion Amine Absorber–Stripper & Energy Penalty Cutaway</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f7faf9;
+      --ink: #0f2428;
+      --muted: #455e63;
+      --teal: #0c5c56;
+      --amber: #b86b1d;
+      --slate: #3a4f59;
+      --line: #cfdcdb;
+      --card: rgba(255, 255, 255, 0.93);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #e6efed;
+      font-family: "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+    }
+
+    #stage {
+      position: relative;
+      width: 1600px;
+      height: 960px;
+      flex: 0 0 auto;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(255,255,255,0.72) 0%, rgba(247,250,249,0.96) 72%),
+        linear-gradient(to right, rgba(207,220,219,0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(207,220,219,0.28) 1px, transparent 1px),
+        var(--bg);
+      background-size: 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+      overflow: hidden;
+      transform-origin: center center;
+      box-shadow: 0 18px 56px rgba(15, 36, 40, 0.14);
+      border: 1px solid var(--line);
+    }
+
+    #viewport {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 960px;
+      display: block;
+      cursor: grab;
+    }
+    #viewport:active { cursor: grabbing; }
+
+    #leaders {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 960px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .header {
+      position: absolute;
+      top: 24px;
+      left: 32px;
+      z-index: 6;
+      max-width: 960px;
+      pointer-events: none;
+    }
+    .fig-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+    .fig-title {
+      font-size: 21px;
+      font-weight: 750;
+      line-height: 1.2;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .fig-sub {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .hint {
+      position: absolute;
+      top: 24px;
+      right: 28px;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 6px 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      backdrop-filter: blur(6px);
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--teal);
+      background: #ffffff;
+      color: var(--teal);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .btn:hover {
+      background: var(--teal);
+      color: #ffffff;
+    }
+    .btn-ghost {
+      border-color: var(--line);
+      color: var(--slate);
+    }
+    .btn-ghost:hover {
+      background: var(--slate);
+      border-color: var(--slate);
+      color: #fff;
+    }
+
+    .callout {
+      position: absolute;
+      z-index: 6;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 3.5px solid var(--teal);
+      border-radius: 5px;
+      padding: 8px 11px;
+      box-shadow: 0 4px 14px rgba(15, 36, 40, 0.06);
+      backdrop-filter: blur(5px);
+      line-height: 1.3;
+    }
+    .callout.amber {
+      border-left-color: var(--amber);
+      background: rgba(255, 251, 245, 0.95);
+    }
+    .callout.slate {
+      border-left-color: var(--slate);
+    }
+    .callout .c-en {
+      font-size: 11.8px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .callout .c-zh {
+      font-size: 10.8px;
+      font-weight: 600;
+      color: var(--teal);
+      margin-top: 1px;
+    }
+    .callout.amber .c-zh { color: var(--amber); }
+    .callout.slate .c-zh { color: var(--slate); }
+    .callout .c-detail {
+      font-size: 10.4px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .callout .tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(12, 92, 86, 0.1);
+      color: var(--teal);
+      white-space: nowrap;
+    }
+    .callout.amber .tag {
+      background: rgba(184, 107, 29, 0.14);
+      color: var(--amber);
+    }
+
+    .footer-bar {
+      position: absolute;
+      left: 32px;
+      right: 28px;
+      bottom: 20px;
+      z-index: 6;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .legend-card, .penalty-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 14px;
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .swatch {
+      width: 14px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    .penalty-card {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      min-width: 500px;
+    }
+    .penalty-title {
+      font-size: 10.6px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+    }
+    .penalty-bar {
+      width: 100%;
+      height: 11px;
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(15,36,40,0.12);
+    }
+    .p-seg-reb { width: 65%; background: var(--amber); }
+    .p-seg-comp { width: 23%; background: #0e7a8a; }
+    .p-seg-aux { width: 12%; background: #6b848c; }
+    .penalty-labels {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.2px;
+      color: var(--muted);
+    }
+    .penalty-labels strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="viewport"></canvas>
+    <svg id="leaders" viewBox="0 0 1600 960" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="header">
+      <div class="fig-kicker">Chapter 04 · Fig. 4.1 · 214_CCS Monograph</div>
+      <div class="fig-title">Post-Combustion Amine Absorber–Stripper &amp; Energy Penalty Cutaway <span class="fig-provenance-badge" style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;letter-spacing:0.03em;background:#e6f2ef;color:#0f5132;border:1px solid #b6dcd2;vertical-align:middle;">Engineering Schematic</span></div>
+      <div class="fig-sub">燃烧后胺法化学吸收—再生解吸工艺与能耗剖面图 &nbsp;|&nbsp;MEA / Advanced Amine Benchmark (90–95%+ CO₂ Capture)</div>
+    </div>
+
+    <div class="hint">
+      <span>Drag to orbit · Scroll to zoom</span>
+      <button class="btn btn-ghost" id="toggleAnimBtn">Pause Flow</button>
+      <button class="btn" id="resetBtn">Reset View</button>
+    </div>
+
+    <!-- Left Perimeter Callouts -->
+    <div class="callout slate" id="c-dcc" style="left:32px; top:188px; width:258px;">
+      <div class="c-en"><span>1. Quench / DCC Column</span><span class="tag">40–50 °C</span></div>
+      <div class="c-zh">急冷与直接接触冷却塔</div>
+      <div class="c-detail">Cools raw flue gas (110–150 °C → 40–50 °C) and knocks out SO₂/particulates before amine contact.</div>
+    </div>
+
+    <div class="callout" id="c-pack" style="left:32px; top:398px; width:258px;">
+      <div class="c-en"><span>2. Structured Packing Beds</span><span class="tag">ΔP low</span></div>
+      <div class="c-zh">规整填料逆流气液传质段</div>
+      <div class="c-detail">Lean amine descends over high-area corrugated sheets while rising CO₂-laden flue gas reacts chemically.</div>
+    </div>
+
+    <div class="callout" id="c-hx" style="left:32px; top:614px; width:258px;">
+      <div class="c-en"><span>3. Lean / Rich Cross HX</span><span class="tag">ΔT 10–15 °C</span></div>
+      <div class="c-zh">贫富液交叉换热器</div>
+      <div class="c-detail">Recovers sensible heat from hot lean amine (120 °C) to preheat cold rich amine (~95–105 °C) before stripping.</div>
+    </div>
+
+    <!-- Top Center / Right Callouts -->
+    <div class="callout slate" id="c-stack" style="left:336px; top:112px; width:252px;">
+      <div class="c-en"><span>Treated Flue Gas Stack</span><span class="tag">90–95%+</span></div>
+      <div class="c-zh">净化烟气排放烟囱（脱碳率 ≥90%）</div>
+      <div class="c-detail">Water-wash tray + demister pad suppress amine mist carryover (&lt;1–5 ppmv).</div>
+    </div>
+
+    <div class="callout" id="c-cond" style="left:1292px; top:128px; width:280px;">
+      <div class="c-en"><span>4. Overhead Condenser &amp; Reflux</span><span class="tag">~40 °C</span></div>
+      <div class="c-zh">塔顶冷凝器与回流分离罐</div>
+      <div class="c-detail">Condenses H₂O vapor back to stripper; delivers high-purity CO₂ (&gt;98–99% dry) to compression train.</div>
+    </div>
+
+    <div class="callout" id="c-strip" style="left:1292px; top:298px; width:280px;">
+      <div class="c-en"><span>5. Stripper / Regenerator</span><span class="tag">120 °C</span></div>
+      <div class="c-zh">解吸再生塔（~0.18–0.22 MPa）</div>
+      <div class="c-detail">Endothermic reverse reaction releases CO₂ from carbamate; slight overpressure cuts compression work.</div>
+    </div>
+
+    <div class="callout amber" id="c-reboiler" style="left:1292px; top:480px; width:280px;">
+      <div class="c-en"><span>6. Steam Reboiler ★ Penalty</span><span class="tag">2.6–3.6 GJ/t</span></div>
+      <div class="c-zh">再沸器蒸汽热耗（主导能耗项）</div>
+      <div class="c-detail">LP steam (~3–4 bar, 120 °C) drives desorption, water vaporization &amp; sensible heating (~60–70% of capture energy).</div>
+    </div>
+
+    <div class="callout" id="c-comp" style="left:1292px; top:660px; width:280px;">
+      <div class="c-en"><span>7. Multi-Stage Compression</span><span class="tag">11–15 MPa</span></div>
+      <div class="c-zh">多级间冷 CO₂ 压缩与脱水机组</div>
+      <div class="c-detail">4–6 stages with intercooling &amp; TEG/molecular-sieve drying yield dense-phase CO₂ for pipeline transport.</div>
+    </div>
+
+    <!-- Bottom Legend + Energy Penalty Bar -->
+    <div class="footer-bar">
+      <div class="legend-card">
+        <div class="legend-item"><span class="swatch" style="background:#5a6f78;"></span>Flue Gas / 烟气</div>
+        <div class="legend-item"><span class="swatch" style="background:#0c5c56;"></span>Lean Amine / 贫液</div>
+        <div class="legend-item"><span class="swatch" style="background:#3e8e7e;"></span>Rich Amine / 富液</div>
+        <div class="legend-item"><span class="swatch" style="background:#b86b1d;"></span>LP Steam &amp; Reboiler / 蒸汽热源</div>
+        <div class="legend-item"><span class="swatch" style="background:#0e7a8a;"></span>Product CO₂ / 产品 CO₂</div>
+      </div>
+
+      <div class="penalty-card">
+        <div class="penalty-title">
+          <span>Energy Penalty Share / 捕集能耗构成 (Total ~3.2–4.0 GJ<sub>eq</sub>/tCO₂)</span>
+          <span style="color:var(--amber);">Dominant: Reboiler Duty</span>
+        </div>
+        <div class="penalty-bar">
+          <div class="p-seg-reb" title="Reboiler Thermal Duty"></div>
+          <div class="p-seg-comp" title="CO2 Compression"></div>
+          <div class="p-seg-aux" title="Pumps, Blowers & Auxiliaries"></div>
+        </div>
+        <div class="penalty-labels">
+          <span><strong>Reboiler 再沸器</strong>: ~60–70% (2.6–3.6 GJ<sub>th</sub>/tCO₂)</span>
+          <span><strong>Compression 压缩</strong>: ~20–25%</span>
+          <span><strong>Pumps/Fans</strong>: ~10–15%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Responsive fit to 1600x960 stage
+    const stageEl = document.getElementById('stage');
+    function fitStage() {
+      const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 960);
+      stageEl.style.transform = `scale(${scale})`;
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
+
+    // Renderer
+    const canvas = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(1600, 960, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+
+    // Scene
+    const scene = new THREE.Scene();
+
+    // Orthographic Camera (clean technical drafting framing)
+    const frustum = 9.0;
+    const aspect = 1600 / 960;
+    const camera = new THREE.OrthographicCamera(
+      (-frustum * aspect) / 2,
+      (frustum * aspect) / 2,
+      frustum / 2,
+      -frustum / 2,
+      0.1,
+      100
+    );
+    const INITIAL_CAM = new THREE.Vector3(2.8, 4.9, 13.5);
+    const INITIAL_TARGET = new THREE.Vector3(0.45, 0.3, 0.0);
+    camera.position.copy(INITIAL_CAM);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(INITIAL_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minZoom = 0.65;
+    controls.maxZoom = 2.6;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.update();
+
+    // Lighting
+    const hemi = new THREE.HemisphereLight(0xf6fbfa, 0xc3d0ce, 1.05);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
+    keyLight.position.set(8, 13, 10);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.left = -10;
+    keyLight.shadow.camera.right = 10;
+    keyLight.shadow.camera.top = 10;
+    keyLight.shadow.camera.bottom = -10;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xd9ebe8, 0.55);
+    fillLight.position.set(-10, 6, 6);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xfff1dc, 0.38);
+    rimLight.position.set(5, 3, -10);
+    scene.add(rimLight);
+
+    // Materials
+    const matShell = new THREE.MeshStandardMaterial({
+      color: 0xd9e4e2,
+      metalness: 0.35,
+      roughness: 0.38,
+      side: THREE.DoubleSide
+    });
+    const matShellDark = new THREE.MeshStandardMaterial({
+      color: 0x3a4f59,
+      metalness: 0.45,
+      roughness: 0.42
+    });
+    const matPacking = new THREE.MeshStandardMaterial({
+      color: 0x9ab0ad,
+      metalness: 0.25,
+      roughness: 0.55
+    });
+    const matPackingWarm = new THREE.MeshStandardMaterial({
+      color: 0xc2aa91,
+      metalness: 0.22,
+      roughness: 0.55
+    });
+    const matTeal = new THREE.MeshStandardMaterial({
+      color: 0x0c5c56,
+      metalness: 0.28,
+      roughness: 0.34
+    });
+    const matRich = new THREE.MeshStandardMaterial({
+      color: 0x3e8e7e,
+      metalness: 0.25,
+      roughness: 0.36
+    });
+    const matAmber = new THREE.MeshStandardMaterial({
+      color: 0xb86b1d,
+      metalness: 0.32,
+      roughness: 0.32,
+      emissive: 0x4b2200,
+      emissiveIntensity: 0.22
+    });
+    const matCO2 = new THREE.MeshStandardMaterial({
+      color: 0x0e7a8a,
+      metalness: 0.32,
+      roughness: 0.30
+    });
+    const matFlue = new THREE.MeshStandardMaterial({
+      color: 0x5a6f78,
+      metalness: 0.35,
+      roughness: 0.44
+    });
+    const matBase = new THREE.MeshStandardMaterial({
+      color: 0xe6eeec,
+      roughness: 0.85,
+      metalness: 0.05
+    });
+    const matCutEdge = new THREE.LineBasicMaterial({ color: 0x1d353a, transparent: true, opacity: 0.45 });
+
+    function addEdges(mesh, threshold = 22) {
+      const edges = new THREE.EdgesGeometry(mesh.geometry, threshold);
+      mesh.add(new THREE.LineSegments(edges, matCutEdge));
+    }
+
+    // Create cutaway cylindrical shell (hollow arc wall)
+    function makeCutawayCylinder(rOut, rIn, height, arcStart, arcLength, material) {
+      const group = new THREE.Group();
+      const segs = 40;
+
+      // Outer arc
+      const outer = new THREE.Mesh(
+        new THREE.CylinderGeometry(rOut, rOut, height, segs, 1, true, arcStart, arcLength),
+        material
+      );
+      outer.castShadow = true;
+      outer.receiveShadow = true;
+      group.add(outer);
+
+      // Inner arc
+      const inner = new THREE.Mesh(
+        new THREE.CylinderGeometry(rIn, rIn, height, segs, 1, true, arcStart, arcLength),
+        material
+      );
+      group.add(inner);
+
+      // Vertical cut faces
+      const wallThick = rOut - rIn;
+      const capGeo = new THREE.PlaneGeometry(wallThick, height);
+      const capMat = new THREE.MeshStandardMaterial({ color: 0x8ea3a1, roughness: 0.5, side: THREE.DoubleSide });
+
+      const rMid = (rOut + rIn) / 2;
+      const angles = [arcStart, arcStart + arcLength];
+      angles.forEach((a) => {
+        const cap = new THREE.Mesh(capGeo, capMat);
+        cap.position.set(Math.sin(a) * rMid, 0, Math.cos(a) * rMid);
+        cap.rotation.y = a + Math.PI / 2;
+        group.add(cap);
+      });
+
+      // Top/bottom rim rings (arc)
+      const ringGeo = new THREE.RingGeometry(rIn, rOut, segs, 1, Math.PI / 2 - arcStart - arcLength, arcLength);
+      const topRing = new THREE.Mesh(ringGeo, capMat);
+      topRing.rotation.x = -Math.PI / 2;
+      topRing.position.y = height / 2;
+      group.add(topRing);
+
+      const botRing = new THREE.Mesh(ringGeo, capMat);
+      botRing.rotation.x = Math.PI / 2;
+      botRing.position.y = -height / 2;
+      group.add(botRing);
+
+      return group;
+    }
+
+    // Add corrugated structured packing stack
+    function makePackingBed(radius, height, layers, mat) {
+      const g = new THREE.Group();
+      const layerH = height / layers;
+      for (let i = 0; i < layers; i++) {
+        const y = -height / 2 + layerH * (i + 0.5);
+        const cyl = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius, radius, layerH * 0.86, 28, 1, false, Math.PI * 0.42, Math.PI * 1.48),
+          mat
+        );
+        cyl.position.y = y;
+        g.add(cyl);
+
+        // Diagonal ribs on cutaway cross-face
+        const slatCount = 6;
+        for (let s = 0; s < slatCount; s++) {
+          const sx = -radius * 0.72 + (s / (slatCount - 1)) * radius * 1.44;
+          const slat = new THREE.Mesh(
+            new THREE.BoxGeometry(0.032, layerH * 0.82, radius * 0.62),
+            matShellDark
+          );
+          slat.position.set(sx, y, 0.08);
+          slat.rotation.z = (i % 2 === 0 ? 1 : -1) * 0.42;
+          g.add(slat);
+        }
+      }
+      return g;
+    }
+
+    // Helper: create smooth curved pipe from Vector3 array
+    function makePipe(pts, radius, material) {
+      const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.14);
+      const geo = new THREE.TubeGeometry(curve, 52, radius, 14, false);
+      const mesh = new THREE.Mesh(geo, material);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      return { mesh, curve };
+    }
+
+    // Base concrete plinth / plant deck
+    const basePlinth = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.28, 4.9), matBase);
+    basePlinth.position.set(0.35, -2.54, 0.0);
+    basePlinth.receiveShadow = true;
+    addEdges(basePlinth);
+    scene.add(basePlinth);
+
+    // Subtle structural steel skid frame
+    const skidLine = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(11.9, 0.04, 4.6)),
+      new THREE.LineBasicMaterial({ color: 0x0c5c56, transparent: true, opacity: 0.22 })
+    );
+    skidLine.position.set(0.35, -2.38, 0.0);
+    scene.add(skidLine);
+
+    // =========================================================================
+    // 1. QUENCH / DIRECT CONTACT COOLER (DCC) — x = -4.25
+    // =========================================================================
+    const dccX = -4.25;
+    const dccH = 3.1;
+    const dccGroup = new THREE.Group();
+    dccGroup.position.set(dccX, -0.85, 0);
+
+    const dccShell = makeCutawayCylinder(0.68, 0.60, dccH, Math.PI * 0.42, Math.PI * 1.48, matShell);
+    dccGroup.add(dccShell);
+
+    // Bottom dish & support skirt
+    const dccSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.72, 0.45, 28), matShellDark);
+    dccSkirt.position.y = -dccH / 2 - 0.18;
+    dccGroup.add(dccSkirt);
+
+    // Top dome
+    const dccCap = new THREE.Mesh(
+      new THREE.SphereGeometry(0.68, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.48),
+      matShell
+    );
+    dccCap.position.y = dccH / 2;
+    dccGroup.add(dccCap);
+
+    // DCC packing & spray bar
+    const dccPack = makePackingBed(0.56, 1.35, 3, matPacking);
+    dccPack.position.y = 0.0;
+    dccGroup.add(dccPack);
+
+    const dccWater = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.42, 24), new THREE.MeshStandardMaterial({ color: 0x4ca1b0, transparent: true, opacity: 0.62 }));
+    dccWater.position.y = -dccH / 2 + 0.24;
+    dccGroup.add(dccWater);
+
+    const sprayBar = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.9, 10), matTeal);
+    sprayBar.rotation.z = Math.PI / 2;
+    sprayBar.position.y = 0.95;
+    dccGroup.add(sprayBar);
+
+    scene.add(dccGroup);
+
+    // =========================================================================
+    // 2. TALL PACKED ABSORBER TOWER — x = -1.95
+    // =========================================================================
+    const absX = -1.95;
+    const absH = 5.4;
+    const absGroup = new THREE.Group();
+    absGroup.position.set(absX, 0.30, 0);
+
+    const absShell = makeCutawayCylinder(0.95, 0.85, absH, Math.PI * 0.40, Math.PI * 1.48, matShell);
+    absGroup.add(absShell);
+
+    const absSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.0, 0.56, 32), matShellDark);
+    absSkirt.position.y = -absH / 2 - 0.24;
+    absGroup.add(absSkirt);
+
+    // Bottom rich amine sump
+    const absSump = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.83, 0.83, 0.62, 28),
+      new THREE.MeshStandardMaterial({ color: 0x2c7d72, transparent: true, opacity: 0.72, roughness: 0.2 })
+    );
+    absSump.position.y = -absH / 2 + 0.36;
+    absGroup.add(absSump);
+
+    // Two structured packing beds
+    const absPackBot = makePackingBed(0.81, 1.45, 4, matPacking);
+    absPackBot.position.y = -0.95;
+    absGroup.add(absPackBot);
+
+    // Redistributor plate
+    const redist = new THREE.Mesh(new THREE.CylinderGeometry(0.83, 0.83, 0.09, 28), matTeal);
+    redist.position.y = 0.05;
+    absGroup.add(redist);
+
+    const absPackTop = makePackingBed(0.81, 1.45, 4, matPacking);
+    absPackTop.position.y = 0.95;
+    absGroup.add(absPackTop);
+
+    // Water-wash section & demister
+    const washBed = new THREE.Mesh(new THREE.CylinderGeometry(0.80, 0.80, 0.42, 24), new THREE.MeshStandardMaterial({ color: 0x7fb0ba, roughness: 0.48 }));
+    washBed.position.y = 2.02;
+    absGroup.add(washBed);
+
+    const demister = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.82, 0.14, 24), matShellDark);
+    demister.position.y = 2.40;
+    absGroup.add(demister);
+
+    // Top head + treated gas stack
+    const absDome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.95, 32, 14, 0, Math.PI * 2, 0, Math.PI * 0.48),
+      matShell
+    );
+    absDome.position.y = absH / 2;
+    absGroup.add(absDome);
+
+    const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 1.45, 24), matFlue);
+    stack.position.y = absH / 2 + 1.05;
+    stack.castShadow = true;
+    absGroup.add(stack);
+
+    const stackRim = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 10, 28), matShellDark);
+    stackRim.rotation.x = Math.PI / 2;
+    stackRim.position.y = absH / 2 + 1.76;
+    absGroup.add(stackRim);
+
+    scene.add(absGroup);
+
+    // =========================================================================
+    // 3. LEAN / RICH CROSS HEAT EXCHANGER — x = 0.45, y = -1.65
+    // =========================================================================
+    const hxGroup = new THREE.Group();
+    hxGroup.position.set(0.45, -1.72, 0.35);
+
+    const hxFrame = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.92, 0.72), matShell);
+    hxFrame.castShadow = true;
+    addEdges(hxFrame);
+    hxGroup.add(hxFrame);
+
+    // Interleaved visible plates (front cutaway face)
+    for (let i = 0; i < 9; i++) {
+      const px = -0.58 + i * 0.145;
+      const plate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.055, 0.76, 0.60),
+        i % 2 === 0 ? matTeal : matAmber
+      );
+      plate.position.set(px, 0, 0.12);
+      hxGroup.add(plate);
+    }
+
+    // Support feet
+    [-0.58, 0.58].forEach((fx) => {
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.32, 0.56), matShellDark);
+      foot.position.set(fx, -0.58, 0);
+      hxGroup.add(foot);
+    });
+    scene.add(hxGroup);
+
+    // Small amine circulation pumps
+    [-0.55, 1.48].forEach((px, idx) => {
+      const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.30, 18), idx === 0 ? matRich : matTeal);
+      pump.rotation.z = Math.PI / 2;
+      pump.position.set(px, -2.18, 0.95);
+      scene.add(pump);
+    });
+
+    // =========================================================================
+    // 4. STRIPPER / REGENERATOR TOWER — x = 2.60
+    // =========================================================================
+    const strX = 2.60;
+    const strH = 4.65;
+    const strGroup = new THREE.Group();
+    strGroup.position.set(strX, -0.05, 0);
+
+    const strShell = makeCutawayCylinder(0.78, 0.69, strH, Math.PI * 0.40, Math.PI * 1.48, matShell);
+    strGroup.add(strShell);
+
+    const strSkirt = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.84, 0.52, 28), matShellDark);
+    strSkirt.position.y = -strH / 2 - 0.22;
+    strGroup.add(strSkirt);
+
+    // Bottom hot sump
+    const strSump = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.67, 0.67, 0.54, 24),
+      new THREE.MeshStandardMaterial({ color: 0xb86b1d, transparent: true, opacity: 0.58, roughness: 0.25 })
+    );
+    strSump.position.y = -strH / 2 + 0.30;
+    strGroup.add(strSump);
+
+    // Packing beds
+    const strPackBot = makePackingBed(0.65, 1.30, 4, matPackingWarm);
+    strPackBot.position.y = -0.82;
+    strGroup.add(strPackBot);
+
+    const strPackTop = makePackingBed(0.65, 1.25, 4, matPackingWarm);
+    strPackTop.position.y = 0.78;
+    strGroup.add(strPackTop);
+
+    // Top dome
+    const strDome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.78, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.48),
+      matShell
+    );
+    strDome.position.y = strH / 2;
+    strGroup.add(strDome);
+
+    scene.add(strGroup);
+
+    // =========================================================================
+    // 5. STEAM REBOILER (AMBER HIGHLIGHT) — x = 3.95, y = -1.78, z = 0.85
+    // =========================================================================
+    const rebGroup = new THREE.Group();
+    rebGroup.position.set(3.92, -1.76, 0.88);
+
+    const rebBody = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 1.48, 28), matAmber);
+    rebBody.rotation.z = Math.PI / 2;
+    rebBody.castShadow = true;
+    rebGroup.add(rebBody);
+
+    // Flanges / steam header bands
+    [-0.72, 0.0, 0.72].forEach((rx) => {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.045, 10, 28), matShellDark);
+      band.rotation.y = Math.PI / 2;
+      band.position.x = rx;
+      rebGroup.add(band);
+    });
+
+    // Subtle glowing heat halo ring
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(0.62, 0.028, 8, 36),
+      new THREE.MeshBasicMaterial({ color: 0xd9822b, transparent: true, opacity: 0.45 })
+    );
+    halo.rotation.y = Math.PI / 2;
+    rebGroup.add(halo);
+
+    // End caps
+    [-0.74, 0.74].forEach((ex) => {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 10), matAmber);
+      cap.scale.set(0.45, 1, 1);
+      cap.position.x = ex;
+      rebGroup.add(cap);
+    });
+
+    scene.add(rebGroup);
+
+    // =========================================================================
+    // 6. OVERHEAD CONDENSER & REFLUX DRUM — x = 4.18, y = 2.45
+    // =========================================================================
+    const condGroup = new THREE.Group();
+    condGroup.position.set(4.18, 2.38, 0.0);
+
+    const condDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 1.15, 24), matCO2);
+    condDrum.rotation.z = Math.PI / 2;
+    condDrum.castShadow = true;
+    condGroup.add(condDrum);
+
+    const refluxDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.78, 20), matShell);
+    refluxDrum.position.set(0.22, -0.78, 0);
+    refluxDrum.castShadow = true;
+    condGroup.add(refluxDrum);
+
+    scene.add(condGroup);
+
+    // =========================================================================
+    // 7. MULTI-STAGE CO₂ COMPRESSION TRAIN — x = 5.45, y = -1.60
+    // =========================================================================
+    const compGroup = new THREE.Group();
+    compGroup.position.set(5.45, -1.86, -0.25);
+
+    const compSkid = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.24, 1.32), matShellDark);
+    compSkid.position.y = -0.34;
+    addEdges(compSkid);
+    compGroup.add(compSkid);
+
+    // 4 stepped compressor casings
+    const stages = [
+      { x: -0.66, r: 0.34, h: 0.38 },
+      { x: -0.20, r: 0.29, h: 0.34 },
+      { x:  0.22, r: 0.24, h: 0.30 },
+      { x:  0.60, r: 0.20, h: 0.28 }
+    ];
+    stages.forEach((s) => {
+      const casing = new THREE.Mesh(new THREE.CylinderGeometry(s.r, s.r, s.h, 22), matCO2);
+      casing.rotation.z = Math.PI / 2;
+      casing.position.set(s.x, 0.08, 0);
+      casing.castShadow = true;
+      compGroup.add(casing);
+
+      // Intercooler box above/behind stage
+      const cooler = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.42), matShell);
+      cooler.position.set(s.x, 0.48, -0.32);
+      addEdges(cooler);
+      compGroup.add(cooler);
+    });
+
+    // Common drive shaft
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.75, 12), matShellDark);
+    shaft.rotation.z = Math.PI / 2;
+    shaft.position.set(-0.04, 0.08, 0);
+    compGroup.add(shaft);
+
+    scene.add(compGroup);
+
+    // =========================================================================
+    // PIPING NETWORK & FLOW CURVES
+    // =========================================================================
+    const flueIn = makePipe([
+      new THREE.Vector3(-5.75, -1.65, 0),
+      new THREE.Vector3(-4.95, -1.65, 0)
+    ], 0.16, matFlue);
+    scene.add(flueIn.mesh);
+
+    const flueToAbs = makePipe([
+      new THREE.Vector3(dccX, 1.02, 0),
+      new THREE.Vector3(dccX, 1.48, 0),
+      new THREE.Vector3(-3.35, 1.48, -0.25),
+      new THREE.Vector3(-3.35, -1.62, -0.25),
+      new THREE.Vector3(absX - 0.90, -1.62, -0.15)
+    ], 0.145, matFlue);
+    scene.add(flueToAbs.mesh);
+
+    // Rich amine: Absorber bottom -> Pump -> Cross HX -> Stripper top-mid
+    const richPipe = makePipe([
+      new THREE.Vector3(absX + 0.55, -2.06, 0.65),
+      new THREE.Vector3(-0.55, -2.18, 0.95),
+      new THREE.Vector3(-0.05, -1.85, 0.72),
+      new THREE.Vector3(0.45, -1.55, 0.72),
+      new THREE.Vector3(1.18, -1.55, 0.72),
+      new THREE.Vector3(1.48, 1.25, 0.48),
+      new THREE.Vector3(strX - 0.55, 1.25, 0.25)
+    ], 0.075, matRich);
+    scene.add(richPipe.mesh);
+
+    // Lean amine: Stripper bottom -> Cross HX -> Absorber top
+    const leanPipe = makePipe([
+      new THREE.Vector3(strX - 0.45, -2.02, -0.45),
+      new THREE.Vector3(1.65, -2.02, -0.45),
+      new THREE.Vector3(1.10, -1.78, -0.15),
+      new THREE.Vector3(-0.22, -1.78, -0.15),
+      new THREE.Vector3(-0.62, 1.98, -0.45),
+      new THREE.Vector3(absX + 0.62, 1.98, -0.22)
+    ], 0.075, matTeal);
+    scene.add(leanPipe.mesh);
+
+    // Reboiler thermosyphon loop (Stripper <-> Reboiler)
+    const rebLoopIn = makePipe([
+      new THREE.Vector3(strX + 0.55, -2.05, 0.35),
+      new THREE.Vector3(3.25, -2.05, 0.88)
+    ], 0.08, matAmber);
+    scene.add(rebLoopIn.mesh);
+
+    const rebLoopOut = makePipe([
+      new THREE.Vector3(3.55, -1.35, 0.88),
+      new THREE.Vector3(strX + 0.62, -1.25, 0.32)
+    ], 0.08, matAmber);
+    scene.add(rebLoopOut.mesh);
+
+    // LP Steam supply stub into reboiler
+    const steamPipe = makePipe([
+      new THREE.Vector3(4.95, -1.76, 1.48),
+      new THREE.Vector3(4.62, -1.76, 0.88)
+    ], 0.065, matAmber);
+    scene.add(steamPipe.mesh);
+
+    // Overhead CO2 from Stripper -> Condenser -> Compression Train -> Product Outlet
+    const co2Overhead = makePipe([
+      new THREE.Vector3(strX, 2.75, 0),
+      new THREE.Vector3(strX, 3.05, 0),
+      new THREE.Vector3(3.72, 3.05, 0),
+      new THREE.Vector3(3.72, 2.40, 0)
+    ], 0.085, matCO2);
+    scene.add(co2Overhead.mesh);
+
+    const refluxBack = makePipe([
+      new THREE.Vector3(4.18, 1.48, 0),
+      new THREE.Vector3(3.38, 1.48, 0.15),
+      new THREE.Vector3(strX + 0.55, 1.48, 0.15)
+    ], 0.052, matTeal);
+    scene.add(refluxBack.mesh);
+
+    const co2ToComp = makePipe([
+      new THREE.Vector3(4.76, 2.38, 0),
+      new THREE.Vector3(5.05, 2.38, -0.25),
+      new THREE.Vector3(5.05, -0.95, -0.25),
+      new THREE.Vector3(4.80, -1.38, -0.25)
+    ], 0.075, matCO2);
+    scene.add(co2ToComp.mesh);
+
+    const co2Product = makePipe([
+      new THREE.Vector3(6.22, -1.78, -0.25),
+      new THREE.Vector3(6.85, -1.78, -0.25)
+    ], 0.09, matCO2);
+    scene.add(co2Product.mesh);
+
+    // =========================================================================
+    // FLOW PARTICLES (subtle animated directionality)
+    // =========================================================================
+    const flowParticles = [];
+    function spawnParticles(curve, count, color, size, speed, phaseOffset = 0) {
+      const geo = new THREE.SphereGeometry(size, 10, 10);
+      const mat = new THREE.MeshBasicMaterial({ color });
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(geo, mat);
+        scene.add(m);
+        flowParticles.push({ mesh: m, curve, t: (i / count + phaseOffset) % 1, speed });
+      }
+    }
+
+    spawnParticles(flueToAbs.curve, 5, 0x3b535d, 0.065, 0.13);
+    spawnParticles(richPipe.curve, 7, 0x1d7061, 0.055, 0.09);
+    spawnParticles(leanPipe.curve, 7, 0x0a4a45, 0.055, 0.09, 0.4);
+    spawnParticles(co2ToComp.curve, 6, 0x0891a5, 0.058, 0.14);
+
+    // Rising flue gas & descending amine droplets inside Absorber cutaway
+    const absGasDots = [];
+    const absAmineDots = [];
+    for (let i = 0; i < 12; i++) {
+      const g = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), new THREE.MeshBasicMaterial({ color: 0x5c7782 }));
+      g.position.set(absX + (Math.random() - 0.5) * 0.85, -1.8 + Math.random() * 4.0, 0.38 + Math.random() * 0.25);
+      scene.add(g);
+      absGasDots.push({ mesh: g, speed: 0.65 + Math.random() * 0.35 });
+
+      const a = new THREE.Mesh(new THREE.SphereGeometry(0.044, 8, 8), new THREE.MeshBasicMaterial({ color: 0x0c5c56 }));
+      a.position.set(absX + (Math.random() - 0.5) * 0.85, -1.8 + Math.random() * 4.0, 0.32 + Math.random() * 0.25);
+      scene.add(a);
+      absAmineDots.push({ mesh: a, speed: 0.55 + Math.random() * 0.30 });
+    }
+
+    // =========================================================================
+    // 3D -> 2D PROJECTED SVG LEADER LINES
+    // =========================================================================
+    const leadersSvg = document.getElementById('leaders');
+    const CALLOUT_ANCHORS = [
+      { id: 'c-dcc',      side: 'right', anchor: new THREE.Vector3(dccX - 0.30, -0.35, 0.45), color: '#3a4f59' },
+      { id: 'c-pack',     side: 'right', anchor: new THREE.Vector3(absX - 0.32,  0.40, 0.72), color: '#0c5c56' },
+      { id: 'c-hx',       side: 'right', anchor: new THREE.Vector3(0.02,        -1.65, 0.72), color: '#0c5c56' },
+      { id: 'c-stack',    side: 'right', anchor: new THREE.Vector3(absX,         4.25, 0.00), color: '#3a4f59' },
+      { id: 'c-cond',     side: 'left',  anchor: new THREE.Vector3(4.25,         2.45, 0.25), color: '#0c5c56' },
+      { id: 'c-strip',    side: 'left',  anchor: new THREE.Vector3(strX + 0.52,  0.90, 0.48), color: '#0c5c56' },
+      { id: 'c-reboiler', side: 'left',  anchor: new THREE.Vector3(4.15,        -1.68, 1.25), color: '#b86b1d' },
+      { id: 'c-comp',     side: 'left',  anchor: new THREE.Vector3(5.68,        -1.80, 0.22), color: '#0c5c56' }
+    ];
+
+    const tempVec = new THREE.Vector3();
+    function updateLeaders() {
+      let svgHtml = '';
+      for (const item of CALLOUT_ANCHORS) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const left = parseFloat(el.style.left);
+        const top = parseFloat(el.style.top);
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+
+        const sxCard = item.side === 'right' ? left + w : left;
+        const syCard = top + h * 0.5;
+
+        tempVec.copy(item.anchor).project(camera);
+        const ax = (tempVec.x * 0.5 + 0.5) * 1600;
+        const ay = (-tempVec.y * 0.5 + 0.5) * 960;
+
+        const elbowX = item.side === 'right' ? Math.max(sxCard + 28, ax - 32) : Math.min(sxCard - 28, ax + 32);
+        const points = `${sxCard.toFixed(1)},${syCard.toFixed(1)} ${elbowX.toFixed(1)},${syCard.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)}`;
+
+        svgHtml += `<polyline points="${points}" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="3.4" stroke-linejoin="round"/>`;
+        svgHtml += `<polyline points="${points}" fill="none" stroke="${item.color}" stroke-width="1.35" stroke-linejoin="round" stroke-opacity="0.88"/>`;
+        svgHtml += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4.6" fill="#ffffff" stroke="${item.color}" stroke-width="2"/>`;
+        svgHtml += `<circle cx="${sxCard.toFixed(1)}" cy="${syCard.toFixed(1)}" r="2.8" fill="${item.color}"/>`;
+      }
+      leadersSvg.innerHTML = svgHtml;
+    }
+
+    // Controls
+    let animRunning = true;
+    document.getElementById('toggleAnimBtn').addEventListener('click', (e) => {
+      animRunning = !animRunning;
+      e.target.textContent = animRunning ? 'Pause Flow' : 'Play Flow';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      camera.position.copy(INITIAL_CAM);
+      camera.zoom = 1;
+      camera.updateProjectionMatrix();
+      controls.target.copy(INITIAL_TARGET);
+      controls.update();
+    });
+
+    // Animation loop
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+      lastTime = now;
+
+      if (animRunning) {
+        for (const p of flowParticles) {
+          p.t = (p.t + p.speed * dt) % 1;
+          p.curve.getPointAt(p.t, p.mesh.position);
+        }
+        for (const d of absGasDots) {
+          d.mesh.position.y += d.speed * dt;
+          if (d.mesh.position.y > 2.2) d.mesh.position.y = -1.9;
+        }
+        for (const d of absAmineDots) {
+          d.mesh.position.y -= d.speed * dt;
+          if (d.mesh.position.y < -1.9) d.mesh.position.y = 2.2;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      updateLeaders();
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fig. 11.1 — Caprock Geomechanics, Fault Reactivation &amp; Traffic-Light Protocol</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f7faf9;
+      --ink: #0f2428;
+      --muted: #455e63;
+      --teal: #0c5c56;
+      --amber: #b86b1d;
+      --slate: #3a4f59;
+      --line: #cfdcdb;
+      --card: rgba(255, 255, 255, 0.93);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #e6efed;
+      font-family: "Inter", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+    }
+
+    #stage {
+      position: relative;
+      width: 1600px;
+      height: 960px;
+      flex: 0 0 auto;
+      background:
+        radial-gradient(circle at 42% 52%, rgba(255,255,255,0.72) 0%, rgba(247,250,249,0.96) 72%),
+        linear-gradient(to right, rgba(207,220,219,0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(207,220,219,0.28) 1px, transparent 1px),
+        var(--bg);
+      background-size: 100% 100%, 40px 40px, 40px 40px, 100% 100%;
+      overflow: hidden;
+      transform-origin: center center;
+      box-shadow: 0 18px 56px rgba(15, 36, 40, 0.14);
+      border: 1px solid var(--line);
+    }
+
+    #viewport {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 960px;
+      display: block;
+      cursor: grab;
+    }
+    #viewport:active { cursor: grabbing; }
+
+    #leaders {
+      position: absolute;
+      inset: 0;
+      width: 1600px;
+      height: 960px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .header {
+      position: absolute;
+      top: 22px;
+      left: 32px;
+      z-index: 6;
+      max-width: 980px;
+      pointer-events: none;
+    }
+    .fig-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+    .fig-title {
+      font-size: 21px;
+      font-weight: 750;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .fig-sub {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .hint {
+      position: absolute;
+      top: 22px;
+      right: 28px;
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px 6px 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      backdrop-filter: blur(6px);
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--teal);
+      background: #ffffff;
+      color: var(--teal);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--teal); color: #fff; }
+    .btn-ghost { border-color: var(--line); color: var(--slate); }
+    .btn-ghost:hover { background: var(--slate); border-color: var(--slate); color: #fff; }
+
+    .callout {
+      position: absolute;
+      z-index: 6;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 3.5px solid var(--teal);
+      border-radius: 5px;
+      padding: 8px 10px;
+      box-shadow: 0 4px 14px rgba(15, 36, 40, 0.06);
+      backdrop-filter: blur(5px);
+      line-height: 1.28;
+    }
+    .callout.amber { border-left-color: var(--amber); background: rgba(255, 251, 245, 0.95); }
+    .callout.slate { border-left-color: var(--slate); }
+    .callout .c-en {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .callout .c-zh { font-size: 10.5px; font-weight: 600; color: var(--teal); margin-top: 1px; }
+    .callout.amber .c-zh { color: var(--amber); }
+    .callout.slate .c-zh { color: var(--slate); }
+    .callout .c-detail { font-size: 10px; color: var(--muted); margin-top: 3px; }
+    .callout .tag {
+      font-size: 9.6px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(12, 92, 86, 0.1);
+      color: var(--teal);
+      white-space: nowrap;
+    }
+    .callout.amber .tag { background: rgba(184, 107, 29, 0.14); color: var(--amber); }
+
+    /* Right Perimeter Insets: Mohr-Coulomb + Traffic-Light Protocol */
+    .inset-card {
+      position: absolute;
+      right: 28px;
+      width: 396px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--teal);
+      border-radius: 6px;
+      padding: 10px 12px 9px;
+      box-shadow: 0 8px 24px rgba(15, 36, 40, 0.08);
+      z-index: 7;
+    }
+    .inset-card.amber-top { border-top-color: var(--amber); }
+    .inset-title {
+      font-size: 11.5px;
+      font-weight: 750;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2px;
+    }
+    .inset-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .tlp-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .tlp-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--line);
+      background: #fafcfc;
+    }
+    .tlp-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      box-shadow: inset 0 -2px 4px rgba(0,0,0,0.18);
+    }
+    .tlp-text { line-height: 1.25; }
+    .tlp-head { font-size: 11px; font-weight: 750; color: var(--ink); }
+    .tlp-desc { font-size: 9.8px; color: var(--muted); }
+
+    .footer-bar {
+      position: absolute;
+      left: 32px;
+      right: 28px;
+      bottom: 18px;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .legend-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 10.8px;
+      color: var(--muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .swatch { width: 13px; height: 8px; border-radius: 2px; display: inline-block; }
+    .dot-swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .eq-strip {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 11px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="viewport"></canvas>
+    <svg id="leaders" viewBox="0 0 1600 960" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <div class="header">
+      <div class="fig-kicker">Chapter 11 · Fig. 11.1 · 214_CCS Monograph</div>
+      <div class="fig-title">Caprock Geomechanics, Fault Reactivation (Mohr–Coulomb) &amp; Traffic-Light Protocol <span class="fig-provenance-badge" style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600;letter-spacing:0.03em;background:#e6f2ef;color:#0f5132;border:1px solid #b6dcd2;vertical-align:middle;">Engineering Schematic</span></div>
+      <div class="fig-sub">盖层地质力学、断层再活化（莫尔-库仑准则）与微震红黄绿灯管控图 &nbsp;|&nbsp;Effective Stress Shift &amp; Induced Seismicity Risk</div>
+    </div>
+
+    <div class="hint">
+      <span>Drag to orbit · Scroll to zoom</span>
+      <button class="btn btn-ghost" id="toggleAnimBtn">Pause Pulse</button>
+      <button class="btn" id="resetBtn">Reset View</button>
+    </div>
+
+    <!-- Left Perimeter Callouts -->
+    <div class="callout" id="c-insar" style="left:32px; top:146px; width:274px;">
+      <div class="c-en"><span>1. InSAR Surface Uplift</span><span class="tag">mm–cm</span></div>
+      <div class="c-zh">地表隆起监测等值线（InSAR）</div>
+      <div class="c-detail">Poromechanical expansion of pressurized reservoir produces subtle elastic dome uplift tracked by satellite radar.</div>
+    </div>
+
+    <div class="callout slate" id="c-seismo" style="left:32px; top:324px; width:274px;">
+      <div class="c-en"><span>2. Seismic Array &amp; Caprock</span><span class="tag">Geophone</span></div>
+      <div class="c-zh">微震监测台站与泥岩盖层</div>
+      <div class="c-detail">Surface &amp; borehole seismometers triangulate hypocenters in real time to verify seal integrity and fault quiescence.</div>
+    </div>
+
+    <div class="callout" id="c-dp" style="left:32px; top:514px; width:274px;">
+      <div class="c-en"><span>3. Pressurized CO₂ Plume</span><span class="tag">+ΔP</span></div>
+      <div class="c-zh">孔隙压力升高区（储层增压）</div>
+      <div class="c-detail">Injection elevates pore pressure P<sub>p</sub>, lowering effective normal stress σ'<sub>n</sub> = σ<sub>n</sub> − P<sub>p</sub> across nearby fractures.</div>
+    </div>
+
+    <div class="callout amber" id="c-fault" style="left:32px; top:692px; width:274px;">
+      <div class="c-en"><span>4. Fault &amp; Hypocenter Cloud</span><span class="tag">Mw &lt;0–2</span></div>
+      <div class="c-zh">临界应力断层面与微震震源簇</div>
+      <div class="c-detail">When ΔP reaches the critically stressed fault zone, shear slip initiates microseismic events (Mw &lt; 0 to 1–2).</div>
+    </div>
+
+    <!-- Right Inset 1: Mohr-Coulomb Circle Shift SVG -->
+    <div class="inset-card amber-top" style="top:116px;">
+      <div class="inset-title">
+        <span>Mohr–Coulomb Effective Stress Shift</span>
+        <span style="color:var(--amber);">τ = C + μ σ'<sub>n</sub></span>
+      </div>
+      <div class="inset-sub">孔隙压力 +ΔP 使莫尔圆向左平移，逼近断层滑移包络线</div>
+      <svg viewBox="0 0 370 228" width="370" height="228" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+        <!-- Axes -->
+        <line x1="42" y1="186" x2="354" y2="186" stroke="#0f2428" stroke-width="1.5"/>
+        <line x1="42" y1="186" x2="42" y2="14" stroke="#0f2428" stroke-width="1.5"/>
+
+        <!-- Subtle grid -->
+        <g stroke="#e0e9e8" stroke-width="0.7" stroke-dasharray="2,3">
+          <line x1="42" y1="136" x2="354" y2="136"/>
+          <line x1="42" y1="86" x2="354" y2="86"/>
+          <line x1="42" y1="36" x2="354" y2="36"/>
+        </g>
+
+        <!-- Failure envelope: tau = C + mu * sigma'_n (C at y=162, slope upward to right) -->
+        <!-- Points: (42, 162) -> (320, 22) -->
+        <polygon points="42,162 320,22 320,14 42,14" fill="rgba(194,73,29,0.08)"/>
+        <line x1="42" y1="162" x2="326" y2="19" stroke="#b86b1d" stroke-width="2.2"/>
+        <text x="190" y="54" font-size="10.2" font-weight="700" fill="#b86b1d" transform="rotate(-26.8 190 54)">Failure Envelope: τ = C + μσ'ₙ</text>
+        <text x="47" y="159" font-size="8.6" font-weight="700" fill="#b86b1d">C</text>
+
+        <!-- Initial Mohr circle (center x=255, y=186, r=68, safe below envelope) -->
+        <path d="M 187,186 A 68,68 0 0 1 323,186" fill="rgba(12,92,86,0.12)" stroke="#0c5c56" stroke-width="2.1"/>
+        <circle cx="255" cy="186" r="2.8" fill="#0c5c56"/>
+        <text x="255" y="176" font-size="8.6" font-weight="700" fill="#0c5c56" text-anchor="middle">Initial</text>
+        <text x="187" y="199" font-size="8.4" fill="#0c5c56" text-anchor="middle">σ'₃</text>
+        <text x="323" y="199" font-size="8.4" fill="#0c5c56" text-anchor="middle">σ'₁</text>
+
+        <!-- Pressurized Mohr circle shifted LEFT by ΔP = 80 px (center x=175, y=186, r=68, tangent to envelope!) -->
+        <path d="M 107,186 A 68,68 0 0 1 243,186" fill="rgba(184,107,29,0.14)" stroke="#c2491d" stroke-width="2.1" stroke-dasharray="5,3"/>
+        <circle cx="175" cy="186" r="2.8" fill="#c2491d"/>
+        <text x="163" y="176" font-size="8.5" font-weight="700" fill="#c2491d" text-anchor="middle">Injected</text>
+
+        <!-- Shift arrow −ΔP between circle centers -->
+        <defs>
+          <marker id="arrLeft" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 10,1 L 1,5 L 10,9 z" fill="#c2491d"/>
+          </marker>
+        </defs>
+        <line x1="252" y1="146" x2="178" y2="146" stroke="#c2491d" stroke-width="1.8" marker-end="url(#arrLeft)"/>
+        <text x="215" y="139" font-size="9.5" font-weight="800" fill="#c2491d" text-anchor="middle">−ΔP</text>
+
+        <!-- Critical slip point on tangent -->
+        <circle cx="145" cy="112" r="4.6" fill="#c2491d" stroke="#fff" stroke-width="1.4"/>
+        <text x="90" y="102" font-size="8.8" font-weight="700" fill="#c2491d">Fault Slip /</text>
+        <text x="90" y="112" font-size="8.6" font-weight="700" fill="#c2491d">再活化临界点</text>
+
+        <!-- Axis titles -->
+        <text x="200" y="218" font-size="10" font-weight="700" fill="#0f2428" text-anchor="middle">Effective Normal Stress σ'ₙ = σₙ − Pₚ (MPa)</text>
+        <text x="16" y="100" font-size="10" font-weight="700" fill="#0f2428" text-anchor="middle" transform="rotate(-90 16 100)">Shear Stress τ (MPa)</text>
+      </svg>
+    </div>
+
+    <!-- Right Inset 2: Traffic-Light Protocol Badge -->
+    <div class="inset-card" style="top:426px;">
+      <div class="inset-title">
+        <span>Microseismic Traffic-Light Protocol (TLP)</span>
+        <span style="color:var(--teal);">红黄绿灯管控</span>
+      </div>
+      <div class="inset-sub">Operational response thresholds linked to induced magnitude (M<sub>w</sub>) &amp; ΔP</div>
+
+      <div class="tlp-grid">
+        <div class="tlp-row">
+          <div class="tlp-dot" style="background:#1c8a5e;"></div>
+          <div class="tlp-text">
+            <div class="tlp-head">GREEN · Normal Operation / 绿灯正常运行</div>
+            <div class="tlp-desc">M<sub>w</sub> &lt; 0–1.0 · No felt seismicity; ΔP within approved fracture-closure margin.</div>
+          </div>
+        </div>
+        <div class="tlp-row" style="background:#fffaf2; border-color:#ead2b2;">
+          <div class="tlp-dot" style="background:#d9822b;"></div>
+          <div class="tlp-text">
+            <div class="tlp-head">AMBER · Rate Reduction &amp; Review / 黄灯降速评估</div>
+            <div class="tlp-desc">M<sub>w</sub> 1.0–2.0 · Step down injection rate, intensify monitoring, update geomech model.</div>
+          </div>
+        </div>
+        <div class="tlp-row" style="background:#fdf4f2; border-color:#e6c0b8;">
+          <div class="tlp-dot" style="background:#c23b2b;"></div>
+          <div class="tlp-text">
+            <div class="tlp-head">RED · Immediate Shut-In / 红灯立即停注</div>
+            <div class="tlp-desc">M<sub>w</sub> &gt; 2.0–2.5 or caprock breach cue · Halt injection, bleed pressure if needed, notify regulator.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Legend -->
+    <div class="footer-bar">
+      <div class="legend-card">
+        <div class="legend-item"><span class="swatch" style="background:#d8e3dd;"></span>Overburden / 上覆层</div>
+        <div class="legend-item"><span class="swatch" style="background:#546c69;"></span>Caprock Shale / 盖层</div>
+        <div class="legend-item"><span class="swatch" style="background:#cdb893;"></span>Reservoir / 储层</div>
+        <div class="legend-item"><span class="swatch" style="background:#0c5c56;"></span>+ΔP Plume / 增压羽流</div>
+        <div class="legend-item"><span class="dot-swatch" style="background:#1c8a5e;"></span>Mw&lt;0</div>
+        <div class="legend-item"><span class="dot-swatch" style="background:#d9822b;"></span>Mw 0–1</div>
+        <div class="legend-item"><span class="dot-swatch" style="background:#c23b2b;"></span>Mw 1–2</div>
+      </div>
+      <div class="eq-strip">
+        Effective Stress Principle: &nbsp;σ'<sub>n</sub> = σ<sub>n</sub> − α P<sub>p</sub> &nbsp;&nbsp;|&nbsp;&nbsp; Caprock Integrity: P<sub>max</sub> &lt; min(P<sub>frac</sub>, P<sub>fault-slip</sub>, P<sub>cap</sub>)
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const stageEl = document.getElementById('stage');
+    function fitStage() {
+      const scale = Math.min(window.innerWidth / 1600, window.innerHeight / 960);
+      stageEl.style.transform = `scale(${scale})`;
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
+
+    const canvas = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(1600, 960, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+
+    const scene = new THREE.Scene();
+
+    const frustum = 9.0;
+    const aspect = 1600 / 960;
+    const camera = new THREE.OrthographicCamera(
+      (-frustum * aspect) / 2,
+      (frustum * aspect) / 2,
+      frustum / 2,
+      -frustum / 2,
+      0.1,
+      100
+    );
+    const INITIAL_CAM = new THREE.Vector3(3.4, 4.9, 13.0);
+    const INITIAL_TARGET = new THREE.Vector3(0.45, -0.15, 0.0);
+    camera.position.copy(INITIAL_CAM);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(INITIAL_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.07;
+    controls.minZoom = 0.65;
+    controls.maxZoom = 2.6;
+    controls.maxPolarAngle = Math.PI * 0.50;
+    controls.update();
+
+    // Lighting
+    scene.add(new THREE.HemisphereLight(0xf6fbfa, 0xc3d0ce, 1.08));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.12);
+    keyLight.position.set(8, 13, 10);
+    keyLight.castShadow = true;
+    scene.add(keyLight);
+    const fillLight = new THREE.DirectionalLight(0xd9ebe8, 0.55);
+    fillLight.position.set(-9, 6, 7);
+    scene.add(fillLight);
+
+    // Materials
+    const matOverburden = new THREE.MeshStandardMaterial({ color: 0xd8e3dd, roughness: 0.88 });
+    const matCaprock = new THREE.MeshStandardMaterial({ color: 0x546c69, roughness: 0.90 });
+    const matReservoir = new THREE.MeshStandardMaterial({ color: 0xcdb893, roughness: 0.88 });
+    const matBasement = new THREE.MeshStandardMaterial({ color: 0x455359, roughness: 0.92 });
+    const matEdge = new THREE.LineBasicMaterial({ color: 0x1d353a, transparent: true, opacity: 0.34 });
+
+    function makeLayerBlock(w, h, d, x, y, z, mat) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      m.receiveShadow = true;
+      m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), matEdge));
+      return m;
+    }
+
+    // Shift model slightly left so right insets have generous clear breathing room
+    const world = new THREE.Group();
+    world.position.set(-0.95, 0.05, 0.0);
+    scene.add(world);
+
+    // =========================================================================
+    // STRATIGRAPHIC FAULT BLOCK: LEFT (FOOTWALL) & RIGHT (SLIGHTLY OFFSET HANGING WALL)
+    // =========================================================================
+    const blockD = 4.2;
+
+    // Footwall (left side, x: -3.5 to +0.5)
+    world.add(makeLayerBlock(4.0, 1.05, blockD, -1.5,  1.65, 0, matOverburden));
+    world.add(makeLayerBlock(4.0, 1.05, blockD, -1.5,  0.60, 0, matCaprock));
+    world.add(makeLayerBlock(4.0, 1.15, blockD, -1.5, -0.50, 0, matReservoir));
+    world.add(makeLayerBlock(4.0, 1.15, blockD, -1.5, -1.65, 0, matBasement));
+
+    // Hanging wall (right side, slightly shifted down by 0.28 for visual fault offset)
+    const offY = -0.28;
+    world.add(makeLayerBlock(2.85, 1.05, blockD, 2.02,  1.65 + offY, 0, matOverburden));
+    world.add(makeLayerBlock(2.85, 1.05, blockD, 2.02,  0.60 + offY, 0, matCaprock));
+    world.add(makeLayerBlock(2.85, 1.15, blockD, 2.02, -0.50 + offY, 0, matReservoir));
+    world.add(makeLayerBlock(2.85, 1.15, blockD, 2.02, -1.65 + offY, 0, matBasement));
+
+    // Inclined Critically Stressed Fault Plane cutting through Basement, Reservoir & Caprock (~60° dip)
+    const faultMat = new THREE.MeshStandardMaterial({
+      color: 0xc2491d,
+      emissive: 0x5c1a05,
+      emissiveIntensity: 0.25,
+      transparent: true,
+      opacity: 0.56,
+      side: THREE.DoubleSide
+    });
+    const faultPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.85, blockD + 0.16), faultMat);
+    faultPlane.position.set(0.56, -0.10, 0);
+    faultPlane.rotation.y = Math.PI / 2;
+    faultPlane.rotation.x = 0.24; // slight strike tilt for natural 3D depth
+    faultPlane.rotation.order = 'YXZ';
+    // Orient steeply dipping fault dipping right
+    const faultGroup = new THREE.Group();
+    faultGroup.position.set(0.55, -0.15, 0);
+    faultGroup.rotation.z = -0.28;
+    const fSlab = new THREE.Mesh(new THREE.BoxGeometry(0.11, 4.95, blockD + 0.14), faultMat);
+    fSlab.add(new THREE.LineSegments(new THREE.EdgesGeometry(fSlab.geometry), new THREE.LineBasicMaterial({ color: 0x8a280a })));
+    faultGroup.add(fSlab);
+    world.add(faultGroup);
+
+    // Slip vector arrows along fault front face
+    const slipArrowUp = new THREE.ArrowHelper(new THREE.Vector3(-0.28, 0.96, 0).normalize(), new THREE.Vector3(0.42, 0.25, blockD / 2 + 0.18), 0.72, 0x0c5c56, 0.18, 0.11);
+    const slipArrowDn = new THREE.ArrowHelper(new THREE.Vector3(0.28, -0.96, 0).normalize(), new THREE.Vector3(0.68, 0.25, blockD / 2 + 0.18), 0.72, 0xc23b2b, 0.18, 0.11);
+    world.add(slipArrowUp);
+    world.add(slipArrowDn);
+
+    // =========================================================================
+    // INJECTION WELL + PRESSURIZED (+ΔP) CO₂ PLUME
+    // =========================================================================
+    const wellX = -1.75;
+    const wellPad = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.55), new THREE.MeshStandardMaterial({ color: 0x3a4f59 }));
+    wellPad.position.set(wellX, 2.24, 0.35);
+    world.add(wellPad);
+
+    const wellHead = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 0.42, 16), new THREE.MeshStandardMaterial({ color: 0x0c5c56 }));
+    wellHead.position.set(wellX, 2.50, 0.35);
+    world.add(wellHead);
+
+    const wellPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.25, 14), new THREE.MeshStandardMaterial({ color: 0x1e393e }));
+    wellPipe.position.set(wellX, 0.62, 0.35);
+    world.add(wellPipe);
+
+    // Translucent pressurized CO₂ plume expanding toward fault plane inside reservoir
+    const plumeMat = new THREE.MeshStandardMaterial({
+      color: 0x0c5c56,
+      emissive: 0x073b37,
+      emissiveIntensity: 0.22,
+      transparent: true,
+      opacity: 0.48
+    });
+    const plume = new THREE.Mesh(new THREE.SphereGeometry(1.15, 28, 18), plumeMat);
+    plume.scale.set(1.65, 0.46, 1.35);
+    plume.position.set(-0.92, -0.45, 0.45);
+    world.add(plume);
+
+    // Pulsing pore-pressure (+ΔP) concentric rings on reservoir front edge
+    const pulseRings = [];
+    for (let i = 0; i < 3; i++) {
+      const r = new THREE.Mesh(
+        new THREE.RingGeometry(0.28 + i * 0.25, 0.34 + i * 0.25, 36),
+        new THREE.MeshBasicMaterial({ color: 0x0e8f85, side: THREE.DoubleSide, transparent: true, opacity: 0.6 - i * 0.14 })
+      );
+      r.rotation.x = -Math.PI / 2;
+      r.position.set(-1.10, -0.44, 0.45);
+      world.add(r);
+      pulseRings.push(r);
+    }
+
+    // =========================================================================
+    // InSAR SURFACE UPLIFT DOME & CONTOURS ON TOP SURFACE
+    // =========================================================================
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(1.85, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.35),
+      new THREE.MeshStandardMaterial({ color: 0x99cbc4, transparent: true, opacity: 0.45, roughness: 0.4 })
+    );
+    dome.scale.set(1.05, 0.22, 0.85);
+    dome.position.set(-1.15, 1.98, 0.25);
+    world.add(dome);
+
+    [0.55, 1.05, 1.52].forEach((rad, i) => {
+      const contour = new THREE.Mesh(
+        new THREE.TorusGeometry(rad, 0.022, 8, 48),
+        new THREE.MeshBasicMaterial({ color: i === 0 ? 0xb86b1d : 0x0c5c56, transparent: true, opacity: 0.85 - i * 0.18 })
+      );
+      contour.rotation.x = Math.PI / 2;
+      contour.scale.set(1.08, 0.82, 1.0);
+      contour.position.set(-1.15, 2.26 - i * 0.02, 0.25);
+      world.add(contour);
+    });
+
+    // =========================================================================
+    // MICROSEISMIC HYPOCENTER CLOUD (Mw < 0, 0-1, 1-2) NEAR FAULT
+    // =========================================================================
+    const hypocenters = [
+      { pos: [0.32, -0.52,  1.25], r: 0.075, c: 0x1c8a5e },
+      { pos: [0.46, -0.18,  0.85], r: 0.095, c: 0xd9822b },
+      { pos: [0.58,  0.12,  1.45], r: 0.115, c: 0xc23b2b },
+      { pos: [0.22, -0.82,  0.55], r: 0.068, c: 0x1c8a5e },
+      { pos: [0.64, -0.35,  0.15], r: 0.105, c: 0xd9822b },
+      { pos: [0.40,  0.34,  0.95], r: 0.088, c: 0xd9822b },
+      { pos: [0.72, -0.68,  1.52], r: 0.122, c: 0xc23b2b },
+      { pos: [0.28, -0.05,  1.65], r: 0.072, c: 0x1c8a5e },
+      { pos: [0.50, -1.05,  0.92], r: 0.082, c: 0x1c8a5e },
+      { pos: [0.62,  0.48,  1.15], r: 0.092, c: 0xd9822b },
+      { pos: [0.48, -0.45, -0.35], r: 0.085, c: 0x1c8a5e },
+      { pos: [0.68, -0.12,  1.10], r: 0.110, c: 0xc23b2b }
+    ];
+    const quakeMeshes = [];
+    hypocenters.forEach((h) => {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(h.r, 14, 14),
+        new THREE.MeshStandardMaterial({ color: h.c, emissive: h.c, emissiveIntensity: 0.35, roughness: 0.25 })
+      );
+      m.position.set(...h.pos);
+      world.add(m);
+      quakeMeshes.push(m);
+    });
+
+    // Surface Seismic Stations (Geophones) + Ray Paths down to cloud
+    const stations = [
+      new THREE.Vector3(-0.35, 2.24, 1.45),
+      new THREE.Vector3( 1.95, 1.96, 1.15)
+    ];
+    stations.forEach((s) => {
+      const st = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.26, 4), new THREE.MeshStandardMaterial({ color: 0x3a4f59 }));
+      st.position.copy(s).add(new THREE.Vector3(0, 0.13, 0));
+      world.add(st);
+      const ray = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([s, new THREE.Vector3(0.58, 0.12, 1.45)]),
+        new THREE.LineDashedMaterial({ color: 0x3a4f59, dashSize: 0.12, gapSize: 0.10, transparent: true, opacity: 0.52 })
+      );
+      ray.computeLineDistances();
+      world.add(ray);
+    });
+
+    // =========================================================================
+    // 3D -> 2D PROJECTED SVG LEADER LINES
+    // =========================================================================
+    const leadersSvg = document.getElementById('leaders');
+    const CALLOUT_ANCHORS = [
+      { id: 'c-insar',  side: 'right', anchor: new THREE.Vector3(-1.15 + world.position.x,  2.26 + world.position.y, 0.25), color: '#0c5c56' },
+      { id: 'c-seismo', side: 'right', anchor: new THREE.Vector3(-0.35 + world.position.x,  2.36 + world.position.y, 1.45), color: '#3a4f59' },
+      { id: 'c-dp',     side: 'right', anchor: new THREE.Vector3(-1.25 + world.position.x, -0.45 + world.position.y, 1.10), color: '#0c5c56' },
+      { id: 'c-fault',  side: 'right', anchor: new THREE.Vector3( 0.58 + world.position.x, -0.15 + world.position.y, 1.45), color: '#b86b1d' }
+    ];
+
+    const tempVec = new THREE.Vector3();
+    function updateLeaders() {
+      let svgHtml = '';
+      for (const item of CALLOUT_ANCHORS) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const left = parseFloat(el.style.left);
+        const top = parseFloat(el.style.top);
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+
+        const sxCard = left + w;
+        const syCard = top + h * 0.5;
+
+        tempVec.copy(item.anchor).project(camera);
+        const ax = (tempVec.x * 0.5 + 0.5) * 1600;
+        const ay = (-tempVec.y * 0.5 + 0.5) * 960;
+
+        const elbowX = Math.max(sxCard + 24, ax - 32);
+        const points = `${sxCard.toFixed(1)},${syCard.toFixed(1)} ${elbowX.toFixed(1)},${syCard.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)}`;
+
+        svgHtml += `<polyline points="${points}" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="3.4" stroke-linejoin="round"/>`;
+        svgHtml += `<polyline points="${points}" fill="none" stroke="${item.color}" stroke-width="1.35" stroke-linejoin="round"/>`;
+        svgHtml += `<circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4.6" fill="#ffffff" stroke="${item.color}" stroke-width="2"/>`;
+        svgHtml += `<circle cx="${sxCard.toFixed(1)}" cy="${syCard.toFixed(1)}" r="2.8" fill="${item.color}"/>`;
+      }
+      leadersSvg.innerHTML = svgHtml;
+    }
+
+    let animRunning = true;
+    document.getElementById('toggleAnimBtn').addEventListener('click', (e) => {
+      animRunning = !animRunning;
+      e.target.textContent = animRunning ? 'Pause Pulse' : 'Play Pulse';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      camera.position.copy(INITIAL_CAM);
+      camera.zoom = 1;
+      camera.updateProjectionMatrix();
+      controls.target.copy(INITIAL_TARGET);
+      controls.update();
+    });
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (animRunning) {
+        const t = now * 0.0018;
+        pulseRings.forEach((r, i) => {
+          const s = 0.8 + ((t + i * 0.9) % 2.7) * 0.55;
+          r.scale.set(s, s, 1);
+          r.material.opacity = Math.max(0, 0.55 - (s - 0.8) * 0.35);
+        });
+        quakeMeshes.forEach((m, i) => {
+          const p = 1.0 + Math.sin(now * 0.004 + i * 1.3) * 0.14;
+          m.scale.set(p, p, p);
+        });
+      }
+      controls.update();
+      renderer.render(scene, camera);
+      updateLeaders();
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
