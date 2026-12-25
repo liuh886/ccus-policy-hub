@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { SITE_BASE } from '../lib/siteBase';
+import FeaturedMonographCard from './FeaturedMonographCard.astro';
 import Layout from '../layouts/Layout.astro';
 
 interface Props {
@@ -73,6 +74,8 @@ const copy = isEn
         {copy.intro}
       </p>
     </header>
+
+    <FeaturedMonographCard lang={lang} />
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {

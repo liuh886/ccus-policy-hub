@@ -1,0 +1,293 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import { SITE_BASE } from '../lib/siteBase';
+import { resolveMonographUrl, type MonographManifest } from '../lib/monograph';
+import '../styles/featured-monograph-card.css';
+
+interface Props {
+  lang?: 'zh' | 'en';
+}
+
+const { lang = 'zh' } = Astro.props;
+const isZh = lang === 'zh';
+
+const manifestPath = path.resolve(
+  process.cwd(),
+  'public',
+  'monograph',
+  'monograph-manifest.json'
+);
+const manifest: MonographManifest = JSON.parse(
+  fs.readFileSync(manifestPath, 'utf8')
+);
+
+const PART_LABELS_EN: Record<string, string> = {
+  'PART I': 'Part I · Strategy, Source-Sink & Hub Models',
+  'PART II': 'Part II · Capture, Transport & Utilization',
+  'PART III': 'Part III · Storage, Wells & Offshore Engineering',
+  'PART IV': 'Part IV · MMV, Risk, dMRV & Industrial AI',
+  'PART V': 'Part V · Policy, Finance & Social License',
+  'PART VI': 'Part VI · Case Studies & Evidence Governance',
+};
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const entryHref = resolveMonographUrl(SITE_BASE, manifest.entry_url);
+const title = isZh ? manifest.title_zh : manifest.title_en;
+const subtitle = isZh ? manifest.title_en : manifest.title_zh;
+const summary = isZh ? manifest.summary_zh : manifest.summary_en;
+const lastChapterHash = Math.max(0, manifest.stats.chapters - 1);
+
+const kpis = [
+  {
+    value: String(manifest.stats.chapters),
+    label: isZh ? '核心章节' : 'Chapters',
+  },
+  {
+    value: String(manifest.stats.sections),
+    label: isZh ? '专题小节' : 'Sections',
+  },
+  {
+    value: String(manifest.stats.ledger_entries),
+    label: isZh ? '证据台账条目' : 'Ledger Entries',
+  },
+  {
+    value: String(manifest.stats.policies),
+    label: isZh ? '法规政策原件' : 'Policy Anchors',
+  },
+  {
+    value: String(manifest.stats.projects),
+    label: isZh ? '先驱标杆项目' : 'Flagship Projects',
+  },
+];
+---
+
+<section class="fmg-card" aria-labelledby="fmg-title" data-fmg-card>
+  <div class="fmg-accent-bar" aria-hidden="true"></div>
+
+  <div class="fmg-top">
+    <div class="fmg-badges">
+      <span class="fmg-kicker">
+        {isZh ? '置顶专题导览 · MONOGRAPH' : 'FEATURED MONOGRAPH'}
+      </span>
+      <span class="fmg-pill fmg-pill--standalone">
+        {isZh ? '独立专著快照' : 'Standalone Monograph'}
+      </span>
+      <span class="fmg-pill fmg-pill--version">v{manifest.version}</span>
+      {!isZh && <span class="fmg-pill fmg-pill--lang">ZH edition</span>}
+      <span class="fmg-updated">
+        {
+          isZh
+            ? `更新于 ${manifest.updated_at}`
+            : `Updated ${manifest.updated_at}`
+        }
+      </span>
+    </div>
+
+    <a class="fmg-cta" href={entryHref} data-astro-reload>
+      <span>{isZh ? '进入专著工作台' : 'Open Monograph'}</span>
+      <span class="fmg-cta-arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+
+  <div class="fmg-header">
+    <h2 id="fmg-title" class="fmg-title">{title}</h2>
+    <p class="fmg-subtitle">{subtitle}</p>
+    <p class="fmg-summary">{summary}</p>
+  </div>
+
+  <div
+    class="fmg-kpis"
+    role="list"
+    aria-label={isZh ? '专著体量统计' : 'Monograph metrics'}
+  >
+    {
+      kpis.map((item) => (
+        <div class="fmg-kpi" role="listitem">
+          <span class="fmg-kpi-val">{item.value}</span>
+          <span class="fmg-kpi-lbl">{item.label}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="fmg-routes-wrap">
+    <span class="fmg-routes-label">
+      {isZh ? '高频直达' : 'Quick Entry'}
+    </span>
+    <div class="fmg-routes">
+      {
+        manifest.quick_routes.map((route) => (
+          <a
+            class="fmg-route-pill"
+            href={resolveMonographUrl(SITE_BASE, route.href)}
+            data-astro-reload
+          >
+            <span>{isZh ? route.label_zh : route.label_en}</span>
+            <span class="fmg-route-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="fmg-drawer-bar">
+    <button
+      type="button"
+      class="fmg-drawer-toggle"
+      aria-expanded="false"
+      aria-controls="fmg-chapter-drawer"
+      data-fmg-toggle
+    >
+      <span>
+        {
+          isZh
+            ? `浏览全书 ${manifest.stats.parts} 篇 · ${manifest.stats.chapters} 章速览目录`
+            : `Browse ${manifest.stats.parts} Parts · ${manifest.stats.chapters} Chapters`
+        }
+      </span>
+      <span class="fmg-chevron" data-fmg-chevron aria-hidden="true">▾</span>
+    </button>
+
+    <span class="fmg-sync-note">
+      {
+        isZh
+          ? `与主库 SQLite 实时口径独立 · 支持章节直达 (#c0–#c${lastChapterHash})`
+          : `Snapshot separate from live SQLite counts · Deep-linkable (#c0–#c${lastChapterHash})`
+      }
+    </span>
+  </div>
+
+  <div id="fmg-chapter-drawer" class="fmg-drawer" data-fmg-drawer hidden>
+    <div
+      class="fmg-part-tabs"
+      role="tablist"
+      aria-label={isZh ? '按篇筛选章节' : 'Filter chapters by part'}
+    >
+      <button
+        type="button"
+        role="tab"
+        aria-selected="true"
+        class="fmg-part-tab is-active"
+        data-fmg-tab="ALL"
+      >
+        {
+          isZh
+            ? `全部 (${manifest.chapters.length})`
+            : `All (${manifest.chapters.length})`
+        }
+      </button>
+      {
+        manifest.parts.map((part) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="fmg-part-tab"
+            data-fmg-tab={part.code}
+            data-range-start={part.range[0]}
+            data-range-end={part.range[1]}
+          >
+            {isZh ? part.name : PART_LABELS_EN[part.code] || part.code}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="fmg-chapter-grid">
+      {
+        manifest.chapters.map((ch) => (
+          <a
+            class="fmg-chapter-item"
+            href={resolveMonographUrl(SITE_BASE, ch.deep_link)}
+            data-astro-reload
+            data-fmg-chapter
+            data-chapter-num={ch.number}
+          >
+            <div class="fmg-chapter-meta">
+              <span class="fmg-chapter-num">CH {pad2(ch.number)}</span>
+              <span class="fmg-chapter-sec">
+                {isZh ? `${ch.section_count} 节` : `${ch.section_count} sec`}
+              </span>
+            </div>
+            <div class="fmg-chapter-title">{ch.title}</div>
+            <div class="fmg-chapter-q">{ch.question}</div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <p class="fmg-provenance">
+    {
+      isZh
+        ? '单文件离线可读 · 正文 _资料/ 路径仅作溯源标注，未随站公开'
+        : 'Single-file offline HTML · Upstream archive paths referenced for provenance are not bundled publicly'
+    }
+  </p>
+</section>
+
+<script>
+  const bindMonographCards = () => {
+    document
+      .querySelectorAll<HTMLElement>('[data-fmg-card]')
+      .forEach((card) => {
+        if (card.dataset.fmgBound === '1') return;
+        card.dataset.fmgBound = '1';
+
+        const toggle =
+          card.querySelector<HTMLButtonElement>('[data-fmg-toggle]');
+        const drawer = card.querySelector<HTMLElement>('[data-fmg-drawer]');
+        const chevron = card.querySelector<HTMLElement>('[data-fmg-chevron]');
+        const tabs = Array.from(
+          card.querySelectorAll<HTMLButtonElement>('[data-fmg-tab]')
+        );
+        const chapters = Array.from(
+          card.querySelectorAll<HTMLElement>('[data-fmg-chapter]')
+        );
+
+        if (toggle && drawer) {
+          toggle.addEventListener('click', () => {
+            const nextExpanded =
+              toggle.getAttribute('aria-expanded') !== 'true';
+            toggle.setAttribute('aria-expanded', String(nextExpanded));
+            drawer.hidden = !nextExpanded;
+            chevron?.classList.toggle('is-open', nextExpanded);
+          });
+        }
+
+        tabs.forEach((tab) => {
+          tab.addEventListener('click', () => {
+            const selected = tab.dataset.fmgTab || 'ALL';
+            const start = Number(tab.dataset.rangeStart || 0);
+            const end = Number(tab.dataset.rangeEnd || 0);
+
+            tabs.forEach((other) => {
+              const active = other === tab;
+              other.classList.toggle('is-active', active);
+              other.setAttribute('aria-selected', String(active));
+            });
+
+            chapters.forEach((item) => {
+              if (selected === 'ALL') {
+                item.hidden = false;
+                return;
+              }
+              const num = Number(item.dataset.chapterNum || 0);
+              item.hidden = num < start || num > end;
+            });
+          });
+        });
+      });
+  };
+
+  if (!('__ccusMonographBound' in window)) {
+    (
+      window as Window & { __ccusMonographBound?: boolean }
+    ).__ccusMonographBound = true;
+    document.addEventListener('astro:page-load', bindMonographCards);
+  }
+  bindMonographCards();
+</script>

@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "id": "ccs-monograph-workbench",
+  "title_zh": "CCS 知识手册（专著工作台）",
+  "title_en": "CCS Monograph Workbench: Full-Chain Technical, Policy & Financial Guide",
+  "summary_zh": "全书总论：CCS 规模化不是单点工程能否建成的物理问题。物理封存须先跨入共享集群，使源—网—库在不同主体间协调；集群运行须以 dMRV 与工业 AI 交付可审计的信任；信任最终接入政策下限与金融定价，现金流闭合，规模才成立。能源惩罚与跨主体协调，是贯穿全程的两项约束。 对标 IPCC、Rackley、Ringrose、NETL 五大手册、ISO 27914 (2026) 与 Bui et al. 国际标杆，结合海洋物探 MMV、dMRV 与工业 AI 实战构建。全书收束为六大专题主干，每条关键判断均可回溯原始报告、政策或先驱项目证据。",
+  "summary_en": "System-level CCS/CCUS monograph workbench grounded in IPCC, NETL, Rackley, Ringrose, and ISO 27914 (2026) benchmarks—spanning shared hubs, capture-transport-storage engineering, dMRV & industrial AI, global policy, CCfD financing, and traceable evidence ledgers.",
+  "version": "2026.12.24",
+  "updated_at": "2026-12-24",
+  "entry_url": "monograph/ccs-handbook.html",
+  "source_html_sha256": "169e37695f8f5471477bc40f6ff242531b8d86d272dcc6c57ed26ac65cca0e04",
+  "stats": {
+    "chapters": 18,
+    "sections": 99,
+    "parts": 6,
+    "ledger_entries": 218,
+    "projects": 11,
+    "policies": 57
+  },
+  "quick_routes": [
+    {
+      "label_zh": "全球法规与标准体系",
+      "label_en": "Global Policy & Standards",
+      "href": "monograph/ccs-handbook.html#c13"
+    },
+    {
+      "label_zh": "成本、碳价与 CCfD 金融",
+      "label_en": "Cost, Carbon Price & CCfD",
+      "href": "monograph/ccs-handbook.html#c14"
+    },
+    {
+      "label_zh": "集群枢纽与商业模式",
+      "label_en": "Hubs & Business Models",
+      "href": "monograph/ccs-handbook.html#c2"
+    },
+    {
+      "label_zh": "dMRV 与净封存核查",
+      "label_en": "dMRV & Net Storage",
+      "href": "monograph/ccs-handbook.html#c11"
+    }
+  ],
+  "parts": [
+    {
+      "code": "PART I",
+      "name": "第一篇 · 战略、源汇与商业组织",
+      "range": [1, 3]
+    },
+    {
+      "code": "PART II",
+      "name": "第二篇 · 捕集、运输与资源化利用",
+      "range": [4, 6]
+    },
+    {
+      "code": "PART III",
+      "name": "第三篇 · 地质封存与井筒海工",
+      "range": [7, 9]
+    },
+    {
+      "code": "PART IV",
+      "name": "第四篇 · 监测、风险、核查与 AI",
+      "range": [10, 13]
+    },
+    {
+      "code": "PART V",
+      "name": "第五篇 · 政策、金融与社会许可",
+      "range": [14, 16]
+    },
+    {
+      "code": "PART VI",
+      "name": "第六篇 · 案例复盘与证据治理",
+      "range": [17, 18]
+    }
+  ],
+  "chapters": [
+    {
+      "number": 1,
+      "id": "ch01",
+      "deep_link": "monograph/ccs-handbook.html#c0",
+      "title": "气候约束与CCS战略定位",
+      "question": "为什么净零绕不开 CCS？它与 CDR、绿氢、可再生能源的边界在哪？",
+      "summary": "重工业工艺排放与电力调峰决定了净零路径存在刚性残余排放。CCS 不是延长化石能源寿命的借口，而是难减排行业与负排放（BECCS/DAC）的最后一道工程兜底。",
+      "section_count": 5,
+      "tables": [2]
+    },
+    {
+      "number": 2,
+      "id": "ch02",
+      "deep_link": "monograph/ccs-handbook.html#c1",
+      "title": "排放源谱系与行业脱碳场景",
+      "question": "电力、水泥、钢铁、LNG、蓝氢及负排放（BECCS/DAC）的捕集难度差在哪？",
+      "summary": "不同排放源的 CO₂ 分压、浓度、杂质与负荷波动差异巨大，直接决定捕集能耗与单位成本。高浓度气源（天然气处理、制氢、乙醇）先行，低浓度烟气（电厂、水泥、钢铁）次之，大气 DAC 垫底。",
+      "section_count": 7,
+      "tables": []
+    },
+    {
+      "number": 3,
+      "id": "ch03",
+      "deep_link": "monograph/ccs-handbook.html#c2",
+      "title": "商业模式与CCUS集群枢纽",
+      "question": "源汇错配怎么解？点对点、共享 Hub 枢纽与跨境商业契约谁来买单？",
+      "summary": "单打独斗的全链条 CCS 往往死于跨界风险与规模不经济。通过“捕集—运输—封存”解耦（Part-chain）与共享集群枢纽（Hub & Cluster），才能摊薄管网与封存 CAPEX、打通项目融资。",
+      "section_count": 6,
+      "tables": []
+    },
+    {
+      "number": 4,
+      "id": "ch04",
+      "deep_link": "monograph/ccs-handbook.html#c3",
+      "title": "碳捕集技术路线与能效边界",
+      "question": "吸收/吸附/膜分离/低温/化学链与 DAC 的成熟度、能耗与学习曲线？",
+      "summary": "化学吸收（胺法）仍是工业大流量烟气的现役主力，但再生能耗与溶剂降解构成硬瓶颈；固体吸附、膜分离、钙循环与化学链正按不同浓度场景切入细分赛道。",
+      "section_count": 5,
+      "tables": []
+    },
+    {
+      "number": 5,
+      "id": "ch05",
+      "deep_link": "monograph/ccs-handbook.html#c4",
+      "title": "二氧化碳运输管网与跨境船运",
+      "question": "超临界管道、液态船运（温压/杂质边界）与海上集输管网如何设计？",
+      "summary": "管道适合短中距、大流量稳定输送（超临界/密相态），船运适合长距离、多点源、跨境海上枢纽（中压/低压液态）。杂质控制（H₂O、H₂S、SOx、NOx、O₂）是防腐蚀与防相变的生命线。",
+      "section_count": 6,
+      "tables": []
+    },
+    {
+      "number": 6,
+      "id": "ch06",
+      "deep_link": "monograph/ccs-handbook.html#c5",
+      "title": "CO2利用与矿化封存（CCU与EOR）",
+      "question": "CO₂-EOR（ISO 27916）、矿化封存与化学利用的真实净减排边界是什么？",
+      "summary": "并非所有“利用”都等于“永久封存”。必须按全生命周期（LCA）区分短周期循环利用（燃料/化学品）与永久地质/矿化封存（ISO 27916 EOR 净封存、玄武岩/超基性岩矿化）。",
+      "section_count": 5,
+      "tables": []
+    },
+    {
+      "number": 7,
+      "id": "ch07",
+      "deep_link": "monograph/ccs-handbook.html#c6",
+      "title": "CO2物性与地下多相流FEP机理",
+      "question": "超临界相态、四重捕获与地质力学/地球化学/水文 FEP 如何决定封存安全？",
+      "summary": "地下封存的本质是超临界 CO₂ 在多孔介质中的多相流与耦合力学/化学演化。用 Rackley 五维 FEP 框架把物理底座打牢，后续选址、注采、监测与风险评估才有统一语言。",
+      "section_count": 5,
+      "tables": [2]
+    },
+    {
+      "number": 8,
+      "id": "ch08",
+      "deep_link": "monograph/ccs-handbook.html#c7",
+      "title": "场址筛选、表征与容量评估",
+      "question": "咸水层与枯竭油气藏如何做 Pre-FID 筛查、动态容量与盖层完整性表征？",
+      "summary": "静态体积法算出的“理论容量”往往严重高估真实可注入量。合格的 Pre-FID 场址必须同时过“静态容量、动态压力边界（可注入性）与盖层/断层封堵完整性”三道硬门槛。",
+      "section_count": 5,
+      "tables": [2]
+    },
+    {
+      "number": 9,
+      "id": "ch09",
+      "deep_link": "monograph/ccs-handbook.html#c8",
+      "title": "注采井筒工程与浅水过渡带枢纽",
+      "question": "注气井防腐固井、老井完整性与 <20m 浅水过渡带如何工程落地？",
+      "summary": "井筒是地下封存复合体中最薄弱的人造潜在泄漏通道。湿 CO₂ 腐蚀、热应力循环与历史老井水泥环失效，决定了井筒工程与浅水过渡带枢纽设计必须前置治理。",
+      "section_count": 5,
+      "tables": []
+    },
+    {
+      "number": 10,
+      "id": "ch10",
+      "deep_link": "monograph/ccs-handbook.html#c9",
+      "title": "地球物理监测与MMV技术栈",
+      "question": "4D 时移地震（岩石物理/NRMS）、OBN、DAS-VSP、微地震如何组合与控本？",
+      "summary": "MMV（监测、测量与核查）的核心矛盾是“监管/金融要求高置信度”与“商业运营要求低 OPEX”的冲突。必须按羽流尺度、水深工况与风险等级设计分层、按需触发的地球物理监测组合。",
+      "section_count": 5,
+      "tables": [2]
+    },
+    {
+      "number": 11,
+      "id": "ch11",
+      "deep_link": "monograph/ccs-handbook.html#c10",
+      "title": "风险评估、动态模拟与闭井移交",
+      "question": "泄漏路径、诱发地震、概率模拟、纠偏预案与闭井后长期责任移交怎么闭环？",
+      "summary": "地质封存不是“零风险”，而是“可识别、可监测、可纠偏、可移交”的受控风险。没有预先写死的纠偏动作（Corrective Measures Plan）和闭井判据，项目拿不到封存许可。",
+      "section_count": 5,
+      "tables": [2]
+    },
+    {
+      "number": 12,
+      "id": "ch12",
+      "deep_link": "monograph/ccs-handbook.html#c11",
+      "title": "数字碳核查dMRV与净封存量核算",
+      "question": "如何按 ISO 27914/IPCC 将物理观测转化为可核查、可融资的碳资产？",
+      "summary": "物理上把 CO₂ 注入地下只是前半程；只有通过透明、可审计的定量核算与数字碳核查（dMRV），把地下物理证据转化为不可篡改的信用凭证，CCS 才能接入绿色金融与国际碳市场。",
+      "section_count": 5,
+      "tables": [2]
+    },
+    {
+      "number": 13,
+      "id": "ch13",
+      "deep_link": "monograph/ccs-handbook.html#c12",
+      "title": "物理信息AI与工业智能体在CCS中的应用",
+      "question": "PINN、AI 羽流/压力代理模型与工业 Agent 如何在选址、MMV 与合规中落地？",
+      "summary": "传统全物理数值模拟算一次要数天，难以支撑实时注入优化与海量不确定性评估；物理信息神经网络（PINN/FNO）与工业 AI Agent 正在重构 CCS 的模拟加速、监测解释与合规审计工作流。",
+      "section_count": 5,
+      "tables": []
+    },
+    {
+      "number": 14,
+      "id": "ch14",
+      "deep_link": "monograph/ccs-handbook.html#c13",
+      "title": "全球CCS政策法规与标准体系",
+      "question": "挪威/欧/美 45Q/加/澳/巴西/东南亚/中国法规与 ISO/DNV 标准如何对齐？",
+      "summary": "CCS 是典型的政策与监管驱动型产业。跨国开发或投标前，必须先摸清目标国的孔隙权归属、海上/陆上许可路径、财税激励强度、碳市衔接与长期责任制度。",
+      "section_count": 7,
+      "tables": [4, 1, 2]
+    },
+    {
+      "number": 15,
+      "id": "ch15",
+      "deep_link": "monograph/ccs-handbook.html#c14",
+      "title": "全链条成本结构、碳价与绿色金融",
+      "question": "各环节 LCO-CCS、CCfD、ETS、CCER、Article 6 与项目融资如何闭合现金流？",
+      "summary": "CCS 经济性的本质是“全链条平准化减排成本（LCO-CCS）”与“有效碳价 + 政策补贴”的赛跑。没有长期价格下限工具（如 CCfD 或 45Q），商业银行很难给出无追索项目融资。",
+      "section_count": 7,
+      "tables": [4, 2]
+    },
+    {
+      "number": 16,
+      "id": "ch16",
+      "deep_link": "monograph/ccs-handbook.html#c15",
+      "title": "政治经济学与社会许可（SLO）",
+      "question": "为什么技术可行的 CCS 会卡在公众反对与政商博弈？如何建立社会许可？",
+      "summary": "历史证明，Barendrecht 等多个技术完备的陆上 CCS 项目最终折戟于社区反对与政治摇摆。早期透明沟通、公正转型叙事与海上封存选址策略，是降低社会摩擦的关键变量。",
+      "section_count": 5,
+      "tables": []
+    },
+    {
+      "number": 17,
+      "id": "ch17",
+      "deep_link": "monograph/ccs-handbook.html#c16",
+      "title": "全球先驱与标杆工程案例复盘",
+      "question": "Sleipner、Snøhvit、In Salah、Quest、Decatur、Gorgon、恩平 15-1 等真实得失？",
+      "summary": "教科书给原理，先驱项目给真相。每一个工业级运行超过 5 年的项目，都用数亿美元交出了最宝贵的储层响应、压缩机故障、压力上升与 4D 地震实测学费。",
+      "section_count": 5,
+      "tables": [3, 1]
+    },
+    {
+      "number": 18,
+      "id": "ch18",
+      "deep_link": "monograph/ccs-handbook.html#c17",
+      "title": "文献证据库、术语表与手册维护规范",
+      "question": "归档原件与五大国际经典如何统一编号溯源？新资料如何增量消化并重建手册？",
+      "summary": "本手册以 Markdown 为唯一事实源、JSON 表格为结构化证据索引、`_资料/CCUS/` 为只读原始件。每新增一条结论，必须保留证据编号、日期、适用边界与待核缺口。",
+      "section_count": 6,
+      "tables": [1, 2]
+    }
+  ]
+}
