@@ -271,7 +271,7 @@ jobs:
         shell: bash
         env:
           EXPECTED_COMMIT: ${{ needs.package.outputs.expected_commit }}
-          RAW_SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL || 'https://ccus-policy-hub.ihaoz.workers.dev' }}
+          RAW_SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL || 'https://ccus.zhihaol.eu.org' }}
           PUBLIC_CLOUDFLARE_WEB_ANALYTICS_TOKEN: ${{ vars.CLOUDFLARE_WEB_ANALYTICS_TOKEN || '' }}
         run: |
           SITE_URL="${RAW_SITE_URL%/}"
@@ -298,7 +298,7 @@ jobs:
         shell: bash
         env:
           EXPECTED_COMMIT: ${{ needs.package.outputs.expected_commit }}
-          RAW_SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL || 'https://ccus-policy-hub.ihaoz.workers.dev' }}
+          RAW_SITE_URL: ${{ vars.CLOUDFLARE_SITE_URL || 'https://ccus.zhihaol.eu.org' }}
         run: |
           SITE_URL="${RAW_SITE_URL%/}"
           MANIFEST_URL="${SITE_URL}/data/manifest.json"

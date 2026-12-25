@@ -12,4 +12,10 @@
       "enabled": true,
     },
   },
+  "routes": [
+    {
+      "pattern": "ccus.zhihaol.eu.org",
+      "custom_domain": true,
+    },
+  ],
 }
