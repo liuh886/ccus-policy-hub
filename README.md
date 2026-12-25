@@ -19,7 +19,7 @@
 
 ---
 
-> **Product scope:** CCUS Policy Hub publishes bilingual, evidence-grounded CCUS research data for human readers and **Agent-ready static contracts**. It does **not** operate an in-site Q&A Agent, issue live legal-validity rulings, make automated project-eligibility decisions, or host an LLM inference service. Scope and stop criteria live in [Product Boundaries](docs/PRODUCT_BOUNDARIES.md); execution order lives in [Roadmap](docs/ROADMAP.md).
+> **Context Infrastructure for CCUS:** CCUS Policy Hub delivers a verifiable, bilingual, human- and machine-readable context layer grounded in official sources and static data contracts—leaving reasoning, workflow orchestration, and final decisions to researchers and external agents. Phase boundaries and legal scope live in [Product Boundaries](docs/PRODUCT_BOUNDARIES.md); active milestones live in [Roadmap](docs/ROADMAP.md).
 
 ---
 
@@ -29,7 +29,7 @@ AI agents and researchers working on CCUS rarely fail for lack of webpages; they
 
 - **Grounded:** Authoritative records originate in a single SQLite database (`agent/ccus-ai-agent/db/ccus_master.sqlite`) backed by official sources, frozen evidence snapshots, SHA-256 hashes, and UTF-16 quote offsets where available.
 - **Typed:** Policies, facilities, countries, context bundles, evidence packets, passports, and facility-policy links ship with versioned JSON Schemas and explicit `link_type` / nullable `relation_subtype` semantics separating direct evidence from geographic context.
-- **Honest about freshness & gaps:** Per-entity verification distributions, Focus Set vs. Baseline Archive tiering, an explicit missing-value taxonomy, draft separation, and `currentness: not_verified` flags prevent partial updates from masquerading as uniform real-time truth.
+- **Explicit time & uncertainty:** Per-entity verification distributions, Focus Set vs. Baseline Archive tiering, a five-state missing-value taxonomy, draft separation, and explicit `currentness` flags treat temporal scope and knowledge gaps as first-class structured fields.
 - **Verifiable:** Standalone zero-server consumer CLIs validate manifests, schemas, hashes, anchors, and release fingerprints—both locally against static files and post-deploy against live GitHub Pages.
 
 ```mermaid
@@ -59,28 +59,28 @@ Counts and dates below reflect the live generated artifacts in [`public/data/qua
 | Facility records      | **1,110** (`248` missing est. capacity)                 | `2026-03-28` to `2026-04-03`                                  |
 | Country profiles      | **65**                                                  | `2026-03-19` to `2026-09-09`                                  |
 | Typed policy links    | **4,801** (`10` verified direct `evidence`)             | See relationship breakdown below                              |
-| Facility news rows    | **6,826** across `1,045` facilities (`5,298` titled)    | Baseline archive (not yet bulk-cleaned)                       |
+| Facility news rows    | **6,826** across `1,045` facilities (`5,298` titled)    | Baseline archive                                              |
 | Metadata last checked | `2026-12-21`                                            | `data_as_of` = `2026-10-28` (max single-record audit date)    |
 | Source-URL gap status | **0** P0 URL gaps (`130/130` URLs, `0` missing sources) | [Policy Source Readiness](docs/policy-source-readiness.md)    |
 
-> `data_as_of` is the latest single-record `provenance_last_audit_date` across tables, **not** a uniform verification date for all records. A facility record is not always equivalent to one unique real-world project, especially when capture, transport, storage, and full-chain components are recorded separately.
+> `data_as_of` records the latest single-record `provenance_last_audit_date` across tables; per-entity verification ranges are listed above. A facility record represents a tracked value-chain entry (capture, transport, storage, or full-chain), which may be split across multiple records for one wider project.
 
 ### Context Infrastructure Artifacts
 
-| Artifact                               |       Count | Notes                                                                                                                                                         |
-| -------------------------------------- | ----------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compact `summary/` slices              |       **3** | `facilities-distribution.json` (`1,110`), `policies-index.json` (`130`), `countries-brief.json` (`65`)                                                        |
-| Bilingual `context/` bundles           |      **20** | `9` policies + `1` policy family (`us-section-45q`) × `en`/`zh`; `evidence_level: record_summary` only                                                        |
-| Verified `evidence/` packets / anchors | **12 / 14** | `11` `git_inline` + `1` `external_archive` (`us-obbba-45q-2025`); all `14` anchors human-reviewed (`coverage: historical_snapshot`, `currentness` unverified) |
-| `discovery/catalog.json` entries       |      **14** | `12` `public_frozen_text` (`verified`) + `2` `private_original_metadata` (`draft`: `gccsi-ccus-progress-china-en`, `uk-energy-act-2023-enacted`)              |
-| Wave 1 Project Passports               |       **3** | `6` bilingual EN/ZH files (`295`, `302`, `458`) — **drafts pending human signoff**, not yet promoted as human-verified                                        |
-| Reviewed analysis localizations        |     **299** | Source-bound ZH translations out of `649` analytical dimensions (`350` remain explicit EN fallback)                                                           |
+| Artifact                               |       Count | Notes                                                                                                                                                            |
+| -------------------------------------- | ----------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Compact `summary/` slices              |       **3** | `facilities-distribution.json` (`1,110`), `policies-index.json` (`130`), `countries-brief.json` (`65`)                                                           |
+| Bilingual `context/` bundles           |      **20** | `9` policies + `1` policy family (`us-section-45q`) × `en`/`zh`; `evidence_level: record_summary`                                                                |
+| Verified `evidence/` packets / anchors | **12 / 14** | `11` `git_inline` + `1` `external_archive` (`us-obbba-45q-2025`); all `14` anchors human-reviewed (`coverage: historical_snapshot`, `currentness: not_verified`) |
+| `discovery/catalog.json` entries       |      **14** | `12` `public_frozen_text` (`verified`) + `2` `private_original_metadata` (`draft`: `gccsi-ccus-progress-china-en`, `uk-energy-act-2023-enacted`)                 |
+| Wave 1 Project Passports               |       **3** | `6` bilingual EN/ZH files (`295`, `302`, `458`) · `draft` (pending signoff)                                                                                      |
+| Reviewed analysis localizations        |     **299** | Source-bound ZH translations covering `299/649` analytical dimensions (`350` EN fallback)                                                                        |
 
-> See [Policy Source Readiness](docs/policy-source-readiness.md) for original-source triage: **`0` P0 URL gaps** (`98` P1, `32` P2; `66` policies are quarantined as `ARCHIVE_URL_CHANGED_SINCE_CAPTURE` relative to the `2026-10-30` capture inventory, and `currentness` remains unverified across snapshots).
+> Original-source triage ([Policy Source Readiness](docs/policy-source-readiness.md)): **`0` P0 URL gaps** (`98` P1, `32` P2; `66` policies flagged `ARCHIVE_URL_CHANGED_SINCE_CAPTURE` relative to the `2026-10-30` capture inventory; snapshot `currentness: not_verified`).
 
 ### Tiered Curation Schedule
 
-To keep solo maintenance sustainable and avoid implying continuous verification of the entire corpus, records are split into two maintenance tiers ([`scripts/data/focus-set.json`](scripts/data/focus-set.json)):
+Tiered curation focuses frequent review on **20 core policies** and **7 flagship projects** while keeping the full corpus accessible as a baseline archive ([`scripts/data/focus-set.json`](scripts/data/focus-set.json)):
 
 | Tier                 | Policies                                                                                                       | Facilities                                                                                                                                   | Review cadence                           |
 | -------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -95,26 +95,26 @@ External AI agents, scripts, and researchers can consume the full static contrac
 
 ### Static Endpoints
 
-| Endpoint                                   | Description                                                                                                         |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `/data/manifest.json`                      | Authoritative index of datasets, SHA-256 fingerprints, schemas, documentation, and known limitations                |
-| `/data/summary/index.json`                 | Compact pre-aggregated slices (`facilities-distribution.json`, `policies-index.json`, `countries-brief.json`)       |
-| `/data/context/index.json`                 | 20 bilingual policy & policy-family context bundles (JSON + Markdown, `record_summary` level)                       |
-| `/data/evidence/index.json`                | 12 verified frozen official source packets and 14 human-reviewed anchors (historical snapshots)                     |
-| `/data/discovery/catalog.json`             | 14-entry source discovery catalog spanning archived HTML snapshots and private PDF metadata                         |
-| `/data/policies.json`                      | 130 policy records with bilingual metadata, provenance, and analytical dimensions                                   |
-| `/data/facilities.json`                    | 1,110 facility records with capacity, status, coordinates, precision, and metadata                                  |
-| `/data/countries.json`                     | 65 country governance profiles with regulatory pillars                                                              |
-| `/data/relationships.json`                 | 4,801 typed facility-policy associations (`link_type`, nullable `relation_subtype`, evidence, review status)        |
-| `/data/passports/index.json`               | 3 Wave 1 Project Passports (`6` EN/ZH JSON files) — **drafts pending human signoff**                                |
-| `/data/policy-analysis-localizations.json` | 299 source-bound ZH analytical translations (missing entries fall back explicitly to English)                       |
-| `/data/quality.json`                       | Per-entity freshness distributions, tiering metrics, parity, coordinate precision, and gap counts                   |
-| `/data/dataset-versions.json`              | Dataset archive labels, verification date ranges, and last-checked metadata                                         |
-| `/data/release.json`                       | Build-time commit and manifest fingerprint (generated into `dist/data/release.json`; **not** a factual review date) |
-| `/data/schemas/`                           | 13 JSON Schemas (+ `/data/discovery/catalog.schema.json` = `14` schema entries listed in `manifest.json`)           |
-| `/llms.txt`                                | Concise AI-agent discovery guide                                                                                    |
-| `/llms-full.txt`                           | Extended field, evidence, and usage documentation                                                                   |
-| `/api/policies.csv`                        | Flat CSV extract of the 130 Chinese policy records                                                                  |
+| Endpoint                                   | Description                                                                                                   |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `/data/manifest.json`                      | Authoritative index of datasets, SHA-256 fingerprints, schemas, documentation, and known limitations          |
+| `/data/summary/index.json`                 | Compact pre-aggregated slices (`facilities-distribution.json`, `policies-index.json`, `countries-brief.json`) |
+| `/data/context/index.json`                 | 20 bilingual policy & policy-family context bundles (JSON + Markdown, `record_summary`)                       |
+| `/data/evidence/index.json`                | 12 verified frozen official source packets and 14 human-reviewed anchors (`historical_snapshot`)              |
+| `/data/discovery/catalog.json`             | 14-entry source discovery catalog spanning archived HTML snapshots and private PDF metadata                   |
+| `/data/policies.json`                      | 130 policy records with bilingual metadata, provenance, and analytical dimensions                             |
+| `/data/facilities.json`                    | 1,110 facility records with capacity, status, coordinates, precision, and metadata                            |
+| `/data/countries.json`                     | 65 country governance profiles with regulatory pillars                                                        |
+| `/data/relationships.json`                 | 4,801 typed facility-policy associations (`link_type`, nullable `relation_subtype`, evidence, review status)  |
+| `/data/passports/index.json`               | 3 Wave 1 Project Passports (`6` EN/ZH JSON files · `draft`, pending signoff)                                  |
+| `/data/policy-analysis-localizations.json` | `299/649` source-bound ZH analytical translations (EN fallback for remaining `350`)                           |
+| `/data/quality.json`                       | Per-entity freshness distributions, tiering metrics, parity, coordinate precision, and gap counts             |
+| `/data/dataset-versions.json`              | Dataset archive labels, verification date ranges, and last-checked metadata                                   |
+| `/data/release.json`                       | Build-time commit and manifest fingerprint in `dist/data/release.json`                                        |
+| `/data/schemas/`                           | 13 JSON Schemas (+ `/data/discovery/catalog.schema.json` = `14` schema entries listed in `manifest.json`)     |
+| `/llms.txt`                                | Concise AI-agent discovery guide                                                                              |
+| `/llms-full.txt`                           | Extended field, evidence, and usage documentation                                                             |
+| `/api/policies.csv`                        | Flat CSV extract of the 130 Chinese policy records                                                            |
 
 ### 3-Line Consumer Verification
 
@@ -144,13 +144,13 @@ The static site renders the same governed projections across five research modul
 
 1. **Global Policy Access Console:** Interactive world map and bilingual directory covering market-access conditions, incentives, legal weight, review status, sources, dates, and linked facilities.
 2. **Facility Intelligence Workspace:** Upgraded to **MapLibre GL JS** with storymapping and list sync. Filter by country, region, sector, status, and facility type; inspect recorded capacity, coordinate precision, hub, operator, partners, and provenance.
-3. **Embedded Project Passports (Wave 1 Drafts):** Shown on Wave 1 flagship facility pages (`302` Hafslund Oslo Celsio, `295` Northern Lights Phase 1, `458` CF Industries blue ammonia Donaldsonville (LA)), strictly separating verified direct evidence, unverified candidates, and geographic context. All Wave 1 Passport supplements remain **drafts pending human signoff** — see the [Wave 1 Review Sheet](docs/project-passport-review-sheet-wave1.md).
+3. **Embedded Project Passports (Wave 1 · `draft`):** Embedded on Wave 1 flagship facility pages (`302` Hafslund Oslo Celsio, `295` Northern Lights Phase 1, `458` CF Industries blue ammonia Donaldsonville (LA)), separating verified direct evidence, unverified candidates, and geographic context. Review queue: [Wave 1 Review Sheet](docs/project-passport-review-sheet-wave1.md).
 4. **Capacity Growth & 2026 Global Project Landscape:** Time-series workspace (year priority: **operation → FID → announcement**) pairing **Pipeline** (`Planned + Under construction + Operational`) with **Committed** (`Under construction + Operational`), plus a current snapshot of status share and nested regional bars with capacity vs. count toggles. Cancelled, suspended, and decommissioned records are disclosed separately.
 5. **Governance Benchmarking & Deployment Comparison:** Side-by-side comparison of regulatory pillars (pore-space rights, liability transfer, financial assurance, permitting, CO₂ legal status, cross-border rules), the Governance–Deployment Matrix, and global maturity views paired with method notes and evidence boundaries.
 
 ---
 
-## Methodology, Relationship Semantics & Honest Limitations
+## Methodology, Semantics & Scope
 
 ### Capacity & snapshot caveats
 
@@ -193,13 +193,15 @@ Project Passports (`project-passport.schema.json`) distinguish five explicit mis
 - **Anchor review:** Human verified an exact quote and UTF-16 offset inside a frozen source snapshot (`14` validated anchors across `12` packets).
 - **Currentness:** Whether the law, rule, or tender remains in force _today_. Frozen snapshots remain explicitly marked `currentness: not_verified` (`source_currentness_verified: false`).
 
-Additionally, bilingual record parity (`130/130` policies, `1,110/1,110` facilities, `65/65` countries) does not mean all analytical prose is translated: `299` of `649` policy analysis dimensions have source-bound Chinese translations, while `350` remain explicit English fallbacks (`17` EN policy files contain CJK characters strictly inside source citations, `0` in content body).
+**Localization coverage:** Structured record parity is 100% (`130/130` policies, `1,110/1,110` facilities, `65/65` countries). For policy analytical prose, `299/649` dimensions carry source-bound ZH translations and `350` use explicit EN fallback (`17` EN policy files include CJK characters inside source citations only, `0` in content body).
 
 ---
 
-## Roadmap: Computational Policy Observatory (`post-v1.2` Research Track)
+## Roadmap: Computational Policy Observatory
 
-Beyond the active `v1.2 Research Release` queue, the repository outlines a long-term, **offline** research track ([`docs/ROADMAP.md` §6](docs/ROADMAP.md#6-long-term-research-track-post-v12-computational-policy-observatory)). Statistical modeling is **planned future work — not yet shipped**, and does not add a live analytics backend to the static site.
+> **[Research Track · post-v1.2]** Offline comparative modeling built on the SQLite SSOT and SHA-256 locked static exports — see [`docs/ROADMAP.md` §6](docs/ROADMAP.md#6-long-term-research-track-post-v12-computational-policy-observatory).
+
+- **Three-layer vision:** One knowledge base supporting three coexisting capabilities — **Policy Database** (live verifiable corpus), **Policy Observatory** (comparative institutional explanation, `O0–O3`), and **Policy Laboratory** (offline counterfactuals & Bayesian updates, `O4`).
 
 - **Core research question:** _"How do different configurations of policy instruments and institutional arrangements shape the deployment pathways of carbon capture, utilization and storage across jurisdictions?"_
 - **Hypotheses:**

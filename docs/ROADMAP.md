@@ -8,10 +8,10 @@
 ## 1. Current Baseline & 90-Day Objective
 
 - **Published mainline pointer (`origin/main`):** `ab643b6f` (`feat(map): upgrade facility map to MapLibre GL JS with storymapping and list sync`), succeeding `6fd5c76f` and `e28f1259` (#144). **Local unpushed `main` commits (not yet pushed to Pages):** Phase 1 convergence (`00a73dbb`–`522325ac`, incl. Batch 3 signoff, verification freshness distributions, UI/45Q fixes, and **P0** Batch 7 URL repairs `821badde`); **P1** Focus Set tiering manifest and deterministic time semantics (`9538e981`); **P3** `policies.json` release fingerprinting, strict policy schema, and `verify-live` (`e7c03eaa`); **P2** nullable `relation_subtype` (`810a168a`) plus Project Passport contract, Wave 1 honest drafts (`302`, `295`, `458`), and detail UI (`1acfd029`); and consistency-audit CI-parity fix (`e1c67deb`). Historical merged PRs (#102–#144) are recorded in Git history and `CHANGELOG.md`; closed unmerged experiments (#101, #107, #112, #115, #116) remain retired; fullscreen 3D globe exploration is parked on branch `exp/facility-globe` outside this cycle.
-- **Core posture:** CCUS Policy Hub is a bilingual evidence-grounded research and data platform backed by SQLite SSOT (`agent/ccus-ai-agent/db/ccus_master.sqlite`) and deterministic static publication. It **does not build or evaluate a professional Q&A Agent**.
-- **North Star metric:** **Verifiable Focus-Set Project Context Coverage** — the share of predefined Focus Set projects that simultaneously expose stable identity, country governance context, typed policy links, traceable sources, verification timestamps, and explicit uncertainty (`unknown` / `not_available` / `conflict`).
+- **Core posture:** CCUS Policy Hub is a bilingual evidence-grounded Context Infrastructure platform backed by SQLite SSOT (`agent/ccus-ai-agent/db/ccus_master.sqlite`) and deterministic static publication, designed for both human researchers and external AI agents.
+- **North Star metric:** **Verifiable Focus-Set Project Context Coverage** — the share of predefined Focus Set projects that simultaneously expose stable identity, country governance context, typed policy links, traceable sources, verification timestamps, and explicit uncertainty (`unknown` / `not_disclosed` / `unverified` / `conflict`).
 - **90-Day target (`v1.2 Research Release`):** Keep the proven static + SQLite architecture intact while shipping (1) a **transparent freshness and tiered-curation model** and (2) **6–8 flagship Project Passports** with direct policy evidence and timelines, validated by real external Agent data-consumption tasks.
-- **Maintenance budget constraint:** Weekly human curation budget `[TBD: X h/week]`. After completing the first 3 flagship Passports and accompanying policy evidence packets, record actual per-item effort (AI-assisted prep + human signoff) before locking annual quotas.
+- **Effort calibration:** Record actual per-item prep + human signoff effort across the first 3 flagship Passports and accompanying policy evidence packets before locking annual curation quotas.
 
 ## 2. Tiered Curation Policy
 
@@ -61,13 +61,18 @@ To keep long-term solo maintenance sustainable and eliminate misleading freshnes
    - Add `policies.json` and the published policy JSON Schema to release fingerprints, validate every policy record via the public consumer, and run post-deploy SHA-256 verification against served Pages artifacts (with local negative tests rejecting stale/wrong SHAs and unrecorded field mutations).
    - Publish the frozen `v1.2` snapshot with freshness report, changelog, 6–8 flagship Passports, updated evidence index, citation guide, known limitations, and next Focus Set review date.
 
-## 4. Explicit Stop List (Deferred for This Cycle)
+## 4. Deferred Beyond v1.2 (Not Active This Cycle)
 
-- No migration to Neo4j / graph databases, vector stores, or always-on backend APIs.
-- No on-site Q&A chatbot, RAG pipeline, MCP server, or LLM answer-accuracy benchmarks.
-- No bulk expansion to thousands of facilities or full-corpus cleaning of 6,826 facility news rows.
+**Permanent red line:**
+
 - No unattended LLM writes to SQLite.
-- No broad visual redesign of the website.
+
+**Cycle-scoped deferrals (re-evaluated post-v1.2 against real consumer demand):**
+
+- Neo4j / graph databases, vector stores, or always-on backend APIs.
+- On-site Q&A chatbot, RAG pipeline, MCP server, or LLM answer-accuracy benchmarks.
+- Bulk expansion to thousands of facilities or full-corpus cleaning of 6,826 facility news rows.
+- Broad visual redesign of the website.
 
 ## 5. Required Evidence for Each Implementation PR
 
@@ -81,7 +86,7 @@ See [PRODUCT_BOUNDARIES.md](PRODUCT_BOUNDARIES.md) for full ownership, exclusion
 
 ## 6. Long-Term Research Track (Post-v1.2): Computational Policy Observatory
 
-> This post-`v1.2` research track mirrors §11 of the project PRD. It does **not** expand `v1.2 Research Release` scope or alter the stop list in §4.
+> This post-`v1.2` research track mirrors §11 of the project PRD. It does **not** expand `v1.2 Research Release` scope or alter the deferrals in §4.
 
 - **Strategic shift:** Evolve the governance-comparison module from a descriptive matrix into an explanatory **Computational Policy Observatory**—not another global CCS policy leaderboard—explaining why jurisdictions diverge, how instruments interact, and why projects advance or stall.
 - **Core research question:** _"How do different configurations of policy instruments and institutional arrangements shape the deployment pathways of carbon capture, utilization and storage across jurisdictions?"_
@@ -121,13 +126,15 @@ Policy Mix + IAD
   → Survival Analysis + Hierarchical Bayesian
 ```
 
-### Data-Readiness Gates
+### Modeling Progression Gates
 
-- **No subjective scores in models:** Do not feed editorial 0–100 `policy_analysis` scores (ceiling-compressed, e.g., `strategic` mean `87.2`) into fsQCA or Bayesian models.
-- **Polycentric jurisdiction units:** Split federal/subnational units (e.g., US federal + LA/TX/CA/WY/ND; Canada federal + AB/SK). Baseline (2026-12-25): `65` country profiles, `26` with `≥ 2` policies, `35` with `≥ 1` Operational / Under construction / FID record.
-- **Event-history queue before H3:** Build `100–200` verified commercial-scale project event histories including Cancelled/Suspended cases before running survival modeling (baseline: `1,110` facilities, `272` non-null `fid`, `877` `Planned` right-censored, `77` `Cancelled`, mostly year-granularity).
-- **fsQCA dimensionality cap:** With `N ≈ 15–25` active jurisdictions, cap truth tables at `k ≤ 4–5` conditions and pair every run with sensitivity checks, negative-case analysis, and Project Passport process tracing.
-- **Offline statistical runtime:** Run all modeling offline consuming SHA-256 locked public JSON via `manifest.json`; do not introduce a live analytics backend into the static site.
+Theory and hypotheses may lead data collection to prioritize curation; as analyses advance from exploratory framing to formal causal or mechanism inference, apply these progression gates:
+
+- **Objective structured coding over editorial scores:** Use anchor-backed structured variables (e.g., CAPMF-CCUS / IG-lite) rather than ceiling-compressed editorial 0–100 `policy_analysis` scores (e.g., `strategic` mean `87.2`) for fsQCA or Bayesian inference.
+- **Polycentric jurisdiction units:** Split federal and subnational units (e.g., US federal + LA/TX/CA/WY/ND; Canada federal + AB/SK). Baseline (2026-12-25): `65` country profiles, `26` with `≥ 2` policies, `35` with `≥ 1` Operational / Under construction / FID record.
+- **Verified event histories before formal H3 testing:** Assemble `100–200` verified commercial-scale project event histories including Cancelled/Suspended cases before formal survival modeling (baseline: `1,110` facilities, `272` non-null `fid`, `877` `Planned` right-censored, `77` `Cancelled`, mostly year-granularity).
+- **Small-N fsQCA discipline:** With `N ≈ 15–25` active jurisdictions, target `k ≤ 4–5` conditions per truth table, paired with sensitivity checks, negative-case analysis, and Project Passport process tracing.
+- **Offline modeling runtime:** Execute modeling offline against SHA-256 locked public JSON resolved through `manifest.json`, keeping the static publication site lean and reproducible.
 
 ### Staged Phases (`O0`–`O4`)
 
