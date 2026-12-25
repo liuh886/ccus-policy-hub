@@ -544,15 +544,12 @@ export function syncMonograph({
   const manifest = {
     schema_version: existing.schema_version || '1.0',
     id: existing.id || 'ccs-monograph-workbench',
-    title_zh:
-      existing.title_zh || parsed.cover.title || 'CCS 知识手册（专著工作台）',
-    title_en:
-      existing.title_en ||
-      'CCS Monograph Workbench: Full-Chain Technical, Policy & Financial Guide',
+    title_zh: existing.title_zh || parsed.cover.title || 'CCS 知识手册',
+    title_en: existing.title_en || 'CCS Handbook',
     summary_zh: existing.summary_zh || parsed.cover.summary || '',
     summary_en:
       existing.summary_en ||
-      'System-level CCS/CCUS monograph workbench grounded in IPCC, NETL, Rackley, Ringrose, and ISO 27914 (2026) benchmarks—spanning shared hubs, capture-transport-storage engineering, dMRV & industrial AI, global policy, CCfD financing, and traceable evidence ledgers.',
+      'A technical, policy, and financial handbook grounded in IPCC, NETL, Rackley, Ringrose, and ISO 27914 (2026) benchmarks. Organized into six parts and eighteen chapters, it links shared hubs, capture-transport-storage engineering, dMRV, and industrial AI to traceable primary evidence.',
     version: dateVersion,
     updated_at: updatedAt,
     entry_url: ENTRY_URL,

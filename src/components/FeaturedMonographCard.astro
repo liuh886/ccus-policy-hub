@@ -36,28 +36,27 @@ const entryHref = resolveMonographUrl(SITE_BASE, manifest.entry_url);
 const title = isZh ? manifest.title_zh : manifest.title_en;
 const subtitle = isZh ? manifest.title_en : manifest.title_zh;
 const summary = isZh ? manifest.summary_zh : manifest.summary_en;
-const lastChapterHash = Math.max(0, manifest.stats.chapters - 1);
 
 const kpis = [
   {
     value: String(manifest.stats.chapters),
-    label: isZh ? '核心章节' : 'Chapters',
+    label: isZh ? '章' : 'chapters',
   },
   {
     value: String(manifest.stats.sections),
-    label: isZh ? '专题小节' : 'Sections',
+    label: isZh ? '节' : 'sections',
   },
   {
     value: String(manifest.stats.ledger_entries),
-    label: isZh ? '证据台账条目' : 'Ledger Entries',
+    label: isZh ? '台账' : 'ledger entries',
   },
   {
     value: String(manifest.stats.policies),
-    label: isZh ? '法规政策原件' : 'Policy Anchors',
+    label: isZh ? '政策' : 'policies',
   },
   {
     value: String(manifest.stats.projects),
-    label: isZh ? '先驱标杆项目' : 'Flagship Projects',
+    label: isZh ? '项目' : 'projects',
   },
 ];
 ---
@@ -66,71 +65,60 @@ const kpis = [
   <div class="fmg-accent-bar" aria-hidden="true"></div>
 
   <div class="fmg-top">
-    <div class="fmg-badges">
-      <span class="fmg-kicker">
-        {isZh ? '置顶专题导览 · MONOGRAPH' : 'FEATURED MONOGRAPH'}
-      </span>
-      <span class="fmg-pill fmg-pill--standalone">
-        {isZh ? '独立专著快照' : 'Standalone Monograph'}
-      </span>
-      <span class="fmg-pill fmg-pill--version">v{manifest.version}</span>
-      {!isZh && <span class="fmg-pill fmg-pill--lang">ZH edition</span>}
-      <span class="fmg-updated">
-        {
-          isZh
-            ? `更新于 ${manifest.updated_at}`
-            : `Updated ${manifest.updated_at}`
-        }
-      </span>
+    <div class="fmg-meta">
+      <span class="fmg-date">{manifest.version}</span>
+      {!isZh && <span class="fmg-lang-tag">中文版</span>}
     </div>
 
     <a class="fmg-cta" href={entryHref} data-astro-reload>
-      <span>{isZh ? '进入专著工作台' : 'Open Monograph'}</span>
+      <span>{isZh ? '阅读手册' : 'Read'}</span>
       <span class="fmg-cta-arrow" aria-hidden="true">→</span>
     </a>
   </div>
 
   <div class="fmg-header">
     <h2 id="fmg-title" class="fmg-title">{title}</h2>
-    <p class="fmg-subtitle">{subtitle}</p>
+    <p class="fmg-subtitle">
+      {isZh ? 'Carbon Capture & Storage Handbook' : subtitle}
+    </p>
     <p class="fmg-summary">{summary}</p>
   </div>
 
   <div
     class="fmg-kpis"
     role="list"
-    aria-label={isZh ? '专著体量统计' : 'Monograph metrics'}
+    aria-label={isZh ? '手册体量' : 'Handbook metrics'}
   >
     {
-      kpis.map((item) => (
-        <div class="fmg-kpi" role="listitem">
+      kpis.map((item, idx) => (
+        <span class="fmg-kpi" role="listitem">
+          {idx > 0 && (
+            <span class="fmg-kpi-sep" aria-hidden="true">
+              ·
+            </span>
+          )}
           <span class="fmg-kpi-val">{item.value}</span>
           <span class="fmg-kpi-lbl">{item.label}</span>
-        </div>
+        </span>
       ))
     }
   </div>
 
-  <div class="fmg-routes-wrap">
-    <span class="fmg-routes-label">
-      {isZh ? '高频直达' : 'Quick Entry'}
-    </span>
-    <div class="fmg-routes">
-      {
-        manifest.quick_routes.map((route) => (
-          <a
-            class="fmg-route-pill"
-            href={resolveMonographUrl(SITE_BASE, route.href)}
-            data-astro-reload
-          >
-            <span>{isZh ? route.label_zh : route.label_en}</span>
-            <span class="fmg-route-arrow" aria-hidden="true">
-              ↗
-            </span>
-          </a>
-        ))
-      }
-    </div>
+  <div class="fmg-routes">
+    {
+      manifest.quick_routes.map((route) => (
+        <a
+          class="fmg-route-pill"
+          href={resolveMonographUrl(SITE_BASE, route.href)}
+          data-astro-reload
+        >
+          <span>{isZh ? route.label_zh : route.label_en}</span>
+          <span class="fmg-route-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      ))
+    }
   </div>
 
   <div class="fmg-drawer-bar">
@@ -141,21 +129,15 @@ const kpis = [
       aria-controls="fmg-chapter-drawer"
       data-fmg-toggle
     >
-      <span>
-        {
-          isZh
-            ? `浏览全书 ${manifest.stats.parts} 篇 · ${manifest.stats.chapters} 章速览目录`
-            : `Browse ${manifest.stats.parts} Parts · ${manifest.stats.chapters} Chapters`
-        }
-      </span>
+      <span>{isZh ? '目录' : 'Contents'}</span>
       <span class="fmg-chevron" data-fmg-chevron aria-hidden="true">▾</span>
     </button>
 
-    <span class="fmg-sync-note">
+    <span class="fmg-provenance">
       {
         isZh
-          ? `与主库 SQLite 实时口径独立 · 支持章节直达 (#c0–#c${lastChapterHash})`
-          : `Snapshot separate from live SQLite counts · Deep-linkable (#c0–#c${lastChapterHash})`
+          ? '含 8 幅 3D 图件 · 独立出版版本'
+          : 'Includes 8 3D figures · Standalone edition'
       }
     </span>
   </div>
@@ -219,14 +201,6 @@ const kpis = [
       }
     </div>
   </div>
-
-  <p class="fmg-provenance">
-    {
-      isZh
-        ? '含 8 幅交互式 3D 图件 · _资料/CCUS/ 原始档案未随站公开'
-        : 'Includes 8 interactive 3D figures · Upstream _资料/CCUS/ archive not bundled publicly'
-    }
-  </p>
 </section>
 
 <script>
