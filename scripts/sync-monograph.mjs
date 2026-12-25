@@ -51,7 +51,7 @@ export function sha256Hex(buffer) {
 
 export function parseMonographHtml(html) {
   const dataMatch = html.match(
-    /const \{cover,ch,p,s,files,date\}=(\{[\s\S]*?\});\s*\n/
+    /const \{cover,ch,p,s,files,date(?:,[a-zA-Z0-9_,\s]*)?\}=(\{[\s\S]*?\});\s*\n/
   );
   if (!dataMatch) {
     throw new Error(

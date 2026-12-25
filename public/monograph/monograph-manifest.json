@@ -5,10 +5,10 @@
   "title_en": "CCS Monograph Workbench: Full-Chain Technical, Policy & Financial Guide",
   "summary_zh": "全书总论：CCS 规模化不是单点工程能否建成的物理问题。物理封存须先跨入共享集群，使源—网—库在不同主体间协调；集群运行须以 dMRV 与工业 AI 交付可审计的信任；信任最终接入政策下限与金融定价，现金流闭合，规模才成立。能源惩罚与跨主体协调，是贯穿全程的两项约束。 对标 IPCC、Rackley、Ringrose、NETL 五大手册、ISO 27914 (2026) 与 Bui et al. 国际标杆，结合海洋物探 MMV、dMRV 与工业 AI 实战构建。全书收束为六大专题主干，每条关键判断均可回溯原始报告、政策或先驱项目证据。",
   "summary_en": "System-level CCS/CCUS monograph workbench grounded in IPCC, NETL, Rackley, Ringrose, and ISO 27914 (2026) benchmarks—spanning shared hubs, capture-transport-storage engineering, dMRV & industrial AI, global policy, CCfD financing, and traceable evidence ledgers.",
-  "version": "2026.12.24",
-  "updated_at": "2026-12-24",
+  "version": "2026.12.25",
+  "updated_at": "2026-12-25",
   "entry_url": "monograph/ccs-handbook.html",
-  "source_html_sha256": "169e37695f8f5471477bc40f6ff242531b8d86d272dcc6c57ed26ac65cca0e04",
+  "source_html_sha256": "ab35e9fea52461645dc5f6040da06210c33faae1980f5d9007d6c5890db52931",
   "stats": {
     "chapters": 18,
     "sections": 99,
