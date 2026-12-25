@@ -64,7 +64,7 @@ describe('monograph integration contract', () => {
     assert.equal(parsed.stats.parts, 6);
     assert.equal(parsed.stats.ledger_entries, 218);
     assert.equal(parsed.stats.projects, 11);
-    assert.equal(parsed.stats.policies, 57);
+    assert.equal(parsed.stats.policies, 130);
     assert.equal(parsed.hub_policies.policy_count, 130);
     assert.equal(parsed.hub_policies.source, 'ccus_master.sqlite');
   });

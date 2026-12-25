@@ -8,14 +8,15 @@
   "version": "2026.12.25",
   "updated_at": "2026-12-25",
   "entry_url": "monograph/ccs-handbook.html",
-  "source_html_sha256": "ab35e9fea52461645dc5f6040da06210c33faae1980f5d9007d6c5890db52931",
+  "source_html_sha256": "a3efcd3ba1371d213421b67e172d81550c2b09847193c06e5f7d75d0d94f0779",
+  "policy_source": "hub_snapshot",
   "stats": {
     "chapters": 18,
     "sections": 99,
     "parts": 6,
     "ledger_entries": 218,
     "projects": 11,
-    "policies": 57
+    "policies": 130
   },
   "quick_routes": [
     {
