@@ -143,3 +143,15 @@ Theory and hypotheses may lead data collection to prioritize curation; as analys
 - **O2 (`v1.3–v1.4`):** Gower distance + bootstrap-validated clustering + two-mode policy-instrument network; exploratory archetypes with uncertainty labels on `/compare/`.
 - **O3 (`v1.4`):** fsQCA mechanism tests for H1/H2 with published truth tables, calibration anchors, replication code, and Project Passport process tracing.
 - **O4 (`v1.5`):** Time-varying survival analysis + quarterly hierarchical Bayesian posterior updates testing H3, archived to Zenodo DOI.
+
+## 7. Planned Platform & Toolchain Upgrades (Post-v1.2)
+
+- **Astro `5.17.1` → `7.x` + Cloudflare `cf` CLI migration (branch `chore/upgrade-astro-7`):**
+  - _Current posture:_ Pure static output (`output: 'static'`, `Node 24`), deployed to both GitHub Pages (`https://liuh886.github.io/ccus-policy-hub/`) and Cloudflare Workers Static Assets (`https://ccus-policy-hub.ihaoz.workers.dev` via `wrangler.jsonc`). `cf migrate` currently requires **Astro 7+**, so `wrangler.jsonc` remains the deployment config for this repo until the upgrade while `cf` (`1.4.0`) handles account/resource operations.
+  - _Expected gains:_ Rust `.astro` compiler (`oxc` + Lightning CSS), Vite 8 / Rolldown, and Rust Markdown pipeline (Sätteri) for ~15%–61% faster builds across 2,560+ pages; unified `cloudflare.config.ts` via `cf migrate` (retiring `wrangler.jsonc`); native CSP / Fonts API (from Astro 6) and `astro dev --background` JSON diagnostics.
+  - _Migration gates (before merging to `main`):_
+    1. Run `pnpm dlx @astrojs/upgrade` on an isolated branch and align `@astrojs/check`, `@astrojs/sitemap`, `@astrojs/rss`, `@tailwindcss/vite`, `eslint-plugin-astro`, and `prettier-plugin-astro`.
+    2. Audit Zod v4 schema compatibility (`src/content/config.ts`) and fix strict Rust parser errors (unclosed/mis-nested HTML tags, JSX inline-whitespace shifts).
+    3. Pass `pnpm lint`, `pnpm test`, `pnpm exec astro check`, `pnpm search:verify`, and `verify-dist-links.mjs` under **both** default `/ccus-policy-hub/` and root `SITE_BASE=""` builds.
+    4. Run Playwright visual/functional regression on `/`, `/policy/`, `/facilities/` (map + search), `/compare/`, `/docs/esg30-report-3-6/`, `/search/`, and `/monograph/ccs-handbook.html#ch05`.
+    5. Run `cf migrate --dry-run` → `cf migrate`, resolve any `TODO(@cloudflare)` items in `cloudflare.config.ts`, update `.github/workflows/deploy.yml` `deploy-cloudflare` from `wrangler` to `cf`, and remove `wrangler.jsonc`.
