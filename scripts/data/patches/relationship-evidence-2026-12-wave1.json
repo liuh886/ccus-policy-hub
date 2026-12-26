@@ -1,0 +1,137 @@
+{
+  "as_of": "2026-12-26",
+  "links": [
+    {
+      "policy_id": "denmark-ccfd",
+      "facility_id": "1153",
+      "link_type": "evidence",
+      "relation_subtype": "contracted",
+      "confidence": 0.95,
+      "evidence": "Danish Energy Agency press release (17 April 2024) reports that BioCirc CO2 ApS entered into a binding NECCS fund contract for capture and geological storage of 130,700 tonnes of biogenic CO2 per year (968.5 DKK/t; 126,582,950 DKK/yr) over 2026–2032.",
+      "source_url": "https://ens.dk/en/press/three-new-ccs-projects-have-been-pledged-support-capture-and-store-biogenic-co2",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    },
+    {
+      "policy_id": "eu-innovation-fund",
+      "facility_id": "1461",
+      "link_type": "evidence",
+      "relation_subtype": "funded_awarded",
+      "confidence": 0.95,
+      "evidence": "Vicat Group announced on 30 March 2026 that its VAIA project at the Montalieu-Vercieu cement plant (France) was officially awarded a €149,998,000 grant under the EU Innovation Fund 2024 programme (selected 3 November 2025).",
+      "source_url": "https://www.vicat.com/en/news/vicat-group-has-officially-been-awarded-innovation-fund-grant-its-vaia-project",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    },
+    {
+      "policy_id": "eu-innovation-fund",
+      "facility_id": "557",
+      "link_type": "evidence",
+      "relation_subtype": "funded_awarded",
+      "confidence": 0.98,
+      "evidence": "European Commission (CINEA) Innovation Fund project factsheet (project 101132807) documents a EUR 230,000,000 Innovation Fund grant for Holcim Belgique SA's GO4ZERO oxy-combustion CCS project at the Obourg cement plant in Wallonia, Belgium.",
+      "source_url": "https://ec.europa.eu/assets/cinea/project_fiches/innovation_fund/101132807.pdf",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    },
+    {
+      "policy_id": "eu-innovation-fund",
+      "facility_id": "772",
+      "link_type": "evidence",
+      "relation_subtype": "funded_awarded",
+      "confidence": 0.98,
+      "evidence": "European Commission (CINEA) Innovation Fund project factsheet (InnovFund-2023-NZT, project 101191516) documents a EUR 225,000,000 grant for STARFISH Phase 1 offshore CO2 storage at the Havstjerne reservoir (participants: Harbour Energy Norge AS, Stella Maris CCS AS, Havstjerne ANS).",
+      "source_url": "https://ec.europa.eu/assets/cinea/project_fiches/innovation_fund/101191516.pdf",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    },
+    {
+      "policy_id": "eu-innovation-fund",
+      "facility_id": "560",
+      "link_type": "evidence",
+      "relation_subtype": "contracted",
+      "confidence": 0.95,
+      "evidence": "Heidelberg Materials press release (20 January 2023) reports the official signing in Brussels of the EU Innovation Fund Grant Agreement (~€190 million financing) for the ANRAV full-chain CCUS project at Devnya Cement in Bulgaria (~800,000 t CO2/yr).",
+      "source_url": "https://www.heidelbergmaterials.com/en/pr-2023-01-20",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    },
+    {
+      "policy_id": "norway-longship",
+      "facility_id": "302",
+      "link_type": "evidence",
+      "relation_subtype": "funded_awarded",
+      "confidence": 0.95,
+      "evidence": "Hafslund press release (27 January 2025) confirms the signed state-support agreement and restart of Hafslund Oslo Celsio's Klemetsrud waste-to-energy carbon capture project (0.35 Mtpa) under Norway's Longship programme, following Storting approval of the adjusted state-aid agreement (18 December 2024) and final Board FID (24 January 2025). Prior baseline citation: Gassnova Developing Longship report (Nov 2020, p. 7).",
+      "source_url": "https://www.hafslund.no/no/om-oss/presse/karbonfangst-i-oslo-realiseres",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    },
+    {
+      "policy_id": "eu-innovation-fund",
+      "facility_id": "1012",
+      "link_type": "evidence",
+      "relation_subtype": "shortlisted",
+      "confidence": 0.95,
+      "evidence": "Heidelberg Materials press release (13 July 2023) reports that the EU Innovation Fund selected the GeZero CCS project at its Geseke cement plant (Germany, ~700,000 t CO2/yr) for Grant Agreement Preparation under its third large-scale call.",
+      "source_url": "https://www.heidelbergmaterials.com/en/pr-2023-07-13",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    },
+    {
+      "policy_id": "uk-industrial-carbon-capture-business-model-2025",
+      "facility_id": "303",
+      "link_type": "evidence",
+      "relation_subtype": "shortlisted",
+      "confidence": 0.9,
+      "evidence": "UK DESNZ/BEIS Phase-2 cluster sequencing shortlist explicitly classifies 'Hanson Padeswood Cement Works carbon capture and storage project' (HyNet) under the Industrial carbon capture (ICC) track (distinct from Power CCUS and Hydrogen).",
+      "source_url": "https://www.gov.uk/government/publications/cluster-sequencing-phase-2-eligible-projects-power-ccus-hydrogen-and-icc/cluster-sequencing-phase-2-shortlisted-projects-power-ccus-hydrogen-and-icc-august-2022",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    },
+    {
+      "policy_id": "no-storage-framework",
+      "facility_id": "295",
+      "link_type": "evidence",
+      "relation_subtype": "permitted",
+      "confidence": 0.95,
+      "evidence": "Meld. St. 33 (2019–2020) Longship White Paper (PDF p. 76) records that exploitation licence EL001 for Northern Lights Phase 1 (1.5 Mtpa offshore CO2 storage) was awarded on 11 January 2019 under Norway's CO2 Storage Regulations. Reminder: review updated regulation reference FOR-2025-05-27-870 (effective 2026-01-17) during policy metadata audit.",
+      "source_url": "https://www.regjeringen.no/contentassets/943cb244091d4b2fb3782f395d69b05b/en-gb/pdfs/stm201920200033000engpdfs.pdf",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    },
+    {
+      "policy_id": "norway-longship",
+      "facility_id": "295",
+      "link_type": "evidence",
+      "relation_subtype": "funded_awarded",
+      "confidence": 0.95,
+      "evidence": "Gassnova's Developing Longship report (Nov 2020) covers Northern Lights Phase 1 (1.5 Mtpa) transport and storage under Norway's Longship full-chain CCS programme; Equinor press releases confirm completion (26 September 2024) and first CO2 stored offshore (25 August 2025). Caveat: the EU CEF €131m grant funds Phase 2 expansion (>5 Mtpa), NOT Phase 1 (facility 295).",
+      "source_url": "https://gassnova.no/app/uploads/2020/11/Gassnova-Developing-Longship-FINAL-1.pdf",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    },
+    {
+      "policy_id": "us-45q-ira",
+      "facility_id": "458",
+      "link_type": "evidence",
+      "relation_subtype": "disclosed_use",
+      "confidence": 0.95,
+      "evidence": "CF Industries Holdings, Inc. FY2025 Form 10-K (signed 25 February 2026) discloses approximately $42 million of Section 45Q tax credits earned in 2025, alongside the 14 July 2025 Donaldsonville start-up release. Note: us-obbba-45q-2025 remains a general statutory risk-factor note only (no direct policy_facility_links row).",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm",
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
+    }
+  ]
+}

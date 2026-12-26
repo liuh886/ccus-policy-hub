@@ -7,7 +7,7 @@
         "en": "Blue ammonia / fertilizer production at CF Industries' Donaldsonville complex (LA).",
         "zh": "CF Industries Donaldsonville（路易斯安那州）蓝氨/化肥综合基地。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "cf-2025-07-14"
     },
     "power_or_feedstock": {
@@ -15,7 +15,7 @@
         "en": "Natural gas reforming feedstock supplying Donaldsonville ammonia synthesis.",
         "zh": "为 Donaldsonville 氨合成提供原料的天然气重整工艺。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "cf-2025-07-14"
     },
     "capture": {
@@ -23,7 +23,7 @@
         "en": "2.0 Mtpa CO2 dehydration and compression unit at the Donaldsonville complex.",
         "zh": "Donaldsonville 基地 2.0 Mtpa 二氧化碳脱水与压缩装置。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "cf-2025-07-14"
     },
     "transport": {
@@ -39,7 +39,7 @@
         "en": "Interim EOR sequestration via ExxonMobil pending Rose CCS (TX) TX RRC permit authorization (EPA final Class VI permits issued Oct 2025).",
         "zh": "目前经由 ExxonMobil 进行过渡性 EOR 封存，待 Rose CCS（得克萨斯州）取得 TX RRC 最终许可（EPA 已于 2025 年 10 月签发 Class VI 最终许可）。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "cf-fy2025-10k"
     },
     "cross_border": {
@@ -48,22 +48,7 @@
       "source_ref": null
     }
   },
-  "unverified_direct_candidates": [
-    {
-      "policy_id": "us-45q-ira",
-      "proposed_relation_subtype": "disclosed_use",
-      "alternative_relation_subtype": null,
-      "action": "propose_new_evidence",
-      "rationale": {
-        "en": "CF Industries FY2025 Form 10-K (signed 2026-02-25) discloses ~$42 million of Section 45Q Tax Credits earned in 2025, alongside the 2025-07-14 Donaldsonville start-up release. Pending human signoff before writing to SQLite.",
-        "zh": "CF Industries FY2025 Form 10-K（2026-02-25 签署）披露 2025 年获得约 4,200 万美元第 45Q 条税收抵免，并有 2025-07-14 投运公告佐证。待人工签核后方可写入 SQLite。"
-      },
-      "source_ref": "cf-fy2025-10k",
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
-    }
-  ],
+  "unverified_direct_candidates": [],
   "timeline": [
     {
       "stage": "announced",
@@ -80,9 +65,9 @@
       "source_ref": "cf-2020-annual-report",
       "locator": "CF Industries 2020 Annual Report",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "fid",
@@ -99,9 +84,9 @@
       "source_ref": "led-2022-08-05",
       "locator": "Background / DB baseline 2021",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "other",
@@ -118,9 +103,9 @@
       "source_ref": "led-2022-08-05",
       "locator": "LED press release (2022-08-05)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "offtake_agreement",
@@ -137,9 +122,9 @@
       "source_ref": "cf-2022-10-12",
       "locator": "CF Industries press release (2022-10-12)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "construction_started",
@@ -175,9 +160,9 @@
       "source_ref": "cf-2025-07-14",
       "locator": "CF Industries press release (2025-07-14)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "permitted",
@@ -194,9 +179,9 @@
       "source_ref": "cf-fy2025-10k",
       "locator": "CF Industries FY2025 Form 10-K",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     }
   ],
   "sources": [
@@ -208,7 +193,7 @@
       "title": "CF Industries Holdings, Inc. FY2025 Form 10-K",
       "published_at": "2026-02-25",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": "FY2025 Form 10-K (signed 2026-02-25), ~$42M Section 45Q Tax Credits earned in 2025"
     },
     {
@@ -219,7 +204,7 @@
       "title": "CF Industries Announces Start-up of Donaldsonville Complex CO2 Dehydration and Compression Unit",
       "published_at": "2025-07-14",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": null
     },
     {
@@ -230,7 +215,7 @@
       "title": "Landmark Emissions-Reduction Project in Louisiana Announced",
       "published_at": "2022-10-12",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": null
     },
     {
@@ -241,7 +226,7 @@
       "title": "CF Industries Announces $198.5 Million Plan to Produce Blue Ammonia at Donaldsonville Complex",
       "published_at": "2022-08-05",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": null
     },
     {
@@ -252,7 +237,7 @@
       "title": "CF Industries 2020 Annual Report",
       "published_at": "2021",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": "CCS strategy disclosure"
     }
   ],
@@ -288,8 +273,8 @@
     {
       "ref": "policy-note:us-obbba-45q-2025",
       "summary": {
-        "en": "us-obbba-45q-2025 appears only as a general statutory risk-factor reference pending human decision on whether to link.",
-        "zh": "us-obbba-45q-2025 仅作为一般法规风险因素参考记录，是否建立直接关联待人工决定。"
+        "en": "Signed-off disposition (2026-12-26): us-obbba-45q-2025 remains a general statutory risk-factor note only — no direct policy_facility_links row.",
+        "zh": "已签核结论（2026-12-26）：us-obbba-45q-2025 仅作为一般法规风险因素参考记录，不建立 policy_facility_links 直接关联。"
       }
     },
     {
@@ -314,12 +299,12 @@
       "zh": "EnLink Midstream 未见于 FY2025 Form 10-K 年报——需核验当前运输运营方。"
     },
     {
-      "en": "us-obbba-45q-2025 is referenced only as a general risk factor pending human decision whether to create a direct link.",
-      "zh": "us-obbba-45q-2025 仅作为一般风险因素参考，是否建链待人工裁决。"
+      "en": "us-obbba-45q-2025 is kept strictly as a general risk-factor note only (no direct policy_facility_links row per 2026-12-26 signoff).",
+      "zh": "依据 2026-12-26 签核结论，us-obbba-45q-2025 仅作一般风险因素备注，不建立 policy_facility_links 直接关联。"
     },
     {
-      "en": "direct_evidence[] is intentionally empty until human signoff promotes candidate links (us-45q-ira) into SQLite.",
-      "zh": "在人工签核将候选关联（us-45q-ira）写入 SQLite 之前，direct_evidence[] 保持为空。"
+      "en": "Wave 1 passport milestones (except construction_started, which remains unknown), non-conflicting value-chain claims, and us-45q-ira relation_subtype=disclosed_use were signed off by Zhihao Liu on 2026-12-26.",
+      "zh": "第一批护照里程碑（construction_started 仍为 unknown）、无冲突价值链陈述及 us-45q-ira relation_subtype=disclosed_use 已于 2026-12-26 经 Zhihao Liu 签核。"
     }
   ]
 }

@@ -22,7 +22,7 @@
         "en": "Liquid CO2 carrier shipping to Øygarden receiving terminal and subsea pipeline to offshore storage.",
         "zh": "液态二氧化碳运输船运至 Øygarden 接收终端，再经海底管道输往海上封存场。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "equinor-2024-09-26"
     },
     "storage_or_use": {
@@ -30,7 +30,7 @@
         "en": "Dedicated offshore geological storage under EL001 (Phase 1 capacity: 1.5 Mtpa).",
         "zh": "依据 EL001 许可进行海上永久地质封存（一期能力：1.5 Mtpa）。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "equinor-2025-08-25"
     },
     "cross_border": {
@@ -38,40 +38,11 @@
         "en": "World's first third-party cross-border CO2 transport and storage facility.",
         "zh": "全球首个第三方跨境二氧化碳运输与封存设施。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "equinor-2025-08-25"
     }
   },
-  "unverified_direct_candidates": [
-    {
-      "policy_id": "no-storage-framework",
-      "proposed_relation_subtype": "permitted",
-      "alternative_relation_subtype": null,
-      "action": "propose_new_evidence",
-      "rationale": {
-        "en": "Meld. St. 33 (2019–2020) PDF p. 76 records exploitation licence EL001 awarded 2019-01-11 under Norway's CO2 Storage Regulations. Pending human signoff before writing to SQLite.",
-        "zh": "Meld. St. 33 (2019–2020) PDF 第 76 页记载项目于 2019-01-11 依据挪威二氧化碳封存法规获授 EL001 开发许可。待人工签核后方可写入 SQLite。"
-      },
-      "source_ref": "regjeringen-longship-wp",
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
-    },
-    {
-      "policy_id": "norway-longship",
-      "proposed_relation_subtype": "funded_awarded",
-      "alternative_relation_subtype": "contracted",
-      "action": "propose_new_evidence",
-      "rationale": {
-        "en": "Gassnova's Nov 2020 Longship report covers Northern Lights Phase 1 T&S under Norway's Longship programme; Equinor 2024-09-26 and 2025-08-25 press releases record completion and first CO2 stored. Pending human signoff before writing to SQLite.",
-        "zh": "Gassnova 2020年11月报告确认 Northern Lights 一期运输与封存属于挪威 Longship 示范工程；Equinor 2024-09-26 与 2025-08-25 公告记录竣工与首次封存。待人工签核后方可写入 SQLite。"
-      },
-      "source_ref": "gassnova-longship-2020",
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
-    }
-  ],
+  "unverified_direct_candidates": [],
   "timeline": [
     {
       "stage": "announced",
@@ -88,9 +59,9 @@
       "source_ref": "gassnova-longship-2020",
       "locator": "Gassnova Developing Longship PDF (Nov 2020)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "feed",
@@ -107,9 +78,9 @@
       "source_ref": "gassnova-longship-2020",
       "locator": "Gassnova Developing Longship PDF (Nov 2020)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "permitted",
@@ -126,9 +97,9 @@
       "source_ref": "regjeringen-longship-wp",
       "locator": "Meld. St. 33 (2019–2020), PDF p. 76",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "pdo_submitted",
@@ -145,9 +116,9 @@
       "source_ref": "regjeringen-longship-wp",
       "locator": "Meld. St. 33 (2019–2020)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "fid",
@@ -164,9 +135,9 @@
       "source_ref": "gassnova-longship-2020",
       "locator": "Gassnova Developing Longship PDF (Nov 2020)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "construction_started",
@@ -202,9 +173,9 @@
       "source_ref": "equinor-2024-09-26",
       "locator": "Equinor press release (2024-09-26)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "operation",
@@ -221,9 +192,9 @@
       "source_ref": "equinor-2025-08-25",
       "locator": "Equinor press release (2025-08-25)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     }
   ],
   "sources": [
@@ -235,7 +206,7 @@
       "title": "Meld. St. 33 (2019–2020): Longship — Carbon capture and storage",
       "published_at": "2020-09-21",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": "PDF p. 76 (EL001 awarded 2019-01-11)"
     },
     {
@@ -246,7 +217,7 @@
       "title": "Developing Longship",
       "published_at": "2020-11",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": "Longship full-chain T&S overview"
     },
     {
@@ -257,7 +228,7 @@
       "title": "Northern Lights is ready to receive CO2",
       "published_at": "2024-09-26",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": null
     },
     {
@@ -268,7 +239,7 @@
       "title": "Norway: Northern Lights facilities completed and ready to store CO2",
       "published_at": "2024-09-26",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": null
     },
     {
@@ -279,7 +250,7 @@
       "title": "First CO2 volumes stored at Northern Lights",
       "published_at": "2025-08-25",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": null
     },
     {
@@ -290,7 +261,7 @@
       "title": "Norway: First CO2 storage in Northern Lights",
       "published_at": "2025-08-25",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": null
     },
     {
@@ -301,7 +272,7 @@
       "title": "Connecting Europe Facility: Nearly €600 million for energy infrastructure",
       "published_at": "2023-12-08",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": "Phase 2 expansion scope caveat only — excluded from Phase 1 (295)"
     }
   ],
@@ -323,6 +294,13 @@
         "en": "Listed in facility_news via IEA ref, but EU CEF €131m grant funds Phase 2 expansion (>5 Mtpa), NOT Phase 1 (295, 1.5 Mtpa).",
         "zh": "虽在 IEA 引用新闻中出现，但欧盟 CEF 1.31 亿欧元拨款资助的是二期扩建（>5 Mtpa），而非一期（295，1.5 Mtpa）。"
       }
+    },
+    {
+      "ref": "policy-amendment:no-storage-framework-for-2025-05-27-870",
+      "summary": {
+        "en": "Check updated Norwegian CO2 storage regulation reference FOR-2025-05-27-870 (effective 2026-01-17) during policy metadata audit.",
+        "zh": "政策元数据后续审计需核对挪威二氧化碳封存法规修订编号 FOR-2025-05-27-870（2026-01-17 生效）。"
+      }
     }
   ],
   "known_limitations": [
@@ -331,12 +309,12 @@
       "zh": "欧盟 CEF 1.31 亿欧元拨款用于二期扩建（>5 Mtpa），而非一期（295，1.5 Mtpa）——切勿将 CEF 关联至设施 295。"
     },
     {
-      "en": "direct_evidence[] is intentionally empty until human signoff promotes candidate links (no-storage-framework, norway-longship) into SQLite.",
-      "zh": "在人工签核将候选关联（no-storage-framework、norway-longship）写入 SQLite 之前，direct_evidence[] 保持为空。"
+      "en": "Policy amendment reminder: review no-storage-framework reference FOR-2025-05-27-870 (effective 2026-01-17) during policy metadata revision.",
+      "zh": "法规修订提醒：政策元数据更新时需核对 no-storage-framework 的 FOR-2025-05-27-870（2026-01-17 生效）。"
     },
     {
-      "en": "All Wave 1 supplement milestones, value-chain claims, and candidate policy links remain unverified pending human signoff.",
-      "zh": "第一批护照补充的所有里程碑、价值链陈述与候选政策关联均保持 unverified，等待人工签核。"
+      "en": "Wave 1 passport milestones (except construction_started, which remains unknown), value-chain claims, and direct links (no-storage-framework=permitted, norway-longship=funded_awarded) were signed off by Zhihao Liu on 2026-12-26.",
+      "zh": "第一批护照里程碑（construction_started 仍为 unknown）、价值链陈述及直接关联（no-storage-framework=permitted、norway-longship=funded_awarded）已于 2026-12-26 经 Zhihao Liu 签核。"
     }
   ]
 }

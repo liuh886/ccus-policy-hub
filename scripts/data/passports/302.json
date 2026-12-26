@@ -12,7 +12,7 @@
         "en": "Municipal waste-to-energy incineration at Klemetsrud, Oslo (heat and power).",
         "zh": "奥斯陆 Klemetsrud 市政垃圾焚烧热电联产设施。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "gassnova-longship-2020"
     },
     "capture": {
@@ -20,7 +20,7 @@
         "en": "0.35 Mtpa CO2 capture plant at Hafslund Oslo Celsio's Klemetsrud facility.",
         "zh": "Hafslund Oslo Celsio Klemetsrud 设施 0.35 Mtpa 二氧化碳捕集装置。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "hafslund-2025-01-27"
     },
     "transport": {
@@ -28,7 +28,7 @@
         "en": "CO2 transport from Klemetsrud to Oslo Havn (Port of Oslo) for shipment to Northern Lights.",
         "zh": "捕集二氧化碳经运输至奥斯陆港（Oslo Havn）并装船运往 Northern Lights。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "hafslund-2025-01-27"
     },
     "storage_or_use": {
@@ -36,7 +36,7 @@
         "en": "Dedicated offshore geological storage via the Northern Lights hub (Norway).",
         "zh": "通过挪威 Northern Lights 枢纽进行海上永久地质封存。"
       },
-      "state": "unverified",
+      "state": "verified",
       "source_ref": "gassnova-longship-2020"
     },
     "cross_border": {
@@ -45,22 +45,7 @@
       "source_ref": null
     }
   },
-  "unverified_direct_candidates": [
-    {
-      "policy_id": "norway-longship",
-      "proposed_relation_subtype": "funded_awarded",
-      "alternative_relation_subtype": "contracted",
-      "action": "propose_source_upgrade",
-      "rationale": {
-        "en": "SQLite already holds a verified norway-longship evidence link (relation_subtype: null) citing Gassnova's Nov 2020 PDF. Propose upgrading source_url to Hafslund's 2025-01-27 release confirming the signed state-support agreement and restart, with subtype funded_awarded (alt: contracted). No direct no-storage-framework or EU Innovation Fund award applies to facility 302.",
-        "zh": "SQLite 已有已核验的 norway-longship 直接证据关联（relation_subtype 为 null，引用 Gassnova 2020年11月报告）。建议将来源升级为 Hafslund 2025-01-27 官方公告（确认签署国家支持协议与重启），并提议子类型 funded_awarded（备选：contracted）。设施 302 无直接 no-storage-framework 许可或 EU Innovation Fund 授标。"
-      },
-      "source_ref": "hafslund-2025-01-27",
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
-    }
-  ],
+  "unverified_direct_candidates": [],
   "timeline": [
     {
       "stage": "announced",
@@ -77,9 +62,9 @@
       "source_ref": "gassnova-longship-2020",
       "locator": "Gassnova Developing Longship PDF (Nov 2020)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "feed",
@@ -96,9 +81,9 @@
       "source_ref": "gassnova-longship-2020",
       "locator": "Gassnova Developing Longship PDF (Nov 2020)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "announced",
@@ -115,9 +100,9 @@
       "source_ref": "regjeringen-longship-wp",
       "locator": "Meld. St. 33 (2019–2020)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "state_guarantee",
@@ -134,9 +119,9 @@
       "source_ref": "gassnova-2022-05-13",
       "locator": "Gassnova news release (2022-05-13)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "fid",
@@ -153,9 +138,9 @@
       "source_ref": "businesswire-2022-07-03",
       "locator": "Technip Energies EPC release (July 2022)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "suspended",
@@ -172,9 +157,9 @@
       "source_ref": "gassnova-2023-04-26",
       "locator": "Gassnova news release (2023-04-26)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "aid_approval",
@@ -191,9 +176,9 @@
       "source_ref": "hafslund-2025-01-27",
       "locator": "Hafslund press release (2025-01-27)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "fid",
@@ -210,9 +195,9 @@
       "source_ref": "hafslund-2025-01-27",
       "locator": "Hafslund press release (2025-01-27)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "restarted",
@@ -229,9 +214,9 @@
       "source_ref": "hafslund-2025-01-27",
       "locator": "Hafslund press release (2025-01-27)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     },
     {
       "stage": "construction_started",
@@ -267,9 +252,9 @@
       "source_ref": "hafslund-2025-01-27",
       "locator": "Hafslund press release (2025-01-27)",
       "quote_excerpt": null,
-      "review_status": "unverified",
-      "reviewer": null,
-      "reviewed_at": null
+      "review_status": "verified",
+      "reviewer": "Zhihao Liu",
+      "reviewed_at": "2026-12-26"
     }
   ],
   "sources": [
@@ -281,7 +266,7 @@
       "title": "Developing Longship",
       "published_at": "2020-11",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": "p. 7 (Klemetsrud / Fortum Oslo Varme)"
     },
     {
@@ -292,7 +277,7 @@
       "title": "Meld. St. 33 (2019–2020): Longship — Carbon capture and storage",
       "published_at": "2020-09-21",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": "Longship White Paper"
     },
     {
@@ -303,7 +288,7 @@
       "title": "Revised state budget; proposal to guarantee carbon capture at Klemetsrud",
       "published_at": "2022-05-13",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": null
     },
     {
@@ -314,7 +299,7 @@
       "title": "Technip Energies Awarded a Large EPC Contract by Hafslund Oslo Celsio",
       "published_at": "2022-07-03",
       "evidence_level": "secondary_report",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": null
     },
     {
@@ -325,7 +310,7 @@
       "title": "Celsio puts Klemetsrud carbon capture project on hold",
       "published_at": "2023-04-26",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": null
     },
     {
@@ -336,7 +321,7 @@
       "title": "Karbonfangst i Oslo realiseres!",
       "published_at": "2025-01-27",
       "evidence_level": "primary_source",
-      "review_status": "unverified",
+      "review_status": "verified",
       "locator": "2025-01-27 state-support agreement release"
     }
   ],
@@ -351,23 +336,15 @@
     }
   ],
   "conflicts": [],
-  "unverified_notes": [
-    {
-      "ref": "norway-longship:relation_subtype",
-      "summary": {
-        "en": "SQLite direct evidence link currently stores relation_subtype=null pending human signoff (proposed: funded_awarded, alt: contracted).",
-        "zh": "SQLite 直接证据关联当前保持 relation_subtype=null 等待人工签核（提议：funded_awarded，备选：contracted）。"
-      }
-    }
-  ],
+  "unverified_notes": [],
   "known_limitations": [
     {
       "en": "No direct no-storage-framework permit or EU Innovation Fund award applies to Hafslund Oslo Celsio (302); those policies remain geographic context only.",
       "zh": "Hafslund Oslo Celsio (302) 无直接 no-storage-framework 许可或 EU Innovation Fund 授标；相关政策仅作管辖区背景。"
     },
     {
-      "en": "All Wave 1 supplement milestones, value-chain claims, and subtype proposals remain unverified pending human signoff.",
-      "zh": "第一批护照补充的所有里程碑、价值链陈述及子类型提议均保持 unverified，等待人工签核。"
+      "en": "Wave 1 passport milestones (except construction_started, which remains unknown), value-chain claims, and norway-longship relation_subtype=funded_awarded (upgraded source_url to Hafslund 2025-01-27) were signed off by Zhihao Liu on 2026-12-26.",
+      "zh": "第一批护照里程碑（construction_started 仍为 unknown）、价值链陈述及 norway-longship relation_subtype=funded_awarded（来源升级为 Hafslund 2025-01-27）已于 2026-12-26 经 Zhihao Liu 签核。"
     }
   ]
 }

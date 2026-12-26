@@ -117,43 +117,60 @@ test('generated Wave 1 passports match schema, SHA-256 index, anti-leakage rules
     byKey.set(`${entry.facility_id}.${entry.lang}`, parsed);
   }
 
-  // Zero draft leakage into direct_evidence[]
-  assert.equal(
-    byKey.get('295.en').typed_policy_links.direct_evidence.length,
-    0
+  // Promoted direct_evidence[] from SQLite (2026-12-26 Wave 1 signoff)
+  const nlDirect = byKey.get('295.en').typed_policy_links.direct_evidence;
+  assert.deepEqual(
+    nlDirect.map((d) => [d.policy_id, d.relation_subtype]),
+    [
+      ['no-storage-framework', 'permitted'],
+      ['norway-longship', 'funded_awarded'],
+    ]
   );
   assert.equal(
     byKey.get('295.zh').typed_policy_links.direct_evidence.length,
-    0
+    2
   );
-  assert.equal(
-    byKey.get('458.en').typed_policy_links.direct_evidence.length,
-    0
+
+  const cfDirect = byKey.get('458.en').typed_policy_links.direct_evidence;
+  assert.deepEqual(
+    cfDirect.map((d) => [d.policy_id, d.relation_subtype]),
+    [['us-45q-ira', 'disclosed_use']]
   );
   assert.equal(
     byKey.get('458.zh').typed_policy_links.direct_evidence.length,
-    0
+    1
+  );
+  // us-obbba-45q-2025 remains note-only (never promoted to direct_evidence)
+  assert.equal(
+    cfDirect.some((d) => d.policy_id === 'us-obbba-45q-2025'),
+    false
   );
 
-  // 302 retains its existing verified SQLite link with relation_subtype: null
+  // 302 carries upgraded Hafslund 2025-01-27 source and funded_awarded subtype
   const celsioDirect = byKey.get('302.en').typed_policy_links.direct_evidence;
   assert.equal(celsioDirect.length, 1);
   assert.equal(celsioDirect[0].policy_id, 'norway-longship');
-  assert.equal(celsioDirect[0].relation_subtype, null);
+  assert.equal(celsioDirect[0].relation_subtype, 'funded_awarded');
+  assert.equal(
+    celsioDirect[0].source_url,
+    'https://www.hafslund.no/no/om-oss/presse/karbonfangst-i-oslo-realiseres'
+  );
 
-  // Every Wave 1 milestone & candidate link remains honestly unverified/draft
+  // All promoted candidates cleared; dated milestones verified by Zhihao Liu (2026-12-26); unknown dates stay unverified
   for (const fid of ['295', '302', '458']) {
     for (const lang of ['en', 'zh']) {
       const p = byKey.get(`${fid}.${lang}`);
-      for (const cand of p.typed_policy_links.unverified_direct_candidates) {
-        assert.notEqual(cand.review_status, 'verified');
-        assert.equal(cand.reviewer, null);
-        assert.equal(cand.reviewed_at, null);
-      }
+      assert.equal(p.typed_policy_links.unverified_direct_candidates.length, 0);
       for (const m of p.timeline) {
-        assert.notEqual(m.review_status, 'verified');
-        assert.equal(m.reviewer, null);
-        assert.equal(m.reviewed_at, null);
+        if (m.date_precision === 'unknown') {
+          assert.equal(m.review_status, 'unverified');
+          assert.equal(m.reviewer, null);
+          assert.equal(m.reviewed_at, null);
+        } else {
+          assert.equal(m.review_status, 'verified');
+          assert.equal(m.reviewer, 'Zhihao Liu');
+          assert.equal(m.reviewed_at, '2026-12-26');
+        }
       }
       for (const g of p.typed_policy_links.geographic_context) {
         assert.equal(g.context_disclaimer, 'jurisdictional_context_only');
@@ -169,14 +186,29 @@ test('generated Wave 1 passports match schema, SHA-256 index, anti-leakage rules
   );
   assert.ok(
     byKey
+      .get('295.en')
+      .uncertainty.known_limitations.some((line) =>
+        line.includes('FOR-2025-05-27-870')
+      )
+  );
+  assert.ok(
+    byKey
       .get('458.en')
       .uncertainty.known_limitations.some((line) => line.includes('state'))
   );
   assert.ok(
     byKey
       .get('458.en')
+      .uncertainty.known_limitations.some((line) =>
+        line.includes('us-obbba-45q-2025')
+      )
+  );
+  assert.ok(
+    byKey
+      .get('458.en')
       .uncertainty.conflicts.some((c) => c.topic === 'transport_operator')
   );
+  assert.equal(byKey.get('458.en').value_chain.transport.state, 'conflict');
 
   // Check mode confirms byte-identical regeneration
   const checked = await generateProjectPassports({ check: true });
@@ -294,6 +326,8 @@ test('project-passport.schema.json rejects geographic match inside direct_eviden
 
   const fakeMilestone = structuredClone(sample);
   fakeMilestone.timeline[0].review_status = 'verified';
+  fakeMilestone.timeline[0].reviewer = null;
+  fakeMilestone.timeline[0].reviewed_at = null;
   assert.equal(validate(fakeMilestone), false);
 });
 
